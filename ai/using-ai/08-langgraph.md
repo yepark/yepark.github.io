@@ -5,10 +5,10 @@ parent: AI
 nav_order: 8
 permalink: /ai/using-ai/langgraph/
 date: 2026-11-17
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-01
 ---
 
 # LangGraph
@@ -1460,7 +1460,7 @@ run([call("c5", a=1, b=0)], handle_tool_errors=True)
  Plea
 ```
 
-기본 설정은 `"여섯"`을 정수로 받을 수 없을 때 오류 상태의 `ToolMessage`를 만든다. 도구 안에서 0으로 나눈 예외는 호출자에게 올라왔다. `handle_tool_errors=True`로 바꾸면 이 예외도 오류 메시지로 바뀐다. 사용하는 경우 모델이 오류 메시지를 받은 뒤 같은 호출을 계속하지 않도록 종료 기준을 둔다. [ToolNode API](https://reference.langchain.com/python/langgraph/prebuilt/tool_node/ToolNode)
+기본 설정은 `"여섯"`을 정수로 받을 수 없을 때 오류 상태의 `ToolMessage`를 만든다. 도구 안에서 0으로 나눈 예외는 호출자에게 올라왔다. `handle_tool_errors=True`로 바꾸면 이 예외도 오류 메시지로 바뀐다. 사용하는 경우 모델이 오류 메시지를 받은 뒤 같은 호출을 계속하지 않도록 종료 기준을 둔다. [ToolNode API](https://reference.langchain.com/python/langgraph.prebuilt/tool_node/ToolNode)
 
 ### 기본 에이전트가 필요할 때
 

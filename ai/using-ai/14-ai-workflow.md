@@ -4,12 +4,12 @@ description: "저장소 작업의 기준 원본인 SSOT를 정하고, ADR과 인
 parent: AI
 nav_order: 14
 permalink: /ai/using-ai/ai-workflow/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-01
 tags: [AI, Workflow, Agent, Python, ADR, SSOT]
 ---
 
@@ -213,7 +213,7 @@ A1은 JSON을 파싱해서 필드와 타입을 확인한다. 공백은 결과를
 
 **품질 게이트(quality gate)**는 정해 둔 조건을 검사해 다음 단계로 갈 수 있는지 정하는 관문이다. 예를 들어 SonarQube는 코드 분석 결과가 정해 둔 조건을 만족하는지 보고 품질 게이트의 통과와 실패를 판정한다. 저장소에서 "이번 커밋의 검사가 그린이다"라고 하면 그 커밋에서 확인한 검사들이 성공했다는 뜻으로 쓸 수 있다. 실제로 어떤 검사까지 수행됐는지는 상태 색과 함께 실행 내역을 확인한다. [SonarQube 품질 게이트](https://docs.sonarsource.com/sonarqube-server/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates), [GitHub 상태 검사](https://docs.github.com/en/pull-requests/reference/status-checks)
 
-**그린 게이트(Green Gate)**와 **골든 게이트(Golden Gate)**의 뜻과 순서는 프로젝트에서 정한다. 예를 들어 Very Good Ventures는 Dart·Flutter에서 분석·형식·테스트·커버리지를 검증하고 고친 뒤 다시 돌리는 스킬을 Green Gate라고 부른다. MuleSoft의 Golden Gate는 PR에서 병합 전 보안, 규정 준수, 운영 위험을 살피는 시스템의 이름이다. [Very Good Ventures의 Green Gate](https://github.com/VeryGoodOpenSource/vgv-ai-flutter-plugin/blob/main/skills/green-gate/SKILL.md), [Salesforce Engineering의 Golden Gate](https://engineering.salesforce.com/how-mulesoft-is-raising-the-trust-bar-for-ai-generated-code/?trk=public_post_comment-text)
+**그린 게이트(Green Gate)**와 **골든 게이트(Golden Gate)**의 뜻과 순서는 프로젝트에서 정한다. 예를 들어 Very Good Ventures는 Dart·Flutter에서 분석·형식·테스트·커버리지를 검증하고 고친 뒤 다시 돌리는 스킬을 Green Gate라고 부른다. MuleSoft의 Golden Gate는 PR에서 병합 전 보안, 규정 준수, 운영 위험을 살피는 시스템의 이름이다. [Very Good Ventures의 Green Gate](https://github.com/VeryGoodOpenSource/vgv-ai-flutter-plugin/blob/71f28e7ddbb1aaa654a4e4ac912f5ed69089a45c/skills/green-gate/SKILL.md), [Salesforce Engineering의 Golden Gate](https://engineering.salesforce.com/how-mulesoft-is-raising-the-trust-bar-for-ai-generated-code/?trk=public_post_comment-text)
 
 | 이 글에서 부르는 이름 | 무엇을 확인하는가 | 통과하면 무엇을 하는가 |
 | --- | --- | --- |

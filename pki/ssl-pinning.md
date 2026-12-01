@@ -3,7 +3,7 @@ title: "TLS 인증서 검증과 피닝"
 parent: "보안"
 nav_order: 6
 permalink: /pki/ssl-pinning/
-last_modified_at: 2026-11-20
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2026-11-15
@@ -11,7 +11,7 @@ description: "TLS 기본 신뢰 검사와 SPKI 피닝의 차이, iOS 설정·검
 redirect_from:
   - /ios/ssl-pinning/
 first_written: 2026-11-15
-last_modified_date: 2026-11-20
+last_modified_date: 2026-12-01
 tags: [iOS, Swift, SSL, TLS, Pinning, URLSession]
 ---
 
@@ -375,5 +375,5 @@ Apple은 서버 대신 **CA 키를 피닝**하고, **핀을 여러 개** 넣으�
 - [Apple: NSPinnedDomains](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nspinneddomains)
 - [Apple: SecTrustEvaluateWithError](https://developer.apple.com/documentation/security/sectrustevaluatewitherror(_:_:))
 - [Apple: SecTrustCopyCertificateChain](https://developer.apple.com/documentation/security/sectrustcopycertificatechain(_:))
-- [badssl.com: 잘못된 인증서 시험용 사이트](https://badssl.com/)
+- [badssl 프로젝트와 인증서 시험용 호스트 목록](https://github.com/chromium/badssl.com)
 - 이 글의 PKI 쪽 배경: [RSA 암호화와 전자서명 정리](/pki/rsa/), [PKCS#10 인증서 서명 요청과 Subject DN](/pki/pkcs10-subject/)
