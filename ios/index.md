@@ -15,6 +15,10 @@ permalink: /ios/
 - [Foundation Models]({{ '/ios/foundation-models/' | relative_url }}): 앱에서 시스템 온디바이스 모델 사용하기
 - [Siri AI와 App Intents]({{ '/ios/siri-ai-app-intents/' | relative_url }}): 앱의 기능과 데이터를 시스템에 연결하기
 
+## 화면 구성
+
+- [Swift에서 DivKit으로 JSON 카드 그리기]({{ '/ios/divkit/' | relative_url }}): DivView에 JSON을 넣어 UIKit 카드 갱신하기
+
 ## 데이터와 네트워크
 
 - [Keychain에 비밀 값 저장하기]({{ '/ios/keychain/' | relative_url }})
