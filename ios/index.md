@@ -23,6 +23,11 @@ permalink: /ios/
 
 - [Keychain에 비밀 값 저장하기]({{ '/ios/keychain/' | relative_url }})
 - [URLSession으로 네트워킹하기]({{ '/ios/urlsession/' | relative_url }})
+- [Universal Links로 iOS 앱의 글 열기]({{ '/ios/universal-links/' | relative_url }}): 웹 주소를 앱 화면에 연결하기
+
+## 테스트
+
+- [Swift Testing으로 경계값 테스트하기]({{ '/ios/swift-testing/' | relative_url }}): 같은 테스트를 서로 다른 입력으로 실행하기
 
 ## 기기 관리
 

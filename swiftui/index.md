@@ -1,20 +1,20 @@
 ---
 title: "SwiftUI"
-description: "선언형 UI가 화면을 갱신하는 순서, 레이아웃, State·Binding·Observation의 소유권, 뷰 정체성, Combine 검색 실습, UIKit 연동까지 SwiftUI를 차례로 다루는 연재입니다."
+description: "SwiftUI의 상태와 레이아웃, UIKit 연동, SwiftData, 화면 작업 취소, Dynamic Type과 접근성을 예제로 설명합니다."
 nav_order: 5
 has_children: true
 has_toc: false
 permalink: /swiftui/
 redirect_from:
   - /ios/swiftui/
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-01
 ---
 
 # SwiftUI
 
 **SwiftUI**는 화면을 "어떻게 그릴지"를 명령하는 대신 "지금 상태에서 화면이 어떤 모습이어야 하는지"를 선언하는 Apple의 UI 프레임워크다. 상태가 바뀌면 SwiftUI가 화면 설명(`body`)을 다시 읽어 필요한 부분만 갱신한다. **Combine**은 입력, 네트워크 응답, 타이머처럼 시간에 따라 들어오는 값을 Publisher와 연산자로 처리하는 Apple의 프레임워크로, SwiftUI 화면 상태와 자주 함께 쓰인다.
 
-이 연재는 선언형 UI의 갱신 순서에서 출발해 레이아웃, 상태 소유권, 뷰 정체성을 거쳐 Combine으로 검색 화면을 만들고, 마지막으로 UIKit과 섞어 쓰는 방법까지 다룬다. 앞에서부터 차례로 읽는 것을 권하지만, 필요한 주제부터 골라 읽어도 된다.
+기초 편에서는 화면 갱신, 레이아웃, 상태 소유권, 뷰 정체성을 다룬다. 실습 편에서는 Combine 검색, UIKit 연동, SwiftData 저장, 화면 작업 취소와 접근성을 다룬다.
 
 {% include series-list.html heading="연재 목차" %}
 
@@ -36,6 +36,8 @@ last_modified_date: 2026-11-27
 | `@Bindable` / `@Environment` | iOS 17. 모델 바인딩 / 멀리 있는 뷰에 전달 |
 | 정체성 | `.id`나 `if` 분기가 바뀌면 `@State`가 초기화된다 |
 | UIKit 연동 | `UIHostingController`, `UIViewRepresentable` |
+| 화면의 비동기 작업 | `.task(id:)`로 입력이 바뀔 때 기존 작업을 취소하고 새 작업을 시작한다 |
+| 접근성 | Dynamic Type을 따라 화면을 배치하고 VoiceOver가 읽을 이름과 값을 제공한다 |
 
 ## 실행 환경과 확인 범위
 {: id="실행-환경과-확인-범위" }
@@ -45,6 +47,7 @@ last_modified_date: 2026-11-27
 - 그림은 `ImageRenderer`(iOS 16, macOS 13)로 macOS에서 그렸다. 같은 코드를 iOS에서 그려 보지는 않았다.
 - iOS 코드와 설정·검색 화면은 iOS 18.2 시뮬레이터 SDK로 컴파일을 확인했다. 설정 화면과 검색 화면은 iOS 16 배포 대상으로 검사했다. 화면에서 사용자 입력을 직접 재생하지는 않았다.
 - `@Published` 출력과 검색 모델의 취소·오류·복구는 macOS 명령줄에서 실행했다.
+- 화면 작업 취소와 글자 크기별 배치는 Xcode 27.2의 iPhone 시뮬레이터에서 UI 테스트로 확인했다.
 
 ## 이어서 읽기
 {: id="이어서-읽기" }
