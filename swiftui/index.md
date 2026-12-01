@@ -1,6 +1,6 @@
 ---
 title: "SwiftUI"
-description: "SwiftUI의 상태와 레이아웃, UIKit 연동, SwiftData, 화면 작업 취소, Dynamic Type과 접근성을 예제로 설명합니다."
+description: "SwiftUI의 상태, 경로 기반 화면 이동, 편집 시트, 폼 검증, 애니메이션, 직접 만드는 레이아웃과 스크롤을 실행 예제로 설명합니다."
 nav_order: 5
 has_children: true
 has_toc: false
@@ -14,7 +14,16 @@ last_modified_date: 2026-12-01
 
 **SwiftUI**는 화면을 "어떻게 그릴지"를 명령하는 대신 "지금 상태에서 화면이 어떤 모습이어야 하는지"를 선언하는 Apple의 UI 프레임워크다. 상태가 바뀌면 SwiftUI가 화면 설명(`body`)을 다시 읽어 필요한 부분만 갱신한다. **Combine**은 입력, 네트워크 응답, 타이머처럼 시간에 따라 들어오는 값을 Publisher와 연산자로 처리하는 Apple의 프레임워크로, SwiftUI 화면 상태와 자주 함께 쓰인다.
 
-기초 편에서는 화면 갱신, 레이아웃, 상태 소유권, 뷰 정체성을 다룬다. 실습 편에서는 Combine 검색, UIKit 연동, SwiftData 저장, 화면 작업 취소와 접근성을 다룬다.
+기초 편에서는 화면 갱신, 레이아웃, 상태 소유권, 뷰 정체성을 다룬다. 실습 편에서는 검색과 저장, 화면 이동과 편집, 입력 검증, 애니메이션, 사용자 레이아웃과 스크롤을 직접 만든다.
+
+## 기능을 만들면서 읽기
+
+- 화면 이동 중 뒤로 가기를 제어하려면 [경로 배열로 화면 이동하기](/swiftui/navigation-path/)를 읽는다.
+- 취소한 편집 내용이 원본에 남는다면 [시트에서 초안 편집하기](/swiftui/sheet-draft/)를 읽는다.
+- 잘못 입력한 칸으로 이동하려면 [폼 검증과 포커스](/swiftui/form-focus/)를 읽는다.
+- 뷰가 들어오고 사라지는 효과는 [애니메이션과 전환](/swiftui/animation-transition/)에서 확인한다.
+- 태그를 여러 줄에 배치하려면 [Layout으로 줄바꿈 만들기](/swiftui/custom-layout/)를 읽는다.
+- 원하는 항목을 찾아 스크롤하려면 [스크롤 위치 제어](/swiftui/scroll-control/)를 읽는다.
 
 {% include series-list.html heading="연재 목차" %}
 
