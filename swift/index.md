@@ -15,3 +15,6 @@ permalink: /swift/
 
 - [Swift KeyPath로 정렬 기준 전달하기]({{ '/swift/key-path/' | relative_url }})
 - [Swift AsyncStream으로 콜백 여러 번 받기]({{ '/swift/async-stream/' | relative_url }})
+
+- [Swift 문자열의 글자 수와 인덱스 제대로 다루기](/swift/string-unicode/)
+- [Swift Hashable에서 같은 값과 같은 ID 구분하기](/swift/hashable-identity/)
