@@ -5,12 +5,12 @@ parent: RxSwift
 grand_parent: Swift
 nav_order: 3
 permalink: /swift/rxswift/operators-combine/
-last_modified_at: 2026-11-26
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-26
+last_modified_date: 2026-12-01
 tags: [Swift, RxSwift, Operator, merge, combineLatest, zip]
 ---
 
@@ -246,7 +246,7 @@ b:               ---------b1--b2--------|
 a.withLatest(b): ------------------a2b2--a3b2--|
 ```
 
-비교표에서 a1(100)은 그때 b에 값이 없어서 버려졌다. b가 바뀐 200, 250에는 아무것도 나가지 않았다. b가 450에 끝난 뒤에도 a3(400)는 마지막 값 b2를 썼고, 전체는 왼쪽(a)이 끝난 500에 끝났다.
+비교표에서 a1(100)은 그때 b에 값이 없어서 버려졌다. b가 바뀐 200, 250에는 아무것도 나가지 않았다. a3(400)는 그 시점의 최신 값 b2를 썼다. b는 450에 먼저 끝났고, 전체는 왼쪽(a)이 끝난 500에 끝났다.
 
 버튼 탭으로 확인해 보자.
 

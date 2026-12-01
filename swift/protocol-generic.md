@@ -6,8 +6,8 @@ nav_order: 7
 permalink: /swift/protocol-generic/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [Swift, Protocol, Generic, some, any]
@@ -20,7 +20,7 @@ tags: [Swift, Protocol, Generic, some, any]
 
 결제 화면을 만든다고 하자. 카드, 계좌이체, 간편결제가 있고 앞으로 더 늘어난다. 화면 코드가 결제 수단마다 `if`로 분기하면 수단이 늘 때마다 화면을 고쳐야 한다. "결제 수단이라면 이름이 있고 결제할 수 있다"는 **약속**만 정해 두고, 화면은 그 약속에만 의존하게 만들 수 있다. 이 약속이 **프로토콜**이다.
 
-이 글을 쓴 환경에는 Swift 툴체인이 없어 예제를 직접 실행하지 못했다. 주석의 출력은 코드에서 결정되는 값이다.
+Swift 6.4.2의 Swift 6 언어 모드에서 본문의 코드 블록을 순서대로 이어 실행했다. 아래 출력 주석은 실행 결과와 일치한다.
 
 ## 프로토콜: 지켜야 할 약속
 
@@ -129,9 +129,8 @@ print(largest(["kiwi", "apple"]) ?? "")   // kiwi
 
 | | `some PaymentMethod` | `any PaymentMethod` |
 | --- | --- | --- |
-| 뜻 | "어떤 **하나의** 구체 타입이다. 컴파일러는 안다" | "PaymentMethod를 따르는 **아무** 타입이나 담는 상자" |
+| 반환 타입의 뜻 | 함수가 정한 **하나의** 구체 타입을 숨긴다 | `PaymentMethod`를 따르는 값이라면 어떤 타입이든 담을 수 있다 |
 | 다른 타입 섞기 | 불가 | 가능 (`[any PaymentMethod]`) |
-| 성능 | 구체 타입으로 바로 호출 | 상자를 거쳐 호출(약간의 비용) |
 | 예 | SwiftUI의 `var body: some View` | 결제 수단 목록 |
 
 ```swift
@@ -148,7 +147,7 @@ func defaultMethod() -> some PaymentMethod {
 }
 ```
 
-서로 다른 타입을 한 배열에 담으려면 `any`가 필요하다. 반대로 함수가 늘 같은 타입을 돌려준다면 `some`이 더 빠르고 타입 정보도 잃지 않는다. 매개변수의 `func f(_ m: some PaymentMethod)`는 제네릭 함수 `func f<T: PaymentMethod>(_ m: T)`를 짧게 쓴 것이다. 기본은 `some`으로 쓰고, 여러 타입을 섞어야 할 때만 `any`를 쓴다.
+이 예제는 서로 다른 타입을 한 배열에 담기 위해 `any PaymentMethod`를 쓴다. `defaultMethod()`의 `some PaymentMethod`는 반환하는 구체 타입을 구현에서 정하고 호출 코드에는 숨긴다. 컴파일러는 호출할 때마다 반환 타입이 같다는 관계를 유지한다. 매개변수의 `func f(_ m: some PaymentMethod)`는 제네릭 함수 `func f<T: PaymentMethod>(_ m: T)`의 짧은 표현이다. 매개변수의 구체 타입은 호출하는 쪽이 넘긴 값으로 정해진다.
 
 ## associatedtype: 프로토콜 안의 제네릭
 
@@ -172,8 +171,8 @@ struct MemoRepository: Repository {
 - 프로토콜은 타입이 지켜야 할 약속이다. 코드가 구체 타입 대신 프로토콜에 의존하면 교체와 테스트가 쉬워진다.
 - 프로토콜 확장으로 기본 구현을 주면 상속 없이 공통 기능을 붙일 수 있다.
 - 제네릭은 타입을 매개변수로 받아 여러 타입에 쓰는 코드를 만들고, 제약(`T: Comparable`)으로 필요한 능력을 요구한다.
-- `some`은 "컴파일러가 아는 하나의 구체 타입", `any`는 "아무 타입이나 담는 상자"다. 기본은 `some`, 섞어야 할 때 `any`.
-- `associatedtype`은 프로토콜 안의 타입 매개변수다.
+- 반환 타입의 `some`은 하나의 구체 타입을 숨긴다. `any`에는 같은 프로토콜을 따르는 서로 다른 타입의 값을 담을 수 있다.
+- `associatedtype`은 프로토콜을 따르는 타입이 함께 정하는 연관 타입이다.
 
 ## 참고
 

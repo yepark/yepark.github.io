@@ -3,13 +3,13 @@ title: "PKCS#10 인증서 서명 요청과 Subject DN"
 parent: "보안"
 nav_order: 4
 permalink: /pki/pkcs10-subject/
-last_modified_at: 2026-11-17
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2021-04-10
 description: "PKCS #10 CSR의 ASN.1 구조, Subject DN과 속성 OID, CA 발급 정책과 국내 프로파일을 설명합니다."
 first_written: 2021-04-10
-last_modified_date: 2026-11-17
+last_modified_date: 2026-12-01
 tags: [PKI, CSR, PKCS#10, DN]
 ---
 
@@ -90,4 +90,4 @@ CSR을 처리하는 쪽에서는 문자열 모양만 비교하지 말고 ASN.1 �
 ## 참고 자료
 
 - [RFC Editor: RFC 2986 — PKCS #10](https://www.rfc-editor.org/rfc/rfc2986)
-- [한국인터넷진흥원: 전자서명인증관리체계 DN 규격](https://www.rootca.or.kr/kcac/down/TechSpec/1.3-KCAC.TS.DN.pdf)
+- 원문 문서명은 「전자서명인증관리체계 DN 규격」(KCAC.TS.DN v1.21)이다. [한국인터넷진흥원 기술규격 목록](https://www.rootca.or.kr/trust-list/techspec)

@@ -6,8 +6,8 @@ nav_order: 14
 permalink: /pki/hash-hmac/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [PKI, Hash, SHA-256, HMAC]
@@ -109,7 +109,7 @@ print("다른 키:", verify(secrets.token_bytes(32), msg, tag))
 
 ### 비교는 시간이 일정한 함수로
 
-검증할 때 `expected == tag`처럼 일반 문자열 비교를 쓰면, 첫 글자부터 비교하다 다른 글자를 만나는 순간 멈춘다. 공격자는 응답 시간의 미세한 차이로 "몇 글자까지 맞았는지" 알아내 검사값을 한 글자씩 맞혀 갈 수 있다(타이밍 공격). `hmac.compare_digest`는 내용과 상관없이 같은 시간이 걸리도록 비교한다. Swift의 CryptoKit도 `HMAC<SHA256>.isValidAuthenticationCode(_:authenticating:using:)`로 같은 기능을 제공한다.
+검증할 때 `expected == tag`처럼 일반 문자열 비교를 쓰면, 첫 글자부터 비교하다 다른 글자를 만나는 순간 멈춘다. 공격자는 응답 시간의 미세한 차이로 "몇 글자까지 맞았는지" 알아내 검사값을 한 글자씩 맞혀 갈 수 있다(타이밍 공격). `hmac.compare_digest`는 내용이 다른 첫 위치에서 비교를 끝내는 동작을 피한다. 입력의 길이나 타입이 다르면 그 차이는 실행 시간에 드러날 수 있다. Swift의 CryptoKit도 `HMAC<SHA256>.isValidAuthenticationCode(_:authenticating:using:)`로 같은 기능을 제공한다.
 
 ## 어디에 쓰이나
 
@@ -124,7 +124,7 @@ print("다른 키:", verify(secrets.token_bytes(32), msg, tag))
 
 ## 비밀번호 저장에는 HMAC도 SHA-256도 아니다
 
-해시는 빠르게 계산되도록 설계됐다. 비밀번호를 SHA-256으로 저장하면, 유출된 해시를 GPU로 초당 수십억 개씩 대입해 볼 수 있다. 비밀번호에는 일부러 느리고 메모리를 많이 쓰게 만든 전용 함수(Argon2id, scrypt, bcrypt, PBKDF2)를 쓴다. [Spring Security]({{ '/spring/security/' | relative_url }}) 글의 `{bcrypt}` 저장값이 그 예다.
+SHA-256이나 HMAC만 적용하면 비밀번호 후보를 확인하는 데 드는 비용이 작다. 비밀번호 저장에는 후보 하나를 시험하더라도 계산 비용이 드는 전용 함수를 쓴다. Argon2id와 scrypt는 메모리 비용도 조절한다. [Argon2id 저장과 갱신 예제]({{ '/pki/argon2id-password-storage/' | relative_url }})와 [Spring Security의 BCrypt 예제]({{ '/spring/security/' | relative_url }})에서 저장과 검증 흐름을 볼 수 있다.
 
 ## 정리
 
@@ -139,6 +139,8 @@ print("다른 키:", verify(secrets.token_bytes(32), msg, tag))
 - [hash_hmac.py]({{ '/assets/examples/pki/hash_hmac.py' | relative_url }}): Python 표준 라이브러리만 사용
 
 ## 참고
+
+- [Python hmac.compare_digest 동작](https://docs.python.org/3/library/hmac.html#hmac.compare_digest)
 
 - [NIST FIPS 180-4: Secure Hash Standard](https://csrc.nist.gov/pubs/fips/180-4/upd1/final)
 - [RFC 2104: HMAC](https://www.rfc-editor.org/rfc/rfc2104.html)

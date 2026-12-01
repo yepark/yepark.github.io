@@ -7,10 +7,10 @@ permalink: /pki/pkcs5/
 redirect_from:
   - /pki/pkcs/pkcs5/
 date: 2026-11-17
-last_modified_at: 2026-11-17
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
-last_modified_date: 2026-11-17
+last_modified_date: 2026-12-01
 tags: [PKI, PKCS5, PBKDF2, RFC8018]
 ---
 
@@ -64,7 +64,7 @@ ASN.1의 알고리즘 식별자 안에는 KDF 파라미터와 암호화 방식�
 
 ## 패스워드 저장과 파일 암호화를 구분하자
 
-로그인 패스워드 검증용 저장에는 복호화 가능한 암호가 필요하지 않다. Argon2id, scrypt, bcrypt 같은 패스워드 저장 전용 해시 알고리즘을 쓴다. 이 알고리즘들은 계산뿐 아니라 메모리도 많이 쓰게 만들어 GPU로 대량 추측하기 어렵게 한다. PKCS #5는 개인 키 파일처럼 나중에 복호화해야 하는 데이터를 패스워드로 보호하는 문맥에서 자주 만난다.
+로그인 비밀번호는 검증용 해시로 저장한다. Argon2id와 scrypt는 해시 한 번에 드는 계산과 메모리 비용을 조절한다. bcrypt나 PBKDF2는 반복 계산으로 후보를 시험하는 비용을 높인다. [Argon2id 저장과 갱신 예제]({{ '/pki/argon2id-password-storage/' | relative_url }})에서 로그인 흐름을 확인할 수 있다. PKCS #5의 PBES2는 개인 키 파일처럼 나중에 복호화할 데이터를 비밀번호로 암호화할 때 사용한다.
 
 ## 구현 원칙
 

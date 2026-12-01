@@ -5,10 +5,10 @@ parent: iOS
 nav_order: 21
 permalink: /ios/siri-ai-app-intents/
 date: 2026-11-17
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-01
 ---
 
 # Siri AI와 App Intents
@@ -68,8 +68,8 @@ Foundation Models로 직접 문장을 생성하지 않아도 이 연결은 만�
 import AppIntents
 
 struct ExplainAppIntent: AppIntent {
-    static var title: LocalizedStringResource = "앱 사용법 안내"
-    static var description = IntentDescription("메모 앱의 기본 사용법을 알려 줍니다.")
+    static let title: LocalizedStringResource = "앱 사용법 안내"
+    static let description = IntentDescription("메모 앱의 기본 사용법을 알려 줍니다.")
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(dialog: "새 메모를 만들고 완료 상태를 관리할 수 있어요.")
@@ -77,13 +77,13 @@ struct ExplainAppIntent: AppIntent {
 }
 ```
 
-이 예제는 시스템에 행동 이름을 알려 주고, 실행되면 안내문을 반환한다. `ProvidesDialog`는 시스템이 사용자에게 보여 주거나 말할 수 있는 응답을 제공한다는 뜻이다. 앱 데이터 변경은 포함하지 않는다.
+이 예제는 시스템에 행동 이름을 알려 주고, 실행되면 안내문을 반환한다. `ProvidesDialog`는 시스템이 사용자에게 보여 주거나 말할 수 있는 응답을 제공한다는 뜻이다. 앱 데이터 변경은 포함하지 않는다. `title`과 `description`은 실행 중에 바뀌지 않는 값이라 `static let`으로 둔다. Swift 6에서는 공유 가변 상태인 `static var` 저장 프로퍼티를 그대로 두면 컴파일 오류가 난다.
 
 ## 입력값이 있는 행동
 
 ```swift
 struct EchoMemoTitleIntent: AppIntent {
-    static var title: LocalizedStringResource = "메모 제목 확인"
+    static let title: LocalizedStringResource = "메모 제목 확인"
 
     @Parameter(title: "제목")
     var memoTitle: String

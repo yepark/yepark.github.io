@@ -4,12 +4,12 @@ description: "양자 컴퓨터 위협에 대응하는 격자 기반 키 교환 �
 parent: "보안"
 nav_order: 7
 permalink: /pki/pqc-kyber/
-last_modified_at: 2026-11-25
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-25
+last_modified_date: 2026-12-01
 tags: [PKI, PQC, Kyber, ML-KEM, NIST, 격자암호]
 ---
 
@@ -20,7 +20,7 @@ tags: [PKI, PQC, Kyber, ML-KEM, NIST, 격자암호]
 
 현재 인터넷 보안의 핵심인 RSA와 ECDH는 같은 약점을 공유한다. 큰 수의 소인수분해나 타원 곡선 이산 로그 문제가 어렵다는 가정 위에 성립한다. 지금의 컴퓨터(양자 컴퓨터와 구분해 고전 컴퓨터라고 부른다)로는 이 문제를 현실적인 시간 안에 풀 수 없다. 하지만 충분히 큰 양자 컴퓨터가 생기면 쇼어 알고리즘으로 키 크기가 커져도 감당할 수 있는 시간(다항 시간) 안에 풀 수 있다.
 
-**PQC(Post-Quantum Cryptography, 양자 내성 암호)**는 양자 컴퓨터가 존재하더라도 안전한 알고리즘을 설계하는 분야다. NIST는 2016년부터 PQC 표준화를 진행해 2024년 세 가지 알고리즘을 최종 표준으로 발표했고, 그 중 키 교환과 암호화를 담당하는 알고리즘이 **ML-KEM**이다. 원래 이름은 **CRYSTALS-Kyber**다.
+**PQC(Post-Quantum Cryptography, 양자 내성 암호)**는 양자 컴퓨터가 존재하더라도 안전한 알고리즘을 설계하는 분야다. NIST는 2024년 세 가지 알고리즘을 최종 표준으로 발표했다. 그중 **ML-KEM**은 두 쪽이 공유 비밀을 마련하는 알고리즘이다. NIST는 **CRYSTALS-Kyber**의 설계를 바탕으로 ML-KEM을 표준화했다.
 
 ## 양자 컴퓨터가 위협이 되는 이유
 
@@ -175,15 +175,20 @@ let ciphertext = result.encapsulated
 
 // 역캡슐화 (수신자): 캡슐에서 같은 공유 비밀을 꺼낸다
 let recoveredSecret = try privateKey.decapsulate(ciphertext)
+precondition(sharedSecret == recoveredSecret)
+print("공유 비밀 일치:", sharedSecret == recoveredSecret)
 ```
 
-{: .note }
-API는 버전에 따라 다를 수 있다. 실제 사용 전 Apple 공식 문서와 플랫폼 가용성을 확인한다.
+macOS 27.2.1과 Swift 6.4.2에서 실행한 결과다.
+
+```text
+공유 비밀 일치: true
+```
 
 ## 구현 시 주의할 점
 
 **직접 구현하지 않는다.**  
-격자 암호는 오차 샘플링, 반올림, NTT 연산 등 구현 오류가 보안 취약점으로 이어지기 쉽다. Apple CryptoKit, OpenSSL 3.x, BoringSSL 같은 검증된 라이브러리를 사용한다.
+격자 암호는 오차 샘플링, 반올림, NTT 연산 등에서 생긴 구현 오류가 보안에 영향을 줄 수 있다. Apple CryptoKit처럼 ML-KEM을 제공하는 라이브러리를 사용한다. OpenSSL은 3.5에서 ML-KEM 지원을 추가했다. [OpenSSL의 ML-KEM 문서](https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/)
 
 **키 크기 증가를 미리 반영한다.**  
 TLS 핸드셰이크 버퍼, 인증서 저장 필드, 네트워크 패킷 크기를 ML-KEM의 큰 키에 맞게 조정해야 한다. 특히 UDP 기반 프로토콜은 단편화 문제가 생길 수 있다.
@@ -203,5 +208,5 @@ ML-KEM은 LWE 문제의 어려움을 근거로 키 교환을 수행하는 양자
 - [NIST FIPS 203: ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)
 - [NIST Post-Quantum Cryptography Standardization](https://csrc.nist.gov/projects/post-quantum-cryptography)
 - [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/)
-- [Apple CryptoKit ML-KEM](https://developer.apple.com/documentation/cryptokit/mlkem)
+- [Apple CryptoKit MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768)
 - [Cloudflare Blog: Post-Quantum Cryptography](https://blog.cloudflare.com/post-quantum-cryptography-ga/)

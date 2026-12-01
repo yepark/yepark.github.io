@@ -6,8 +6,8 @@ nav_order: 5
 permalink: /spring/transaction/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [Spring, Transaction, AOP, Proxy]
@@ -134,7 +134,7 @@ importer.importAll(List.of("하나", "둘", " ")); // 예외
 @Transactional(rollbackFor = Exception.class)
 ```
 
-예외를 `try-catch`로 잡아 삼키면 프록시는 예외를 보지 못하므로 커밋한다. 롤백이 필요한데 예외를 잡아야 한다면 다시 던지거나 명시적으로 롤백을 표시한다.
+메서드 안에서 예외를 잡으면 프록시는 그 예외를 기준으로 롤백 여부를 정할 수 없다. 다만 하위 호출이 이미 트랜잭션을 롤백 전용으로 표시했다면 커밋할 수 없다. 잡은 예외 때문에 직접 롤백해야 한다면 예외를 다시 던져 설정한 롤백 규칙에 맡기거나 명시적으로 롤백을 표시한다.
 
 ## 전파: 트랜잭션 안에서 트랜잭션 메서드를 부르면
 
@@ -154,7 +154,7 @@ importer.importAll(List.of("하나", "둘", " ")); // 예외
 - 트랜잭션은 여러 DB 작업을 전부 반영하거나 전부 취소하는 단위다.
 - `@Transactional`은 프록시가 메서드 호출을 가로채 트랜잭션을 여닫는 방식(AOP)으로 동작한다.
 - 같은 클래스 안의 메서드 호출은 프록시를 거치지 않아 `@Transactional`이 무시된다. 실제로 롤백되지 않고 데이터 2건이 남는 것을 확인했다.
-- 런타임 예외는 롤백, 체크 예외는 커밋이 기본이다. 예외를 삼키면 커밋된다.
+- 프록시 밖으로 나온 런타임 예외는 롤백, 체크 예외는 롤백 규칙을 설정하지 않았으면 커밋을 시도한다. 이미 롤백 전용으로 표시됐다면 커밋할 수 없다.
 - 전파의 기본값 `REQUIRED`는 바깥 트랜잭션에 참여하고, 독립 커밋이 필요할 때만 `REQUIRES_NEW`를 쓴다.
 
 ## 실습 소스

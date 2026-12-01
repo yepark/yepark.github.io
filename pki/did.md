@@ -4,12 +4,12 @@ description: "W3C DID 표준의 구조와 DID Document, Verifiable Credential의
 parent: "보안"
 nav_order: 8
 permalink: /pki/did/
-last_modified_at: 2026-11-25
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-25
+last_modified_date: 2026-12-01
 tags: [PKI, DID, SSI, Verifiable-Credential, W3C, 블록체인]
 ---
 
@@ -133,6 +133,8 @@ DID가 "나는 did:web:yepark.github.io다"를 증명하는 수단이라면, **V
 
 ### VC의 구조
 
+아래는 W3C VC Data Model 1.1의 필드 예다. `jws`는 설명용으로 줄였다.
+
 ```json
 {
   "@context": ["https://www.w3.org/2018/credentials/v1"],
@@ -183,27 +185,20 @@ Verifier:
   1. VP의 Holder 서명 검증 (Holder의 DID Document에서 공개 키 조회)
   2. VC의 Issuer 서명 검증 (Issuer의 DID Document에서 공개 키 조회)
   3. 발급일, 만료일, 폐기 여부 확인
-  4. credentialSubject가 Holder와 일치하는지 확인
+  4. 제출한 사람이 이 VC를 제시할 권한이 있는지 확인
 ```
 
-검증 과정에서 Verifier는 Issuer에게 직접 연락하지 않는다. DID Document만 조회하면 된다. Issuer는 누가 VC를 어디에 제출했는지 알 수 없다.
+이 흐름은 Holder가 본인의 학위 증명서를 직접 제출하는 예다. 누가 누구를 대신해 제시할 수 있는지는 서비스의 정책이 정한다. 검증자는 서명 외에 발급자를 신뢰할 수 있는지, 필요한 경우 폐지 상태를 확인한다. DID Document 조회만으로는 폐지 여부를 알 수 없다.
 
 ## 선택적 공개
 
-나이 확인이 필요한 서비스에 운전면허 VC 전체를 제출할 필요가 없다. **선택적 공개(Selective Disclosure)**를 쓰면 "나이가 19세 이상이다"라는 사실만 증명할 수 있다.
+나이 확인이 필요한 서비스에는 운전면허 VC 전체 대신 필요한 속성만 보낼 수 있다. **선택적 공개(Selective Disclosure)**는 발급자가 공개할 수 있게 만든 속성 중에서 제출할 항목을 고르는 방식이다. 예를 들어 발급자가 `age_over_19: true`라는 속성에 서명했다면 그 값만 공개할 수 있다.
 
-**SD-JWT(Selective Disclosure for JWT)**는 현재 가장 많이 쓰이는 방식이다. 발급자가 각 클레임을 개별 해시로 묶어 서명하고, Holder가 공개할 클레임의 원문만 선택해 제출한다. Verifier는 받은 원문의 해시가 서명된 해시와 일치하는지 확인한다.
+**SD-JWT(Selective Disclosure for JSON Web Tokens)**에서 발급자는 JSON 객체의 속성 하나마다 `[무작위 salt, 이름, 값]` 배열을 만든다. 이 배열의 UTF-8 바이트를 Base64url로 인코딩한 공개 자료를 **Disclosure**라고 한다. 발급자는 Disclosure를 해시한 값을 JWT에 담아 서명하고, 서명된 토큰과 각 Disclosure를 보유자에게 전달한다.
 
-```text
-발급자가 서명한 내용:
-  이름_해시, 나이_해시, 주소_해시, 면허번호_해시, ...
+보유자는 서명된 토큰과 공개할 속성의 Disclosure만 검증자에게 보낸다. 검증자는 서명을 확인하고, 받은 Disclosure의 해시가 서명된 목록에 포함되는지 확인한다. 감춘 속성의 salt는 보내지 않는다. 속성별로 독립적인 무작위 salt가 있어야 후보가 적은 나이나 참·거짓 값도 추측하기 어렵다.
 
-Holder가 제출하는 내용:
-  서명된 해시 목록 + 나이 원문만 공개
-  → "나이_해시 = SHA256('만 29세')" 를 검증자가 확인
-```
-
-주민번호, 주소, 면허번호는 공개하지 않고 나이 조건만 증명한다. 공개하지 않은 항목은 해시만 남아 있어 역산이 불가능하다.
+발급자가 정확한 생년월일만 넣었다면 SD-JWT의 선택적 공개만으로 나이 조건을 새로 증명할 수는 없다. 이 경우 발급자가 나이 조건 자체를 속성으로 넣거나, 별도로 조건을 증명할 수 있는 방식이 필요하다.
 
 ## PKI 인증서와의 비교
 
@@ -251,6 +246,7 @@ DID는 CA 없이 주체 스스로 식별자를 생성하고 공개 키를 등록
 
 - [W3C DID Core 1.0](https://www.w3.org/TR/did-core/)
 - [W3C Verifiable Credentials Data Model 2.0](https://www.w3.org/TR/vc-data-model-2.0/)
-- [SD-JWT: IETF Draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-selective-disclosure-jwt/)
+- [RFC 9901, Selective Disclosure for JSON Web Tokens](https://www.rfc-editor.org/rfc/rfc9901.html)
+- [W3C Verifiable Credentials Data Model 2.0](https://www.w3.org/TR/vc-data-model-2.0/)
 - [DIF: Decentralized Identity Foundation](https://identity.foundation/)
 - [Microsoft Entra Verified ID](https://learn.microsoft.com/en-us/azure/active-directory/verifiable-credentials/)

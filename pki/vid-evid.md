@@ -3,13 +3,13 @@ title: "VID와 EVID의 역할"
 parent: "보안"
 nav_order: 5
 permalink: /pki/vid-evid/
-last_modified_at: 2026-11-17
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2021-04-25
 description: "국내 인증체계의 VID·EVID 생성과 본인 확인 흐름, 난수 보호 및 인증서 검증 경계를 설명합니다."
 first_written: 2021-04-25
-last_modified_date: 2026-11-17
+last_modified_date: 2026-12-01
 tags: [PKI, Certificate, VID, EVID]
 ---
 
@@ -78,5 +78,5 @@ VID는 전자서명 값도 아니고 암호화 키도 아니다. EVID 역시 최
 
 ## 참고
 
-- [KISA 전자서명인증체계 OID 가이드](https://www.rootca.or.kr/kcac/down/Guide/Object_Identifier_Guideline_for_the_Electronic_Signature_Certification_System.pdf)
+- 원문 문서명은 「전자서명인증체계 OID 가이드라인」(KCAC.TG.OID v1.7)이다. [한국인터넷진흥원 가이드라인 목록](https://www.rootca.or.kr/trust-list/techspec?category=TC002)
 - [GPKI 인증업무준칙·알고리즘 프로파일](https://www.gpki.go.kr/upload/download/1.3-GPKI-CPS%20Profile%20and%20Algorithm.pdf)

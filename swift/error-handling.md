@@ -6,8 +6,8 @@ nav_order: 8
 permalink: /swift/error-handling/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [Swift, Error, throws, Result]
@@ -20,7 +20,7 @@ tags: [Swift, Error, throws, Result]
 
 회원가입에서 이메일 형식이 틀렸거나, 서버가 응답하지 않거나, 저장 공간이 부족할 수 있다. 실패할 수 있는 작업을 `nil`이나 `-1`로만 알리면 호출하는 쪽은 **왜** 실패했는지 모르고, 실패를 확인하는 것을 잊어도 컴파일러가 알려 주지 않는다. Swift는 실패를 **타입 시스템**에 올려 이 문제를 푼다.
 
-이 글을 쓴 환경에는 Swift 툴체인이 없어 예제를 직접 실행하지 못했다. 주석의 출력은 코드에서 결정되는 값이다.
+Swift 6.4.2의 Swift 6 언어 모드에서 본문의 코드 블록을 순서대로 이어 실행했다.
 
 ## 오류 정의하기
 
@@ -88,7 +88,7 @@ let result = try? signUp(email: "kim@example.com", password: "123")
 print(result as Any)   // nil (비밀번호가 짧아 실패했지만 이유는 알 수 없다)
 ```
 
-`try?`는 편하지만 실패 이유를 버린다. 로그를 남겨야 하거나 사용자에게 이유를 알려야 하는 곳에서 쓰면 문제를 찾기 어려워진다. `try!`는 [Optional의 강제 언래핑 `!`]({{ '/swift/swift-optional/' | relative_url }})처럼, 앱 번들에 들어 있는 고정 파일을 읽는 경우처럼 실패가 곧 개발자 실수인 곳에만 쓴다.
+`try?`는 편하지만 실패 이유를 버린다. 로그를 남겨야 하거나 사용자에게 이유를 알려야 하는 곳에서 쓰면 문제를 찾기 어려워진다. `try!`는 오류에 대응할 수 없으므로 실패가 불가능하다는 전제가 있을 때만 쓴다. 앱 번들에 포함된 파일도 파일 누락이나 읽기 오류가 날 수 있다. 이런 실패 경로는 `do-catch`나 호출하는 함수의 `throws`로 처리한다.
 
 ## 정리 코드는 defer로
 
@@ -149,6 +149,7 @@ do throws(SignUpError) {
     case .passwordTooShort, .alreadyRegistered: break
     }
 }
+// 형식 오류: kim
 ```
 
 함수를 `throws(SignUpError)`로 선언하고 `do throws(SignUpError)`로 받으면 `catch` 안의 `error`가 `SignUpError` 타입이 되어, 모든 경우를 `switch`로 빠짐없이 처리했는지 컴파일러가 확인한다. 다만 함수가 던질 수 있는 오류가 나중에 늘어나면 호출하는 모든 코드가 영향을 받으므로, Swift 문서는 공개 API보다는 모듈 내부나 오류 종류가 정말 고정된 곳에 쓰기를 권한다. 대부분의 코드는 그냥 `throws`로 충분하다.

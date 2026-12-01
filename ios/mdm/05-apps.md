@@ -7,8 +7,8 @@ nav_order: 5
 permalink: /ios/mdm/apps/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [iOS, MDM, VPP, Apps-and-Books, Managed-App-Configuration]
@@ -145,7 +145,7 @@ Apps and Books로 설치한 앱은 App Store 자동 업데이트 설정을 따�
 
 ## 참고
 
-- [Apple Developer: Apps and Books for Organizations](https://developer.apple.com/documentation/devicemanagement/app-and-book-management)
+- [Apple Developer: App, Book, and Subscription Management](https://developer.apple.com/documentation/devicemanagement/app-book-and-subscription-management)
 - [Apple Developer: Install Application command](https://developer.apple.com/documentation/devicemanagement/install-application-command)
 - [Apple Developer: Distributing custom apps for business](https://developer.apple.com/custom-apps/)
 - [AppConfig Community](https://www.appconfig.org/)

@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 2
 permalink: /swift/concurrency/async-await/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "async throws, await, URLSession과 continuation을 호출 순서·오류 처리·취소 관점에서 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-01
 tags: [Swift, Concurrency, Async-Await, Continuation]
 ---
 
@@ -66,7 +66,7 @@ func load() async throws {
 }
 ```
 
-항상 A가 먼저, B가 나중에 출력된다. `await` 동안 같은 스레드가 계속 묶여 있지는 않지만, `fetchUser()`의 결과가 준비되기 전에는 다음 줄로 가지 않는다.
+A가 먼저 출력된다. `fetchUser()`가 성공하면 그 결과로 B를 출력한다. 오류를 던지면 B는 실행되지 않는다. 작업이 `await` 지점에서 중단되면 그동안 실행 중이던 스레드는 다른 일을 할 수 있다.
 
 또한 중단 전과 재개 후의 스레드가 같다고 가정하면 안 된다. Swift 코드에서는 “어느 스레드인가”보다 “어느 actor에 격리되어 있는가”를 기준으로 안전성을 판단한다.
 
@@ -154,7 +154,7 @@ let notices = try await fetchNotices()
 
 ## 콜백 API를 continuation으로 연결하기
 
-기존 완료 클로저 API가 async 버전을 제공하지 않는다면 checked continuation을 사용할 수 있다. continuation은 "멈춰 있는 async 함수를 나중에 결과와 함께 다시 이어 가게 하는 핸들"이다. checked 버전은 재개를 빠뜨리거나 두 번 하는 실수를 런타임에 검사해 경고한다.
+기존 완료 클로저 API가 async 버전을 제공하지 않는다면 checked continuation을 사용할 수 있다. continuation은 "멈춰 있는 async 함수를 나중에 결과와 함께 다시 이어 가게 하는 핸들"이다. checked 버전은 재개 횟수를 런타임에 검사한다. 재개 없이 마지막 참조가 사라지면 경고를 내고, 두 번 재개하면 프로그램이 종료된다.
 
 ```swift
 func requestToken() async throws -> String {
@@ -171,7 +171,7 @@ func requestToken() async throws -> String {
 {: .warning }
 continuation은 모든 경로에서 **정확히 한 번** `resume`해야 한다. 한 번도 호출하지 않으면 Task가 영원히 기다리고, 두 번 호출하면 잘못된 동작이다. 직접 제어하지 않는 API를 감쌀 때는 성공·실패·취소 경로를 모두 확인한다.
 
-continuation은 비동기 작업을 새로 만드는 도구가 아니다. 이미 비동기인 콜백 API와 async/await 사이를 연결하는 다리다.
+continuation은 기존 콜백 API의 결과 하나를 현재 작업으로 전달한다. 값이 올 때마다 반복 호출되는 콜백은 [AsyncStream]({{ '/swift/async-stream/' | relative_url }})으로 연결할 수 있다.
 
 위 코드는 `legacyRequestToken`이 성공이나 실패로 정확히 한 번 완료된다는 계약을 가정한다. 기다리는 Task를 취소한다고 legacy 요청이 자동으로 취소되거나 continuation이 자동 재개되지는 않는다. 실제 어댑터에는 원래 API의 취소 수단을 연결하고, 취소와 완료 콜백이 거의 동시에 도착해도 한 경로만 `resume`하도록 동기화하는 설계가 필요하다. API가 지원하는 async 버전이 있다면 그 계약을 먼저 확인하는 편이 안전하다.
 
@@ -219,3 +219,4 @@ func displayName(first: String, last: String) -> String {
 - [The Swift Programming Language: Concurrency](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/)
 - [Swift Evolution SE-0296: Async/await](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0296-async-await.md)
 - [Swift Evolution SE-0300: Continuations](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0300-continuation.md)
+- [Apple · withCheckedContinuation](https://developer.apple.com/documentation/swift/withcheckedcontinuation(function:_:))

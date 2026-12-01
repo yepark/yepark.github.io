@@ -4,12 +4,12 @@ description: "에이전트 루프의 한 바퀴 구조와 상태·종료·오류
 parent: AI
 nav_order: 4
 permalink: /ai/using-ai/loop-engineering/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-01
 tags: [AI, Agent, Loop-Engineering, ReAct]
 ---
 
@@ -803,9 +803,12 @@ if not GOLDEN.exists():
     sys.exit()
 
 golden = json.loads(GOLDEN.read_text())
-bad = [k for k in golden if golden[k] != now[k]]
+labels = sorted(golden.keys() | now.keys())
+bad = [label for label in labels if golden.get(label) != now.get(label)]
 print("골든 트레이스 비교:", "PASS" if not bad
       else f"FAIL {bad}")
+if bad:
+    raise SystemExit(1)
 
 # 정책을 일부러 바꿔서 테스트가 잡아내는지 확인
 mutant = scripted(("get_eta", A), ("get_eta", A),
@@ -815,7 +818,7 @@ print("기대:", golden["good"])
 print("실제:", got)
 ```
 
-두 번 실행했다. 첫 번째는 골든 파일을 만들고, 두 번째는 비교한다.
+두 번 실행했다. 첫 번째는 골든 파일을 만들고, 두 번째는 비교한다. 이전 결과와 비교해 바뀐 항목이 있으면 종료 코드 1을 반환하므로 CI에서도 실패로 기록된다.
 
 ```bash
 python test_loop.py

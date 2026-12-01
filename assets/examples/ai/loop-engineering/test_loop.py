@@ -16,9 +16,12 @@ if not GOLDEN.exists():
     sys.exit()
 
 golden = json.loads(GOLDEN.read_text())
-bad = [k for k in golden if golden[k] != now[k]]
+labels = sorted(golden.keys() | now.keys())
+bad = [label for label in labels if golden.get(label) != now.get(label)]
 print("골든 트레이스 비교:", "PASS" if not bad
       else f"FAIL {bad}")
+if bad:
+    raise SystemExit(1)
 
 # 정책을 일부러 바꿔서 테스트가 잡아내는지 확인
 mutant = scripted(("get_eta", A), ("get_eta", A),

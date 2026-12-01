@@ -6,8 +6,8 @@ nav_order: 17
 permalink: /pki/tls13/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [PKI, TLS, TLS13, HTTPS, Handshake]
@@ -20,12 +20,12 @@ tags: [PKI, TLS, TLS13, HTTPS, Handshake]
 
 **TLS(Transport Layer Security)**는 인터넷 통신을 암호화하고 상대 서버가 진짜인지 확인하는 프로토콜이다. HTTPS는 HTTP를 TLS 위에서 주고받는 것이다. 예전 이름이 SSL이라 지금도 "SSL 인증서"라는 말이 남아 있다.
 
-TLS 연결은 두 단계로 나뉜다.
+이 글에서 관찰하는 TLS 연결은 서버 인증서를 사용하는 첫 연결이다. 이 연결은 두 단계로 나뉜다.
 
 1. **핸드셰이크**: 처음 만난 클라이언트와 서버가 암호 방식을 고르고, 둘만 아는 키를 만들고, 서버가 인증서로 자신을 증명한다.
 2. **데이터 전송**: 만든 키로 데이터를 [AES-GCM]({{ '/pki/aes-gcm/' | relative_url }}) 같은 인증 암호로 주고받는다.
 
-이 글은 현재 표준인 TLS 1.3(RFC 8446)의 핸드셰이크를 다룬다.
+TLS 1.3은 RFC 8446에 처음 정의됐다. 2026년 7월에 나온 RFC 9846이 기존 구현과 호환되는 형태로 명세를 갱신했다.
 
 ## 직접 관찰하기
 
@@ -91,7 +91,7 @@ sequenceDiagram
 
 서버는 암호 조합 하나를 고르고, 자신의 일회용 DH 공개 값을 보낸다. 위 실행에서는 **X25519** 곡선이 선택됐다(`Server Temp Key: X25519`). 최신 브라우저와 서버는 여기에 양자 내성 [ML-KEM]({{ '/pki/pqc-kyber/' | relative_url }})을 섞은 X25519MLKEM768을 쓰기도 한다.
 
-이 순간 양쪽은 서로의 공개 값과 자신의 비밀 값으로 **같은 공유 비밀**을 계산할 수 있다. 이 비밀에서 HKDF(HMAC 기반 키 유도 함수, [해시와 HMAC]({{ '/pki/hash-hmac/' | relative_url }}))로 핸드셰이크용 키와 데이터용 키를 뽑는다. **ServerHello 이후의 메시지는 모두 암호화된다.** 인증서도 암호화되어 도청자는 어느 사이트의 인증서인지 볼 수 없다.
+이 순간 양쪽은 서로의 공개 값과 자신의 비밀 값으로 **같은 공유 비밀**을 계산할 수 있다. 이 비밀에서 HKDF(HMAC 기반 키 유도 함수, [해시와 HMAC]({{ '/pki/hash-hmac/' | relative_url }}))로 핸드셰이크용 키와 데이터용 키를 뽑는다. **ServerHello 뒤에 오는 핸드셰이크 메시지는 암호화된다.** 서버 인증서도 여기에 포함된다. 위 예제의 SNI는 앞서 평문 `ClientHello`에 실렸으므로 접속할 서버 이름은 여전히 보인다.
 
 ### 3. EncryptedExtensions
 
@@ -118,18 +118,18 @@ sequenceDiagram
 | | TLS 1.2 | TLS 1.3 |
 | --- | --- | --- |
 | 첫 연결 왕복 | 2번(2-RTT) | 1번(1-RTT) |
-| 키 교환 | RSA 키 전송도 허용 | 일회용 (EC)DHE만 |
-| 순방향 비밀성 | 설정에 따라 없음 | 항상 있음 |
-| 암호 조합 | 수십 개, 약한 것 포함(CBC, RC4 등) | AEAD 5개만 |
+| 키 교환 | RSA 키 전송도 허용 | 일회용 비대칭 키 합의 또는 미리 공유한 키(PSK) |
+| 순방향 비밀성 | 키 교환 방식에 따라 다름 | 일회용 비대칭 키 합의로 제공. PSK 단독과 0-RTT 초기 데이터에는 적용되지 않음 |
+| 암호 조합 | AEAD와 CBC 등 기존 조합 | AEAD 조합 |
 | 인증서 | 평문으로 전송 | 암호화되어 전송 |
 
-**RSA 키 전송이 사라진 것**이 가장 중요한 변화다. TLS 1.2의 RSA 키 교환에서는 클라이언트가 세션 키를 서버의 RSA 공개 키로 암호화해 보냈다. 그러면 나중에 서버 개인 키가 유출됐을 때, 저장해 둔 과거 통신을 모두 풀 수 있다. TLS 1.3은 연결마다 새 DH 키를 만들고 버리므로, 서버 인증서의 개인 키는 서명에만 쓰인다. 개인 키가 나중에 유출돼도 과거 통신은 안전하다. 이것을 **순방향 비밀성(forward secrecy)**이라고 한다.
+TLS 1.2의 RSA 키 전송에서는 클라이언트가 세션 키를 만드는 데 필요한 비밀(`pre_master_secret`)을 서버의 RSA 공개 키로 암호화해 보냈다. 나중에 서버 개인 키를 얻은 사람은 저장해 둔 핸드셰이크에서 이 비밀을 꺼내 과거 통신을 풀 수 있다. 위 TLS 1.3 예제에서는 일회용 DH 키로 공유 비밀을 만들고, 서버 인증서의 개인 키는 서명에 쓴다. 나중에 인증서의 개인 키가 유출돼도 그 키만으로 과거 통신을 풀 수 없다. 이를 **순방향 비밀성(forward secrecy)**이라고 한다.
 
 ## 재접속: 세션 재개와 0-RTT
 
-한 번 연결한 서버에 다시 접속할 때, 서버가 이전에 준 티켓(NewSessionTicket)으로 핸드셰이크를 줄일 수 있다. 더 나아가 **0-RTT**는 ClientHello와 함께 첫 HTTP 요청을 바로 보낸다.
+한 번 연결한 서버에 다시 접속할 때, 서버가 이전에 준 티켓(`NewSessionTicket`)으로 클라이언트와 서버가 이미 공유한 키(PSK)를 고를 수 있다. PSK와 함께 일회용 비대칭 키 합의를 하면 새 연결에도 순방향 비밀성이 생긴다. PSK만 쓰는 방식도 명세에 있으며, 이 경우 새 연결의 데이터에 순방향 비밀성이 없다.
 
-0-RTT 데이터는 공격자가 복사해 다시 보내는 **재전송 공격**을 막지 못한다. 그래서 GET처럼 여러 번 실행돼도 괜찮은 요청에만 쓰고, 결제나 상태를 바꾸는 요청에는 쓰지 않는다. 서버가 0-RTT를 받아들일지는 설정으로 정한다.
+**0-RTT**에서는 클라이언트가 `ServerHello`를 기다리기 전에 첫 HTTP 요청을 보낼 수 있다. 이 초기 데이터의 암호화 키는 PSK에서 파생되므로 순방향 비밀성이 없다. 다른 연결에서 같은 요청이 다시 전송될 수도 있다. 결제나 상태 변경에는 0-RTT를 쓰지 않는다. `GET`이라도 서버가 실제로 반복 실행해도 되는 동작인지 확인해야 한다.
 
 ## iOS에서
 
@@ -139,13 +139,15 @@ sequenceDiagram
 
 - TLS 1.3 핸드셰이크는 ClientHello → ServerHello → (암호화) EncryptedExtensions → Certificate → CertificateVerify → Finished 순서다. 로컬 OpenSSL로 같은 순서를 확인했다.
 - 키는 일회용 DH(X25519 등)로 합의하고, 서버는 핸드셰이크 전체에 서명해 자신을 증명한다.
-- ServerHello 이후는 암호화되어 인증서도 도청자에게 보이지 않는다.
-- TLS 1.3은 1-RTT, 순방향 비밀성 필수, AEAD만 허용한다.
+- ServerHello 이후의 핸드셰이크 메시지는 암호화된다. 인증서가 이 범위에 들어간다.
+- 처음 연결할 때는 1-RTT로 핸드셰이크할 수 있고, 데이터는 AEAD로 보호한다. 순방향 비밀성은 키 합의 방식과 데이터 종류에 따라 달라진다.
 - 0-RTT는 재전송될 수 있으므로 안전한 요청에만 쓴다.
 
 ## 참고
 
-- [RFC 8446: TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html)
+- [RFC 9846: TLS 1.3](https://www.rfc-editor.org/rfc/rfc9846.html)
+- [RFC 8446: TLS 1.3 최초 명세](https://www.rfc-editor.org/rfc/rfc8446.html)
+- [RFC 8470: HTTP에서 초기 데이터 사용하기](https://www.rfc-editor.org/rfc/rfc8470.html)
 - [The Illustrated TLS 1.3 Connection](https://tls13.xargs.org/)
 - [Cloudflare: A Detailed Look at RFC 8446 (TLS 1.3)](https://blog.cloudflare.com/rfc-8446-aka-tls-1-3/)
 - [OpenSSL: openssl-s_client](https://docs.openssl.org/3.0/man1/openssl-s_client/)

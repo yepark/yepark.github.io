@@ -24,7 +24,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/public/**").permitAll()
                 .anyRequest().authenticated())
             .httpBasic(Customizer.withDefaults())
-            .csrf(csrf -> csrf.disable()) // 브라우저 쿠키를 쓰지 않는 API 전용 서버이므로
+            .csrf(csrf -> csrf.disable()) // curl 전용 로컬 실습 설정
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         return http.build();
     }
@@ -38,7 +38,6 @@ public class SecurityConfig {
     UserDetailsService users(PasswordEncoder encoder) {
         var user = User.withUsername("kim").password(encoder.encode("user-pass")).roles("USER").build();
         var admin = User.withUsername("lee").password(encoder.encode("admin-pass")).roles("USER", "ADMIN").build();
-        System.out.println("[encoded] " + user.getPassword().substring(0, 20) + "...");
         return new InMemoryUserDetailsManager(user, admin);
     }
 }

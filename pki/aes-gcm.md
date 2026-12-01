@@ -6,8 +6,8 @@ nav_order: 15
 permalink: /pki/aes-gcm/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [PKI, AES, GCM, AEAD, Symmetric]
@@ -22,7 +22,7 @@ RSA나 ECC 같은 공개 키 암호는 키를 나누는 문제를 풀어 주지�
 
 ## 대칭 키 암호
 
-**대칭 키 암호**는 암호화와 복호화에 **같은 키**를 쓰는 방식이다. 빠르고 길이 제한이 없지만, 그 키를 상대에게 어떻게 안전하게 전달하느냐가 문제다. 그래서 실제 프로토콜은 공개 키 암호로 대칭 키를 합의하거나 전달하고([Diffie-Hellman]({{ '/pki/pkcs3/' | relative_url }}), [ML-KEM]({{ '/pki/pqc-kyber/' | relative_url }})), 데이터는 대칭 키로 암호화한다.
+**대칭 키 암호**는 암호화와 복호화에 **같은 키**를 쓰는 방식이다. 긴 데이터는 블록이나 레코드로 나눠 처리한다. 한 번에 처리할 수 있는 길이는 운용 모드와 라이브러리에 따라 다르다. TLS처럼 양쪽이 먼저 같은 키를 만들어야 하는 프로토콜은 [Diffie-Hellman]({{ '/pki/pkcs3/' | relative_url }})이나 [ML-KEM]({{ '/pki/pqc-kyber/' | relative_url }})으로 공유 비밀을 만들고, 거기서 데이터 암호화에 쓸 키를 만든다.
 
 **AES(Advanced Encryption Standard)**는 현재 표준 대칭 암호다. 16바이트 블록 하나를 128·192·256비트 키로 바꾸는 **블록 암호**이며, 대부분의 CPU가 AES 전용 명령어를 갖고 있어 매우 빠르다. 국내 표준인 [ARIA]({{ '/pki/aria/' | relative_url }})도 같은 종류의 블록 암호다.
 
@@ -38,14 +38,14 @@ AES는 16바이트 하나만 처리한다. 긴 데이터를 암호화하려면 �
 | **GCM** | CTR 암호화 + 인증 태그 | **있음** (AEAD) |
 | ChaCha20-Poly1305 | AES 대신 ChaCha20 스트림 암호 + 태그 | **있음** (AEAD) |
 
-ECB·CBC·CTR은 **기밀성**(내용을 못 읽게)만 준다. 공격자가 암호문을 바꿔치기해도 복호화는 되고 엉뚱한 평문이 나올 뿐이다. 그래서 지금은 암호화와 변조 검사를 함께 하는 **AEAD(Authenticated Encryption with Associated Data, 인증 암호)**를 쓰는 것이 기본이다. AES-GCM과 ChaCha20-Poly1305가 대표적이고, TLS 1.3은 이 둘만 허용한다.
+ECB·CBC·CTR은 자체 변조 검사 기능이 없다. 변조된 암호문을 복호화해도 변조 여부를 확인할 수 없다는 뜻이다. **AEAD(Authenticated Encryption with Associated Data, 인증 암호)**는 암호화와 변조 검사를 함께 한다. TLS 1.3이 정의한 AEAD 조합에는 AES-GCM, ChaCha20-Poly1305, AES-CCM이 있다. [TLS 1.3 암호 조합](https://www.rfc-editor.org/rfc/rfc9846.html#appendix-B.4)
 
 ## AES-GCM의 입력과 출력
 
 | 입력·출력 | 뜻 | 비밀인가 |
 | --- | --- | --- |
-| 키 | 16 또는 32바이트 | **비밀** |
-| nonce (IV) | 12바이트. 같은 키로 **절대 두 번 쓰면 안 되는** 값 | 아님. 암호문과 함께 보낸다 |
+| 키 | 16, 24, 32바이트 중 하나 | **비밀** |
+| nonce (IV) | 이 예제는 권장 길이인 12바이트를 사용한다. 같은 키에서 매번 다른 값을 쓴다 | 아님. 암호문과 함께 보낸다 |
 | 평문 | 암호화할 데이터 | 비밀 |
 | 부가 데이터(AAD) | 암호화하지 않지만 변조는 막고 싶은 데이터. 헤더, 사용자 ID 등 | 아님 |
 | 암호문 | 평문과 같은 길이 | |
@@ -128,7 +128,7 @@ nonce를 안전하게 만드는 방법은 둘이다.
 - 키는 CSPRNG로 만들고([PKCS #14]({{ '/pki/pkcs13-15/' | relative_url }})), 비밀번호에서 만들 때는 KDF를 거친다([PKCS #5]({{ '/pki/pkcs5/' | relative_url }})).
 - nonce는 절대 재사용하지 않는다.
 - 저장 형식에 `버전 | 키 ID | nonce | 암호문 | 태그`를 함께 남겨 키 교체에 대비한다.
-- iOS에서는 CryptoKit의 `AES.GCM.seal(_:using:)`과 `ChaChaPoly`를 쓴다. 키는 Keychain이나 Secure Enclave에 보관한다.
+- iOS에서는 CryptoKit의 `AES.GCM.seal(_:using:)`이나 `ChaChaPoly`를 쓴다. 앱이 만든 대칭 키를 다시 사용해야 한다면 [Keychain]({{ '/ios/keychain/' | relative_url }})에 저장한다.
 
 ## 정리
 

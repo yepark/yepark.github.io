@@ -6,8 +6,8 @@ nav_order: 8
 permalink: /swiftui/swiftdata/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [SwiftUI, SwiftData, Persistence, iOS17]
@@ -22,7 +22,7 @@ tags: [SwiftUI, SwiftData, Persistence, iOS17]
 
 **SwiftData**는 iOS 17·macOS 14부터 제공되는 데이터 저장 프레임워크다. Swift 클래스에 `@Model`만 붙이면 저장할 수 있는 모델이 되고, SwiftUI 뷰에서 `@Query`로 바로 읽는다. 내부적으로 Core Data의 저장 기술을 쓰지만, API는 Swift 매크로와 SwiftUI에 맞게 새로 만들어졌다.
 
-이 글을 쓴 환경에는 Xcode가 없어 예제를 직접 빌드하지 못했다. API 이름은 Apple의 SwiftData 문서를 기준으로 했다.
+모델과 할 일 목록 예제는 Xcode 27.2에서 최소 배포 대상 iOS 17로 타입 검사를 통과했다. 모델 액터와 저장 동작은 macOS 27.2에서 별도로 실행했다.
 
 ## 모델 정의: @Model
 
@@ -118,7 +118,7 @@ struct TodoListView: View {
 - `@Query`는 저장소를 조회해 배열로 주고, 데이터가 바뀌면 자동으로 다시 조회해 화면을 갱신한다. 정렬은 키 경로(`\TodoItem.createdAt`)로 지정한다.
 - 추가는 `context.insert`, 삭제는 `context.delete`다.
 - 토글로 `todo.isDone`을 바꾸면 그것만으로 변경이 추적된다.
-- **`save()`를 부르지 않았다.** 메인 컨텍스트는 기본적으로 자동 저장(`autosaveEnabled`)이 켜져 있어, UI 이벤트나 앱이 백그라운드로 갈 때 저장한다. 바로 저장해야 하는 경우에는 `try context.save()`를 직접 부른다.
+- **`save()`를 부르지 않았다.** 컨테이너의 메인 컨텍스트는 자동 저장(`autosaveEnabled`)이 기본으로 켜져 있다. 프레임워크가 변경과 화면 수명 주기에 맞춰 저장한다. 저장 성공을 바로 확인해야 한다면 `try context.save()`를 호출하고 오류를 처리한다.
 
 ## 조건으로 거르기: #Predicate
 
@@ -161,9 +161,9 @@ final class Project {
 
 `deleteRule: .cascade`는 프로젝트를 지우면 그 안의 할 일도 함께 지운다. 기본값 `.nullify`는 할 일을 남기고 `project`만 `nil`로 만든다. Core Data의 Delete Rule과 같은 개념이다. 관계 하나를 바꾸면 반대쪽(`inverse`)도 SwiftData가 맞춰 준다.
 
-## 무거운 작업은 백그라운드에서
+## 가져오기 작업에 전용 컨텍스트 두기
 
-수천 건을 가져와 저장하는 작업을 메인 컨텍스트에서 하면 화면이 멈춘다. `@ModelActor`로 자기만의 컨텍스트를 가진 actor를 만든다.
+`@ModelActor`로 자기만의 컨텍스트를 가진 액터를 만든다. 같은 액터에 보낸 변경을 한 번에 하나씩 처리한다.
 
 ```swift
 @ModelActor
@@ -181,7 +181,9 @@ let importer = TodoImporter(modelContainer: container)
 try await importer.importTitles(titles)
 ```
 
-`@Model` 객체는 자신이 속한 컨텍스트의 actor에 묶여 있어 다른 actor로 넘기면 안 된다. 대신 `PersistentIdentifier`(`todo.persistentModelID`)를 넘기고 받은 쪽 컨텍스트에서 다시 조회한다. Core Data에서 `NSManagedObjectID`를 넘기던 것과 같은 원칙이다. 백그라운드에서 저장한 변경은 메인 컨텍스트의 `@Query`에 자동으로 반영된다.
+이 예제의 모델 액터는 처리 순서와 컨텍스트를 분리한다. 실행 위치까지 지정하지는 않는다. macOS 27.2에서 메인 액터에서 만든 `TodoImporter`가 저장할 때 메인 스레드에서 실행되는 것을 확인했다. 대량 작업이 UI를 막지 않아야 한다면 앱의 실행 환경에서 실제 처리 위치를 확인한다.
+
+모델 객체는 가져온 컨텍스트 안에서 사용한다. 다른 액터에서 같은 항목이 필요하면 저장된 객체의 `PersistentIdentifier`(`todo.persistentModelID`)를 전달하고 받은 쪽 컨텍스트에서 다시 조회한다. Core Data에서 `NSManagedObjectID`를 넘길 때와 같은 원칙이다.
 
 ## 모델이 바뀌면: 마이그레이션
 
@@ -220,14 +222,14 @@ context.insert(TodoItem(title: "테스트"))
 | 조건 | `#Predicate` (컴파일 검사) | `NSPredicate` (문자열) |
 | 성숙도 | 새로움. 고급 기능 일부 부족 | 오래 검증됨. 세밀한 제어 가능 |
 
-iOS 17 이상만 지원하는 새 SwiftUI 앱이라면 SwiftData로 시작할 만하다. iOS 16 이하를 지원해야 하거나, 이미 Core Data를 쓰고 있거나, 복잡한 마이그레이션·대량 일괄 처리처럼 세밀한 제어가 필요하면 Core Data가 낫다. 둘은 같은 저장소 파일을 함께 쓸 수도 있어 단계적으로 옮기는 것도 가능하다.
+iOS 17 이상만 지원하는 새 SwiftUI 앱이라면 SwiftData로 시작할 만하다. iOS 16 이하를 지원해야 하거나, 이미 Core Data를 쓰고 있거나, 복잡한 마이그레이션·대량 일괄 처리처럼 세밀한 제어가 필요하면 Core Data가 낫다. 모델 구성을 맞춘 경우 두 스택이 같은 저장소 파일을 쓸 수 있다. Apple의 공존 예제에서는 저장소 URL을 일치시키고 Core Data의 영구 변경 이력(`NSPersistentHistoryTrackingKey`)을 켠다. [Apple · Core Data 앱에서 SwiftData 도입하기](https://developer.apple.com/documentation/coredata/adopting-swiftdata-for-a-core-data-app)
 
 ## 정리
 
 - SwiftData는 iOS 17부터 쓰는 Swift 중심의 저장 프레임워크로, `@Model` 클래스가 곧 스키마다.
 - `ModelContainer`가 저장소를, `ModelContext`가 변경 추적과 저장을 맡는다. 메인 컨텍스트는 자동 저장된다.
 - SwiftUI에서는 `@Query`로 조회하고 데이터가 바뀌면 화면이 자동 갱신된다. 조건은 `#Predicate`로 컴파일 시점에 검사한다.
-- 관계는 `@Relationship`과 삭제 규칙으로, 백그라운드 작업은 `@ModelActor`와 `PersistentIdentifier`로 다룬다.
+- 관계는 `@Relationship`과 삭제 규칙으로 표현한다. 작업별 컨텍스트는 `@ModelActor`로 분리하고, 저장된 모델은 식별자로 찾는다.
 - 모델 변경은 가벼운 마이그레이션이나 `VersionedSchema`로 옮긴다.
 
 ## 이어서 읽기
@@ -239,6 +241,8 @@ iOS 17 이상만 지원하는 새 SwiftUI 앱이라면 SwiftData로 시작할 �
 ## 참고
 
 - [Apple: SwiftData](https://developer.apple.com/documentation/swiftdata)
+- [Apple · ModelActor](https://developer.apple.com/documentation/swiftdata/modelactor)
+- [Apple · ModelContext.autosaveEnabled](https://developer.apple.com/documentation/swiftdata/modelcontext/autosaveenabled)
 - [Apple: Preserving your app's model data across launches](https://developer.apple.com/documentation/swiftdata/preserving-your-apps-model-data-across-launches)
 - [WWDC23: Meet SwiftData](https://developer.apple.com/videos/play/wwdc2023/10187/)
 - [WWDC23: Model your schema with SwiftData](https://developer.apple.com/videos/play/wwdc2023/10195/)

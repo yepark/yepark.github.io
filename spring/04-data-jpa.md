@@ -6,8 +6,8 @@ nav_order: 4
 permalink: /spring/data-jpa/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [Spring, JPA, Hibernate, Spring-Data-JPA]
@@ -150,7 +150,9 @@ JPA는 트랜잭션 동안 읽어 온 엔티티를 **영속성 컨텍스트**라
 
 할 일에 "카테고리"가 연관돼 있다고 하자(`@ManyToOne Category category`). 할 일 목록 100개를 조회한 뒤 각 할 일의 카테고리 이름을 읽으면, 목록 조회 1번에 카테고리 조회가 100번 더 실행될 수 있다. 쿼리가 1 + N번 나간다고 해서 **N+1 문제**라고 한다.
 
-연관 객체는 기본적으로 실제로 접근할 때까지 불러오기를 미루는데(지연 로딩), 반복문 안에서 하나씩 접근하면 그때마다 쿼리가 나가기 때문이다. 해결 방법은 처음 조회할 때 함께 가져오는 것이다.
+JPA에서 `@ManyToOne`의 기본은 즉시 로딩(`EAGER`)이다. Hibernate는 목록 JPQL에 조인이 없으면 연관 객체를 별도 SELECT로 가져올 수 있다. `fetch = FetchType.LAZY`를 붙여 지연 로딩하더라도 반복문 안에서 각 연관 객체를 읽으면 추가 SELECT가 실행될 수 있다. 목록에 카테고리가 필요하다면 첫 쿼리에 함께 가져오도록 지정한다.
+
+할 일 두 건에 서로 다른 카테고리를 연결하고 실행했다. 기본 매핑으로 목록을 조회하자 SELECT가 세 번, `join fetch`를 붙이자 한 번 실행됐다.
 
 - JPQL의 `join fetch`: `select t from Todo t join fetch t.category`
 - `@EntityGraph(attributePaths = "category")`를 리포지토리 메서드에 붙이기
@@ -160,7 +162,7 @@ JPA는 트랜잭션 동안 읽어 온 엔티티를 **영속성 컨텍스트**라
 
 ### open-in-view는 끈다
 
-Spring Boot는 기본적으로 **open-in-view**를 켜 둔다. 웹 요청이 끝날 때까지 영속성 컨텍스트와 DB 연결을 유지해, 컨트롤러나 JSON 변환 중에도 지연 로딩이 되게 하는 설정이다. 편하지만, 요청 처리 내내 DB 연결을 붙잡아 트래픽이 많을 때 연결이 모자라고, 어디서 쿼리가 나가는지 추적하기 어렵게 만든다. 그래서 시작할 때 경고 로그도 찍힌다.
+Spring Boot의 서블릿 JPA 웹 앱은 기본적으로 **open-in-view**를 켠다. 서비스 트랜잭션이 끝난 뒤에도 요청이 끝날 때까지 영속성 컨텍스트가 유지된다. 컨트롤러나 응답을 JSON으로 변환하는 도중 지연 로딩이 일어나면 그 시점에 추가 쿼리가 나갈 수 있다. JDBC 연결을 얼마나 오래 유지하는지는 하이버네이트의 연결 처리 방식과 트랜잭션 경계에 따라 달라진다.
 
 이 연재는 `spring.jpa.open-in-view: false`로 끄고, 서비스 안(트랜잭션 안)에서 필요한 데이터를 모두 읽어 DTO로 바꿔 내보낸다.
 
@@ -180,6 +182,9 @@ Spring Boot는 기본적으로 **open-in-view**를 켜 둔다. 웹 요청이 끝
 - [TodoRepositoryTest.java]({{ '/assets/examples/spring/todo/src/test/java/com/example/todo/todo/TodoRepositoryTest.java' | relative_url }})
 
 ## 참고
+
+- [Jakarta Persistence 3.2, ManyToOne의 기본 로딩 방식](https://jakarta.ee/specifications/persistence/3.2/jakarta-persistence-spec-3.2.html#manytoone-annotation)
+- [Spring Framework OpenEntityManagerInViewFilter](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/orm/jpa/support/OpenEntityManagerInViewFilter.html)
 
 - [Spring Data JPA Reference](https://docs.spring.io/spring-data/jpa/reference/)
 - [Spring Data JPA: Query Methods](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html)

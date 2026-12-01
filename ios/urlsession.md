@@ -6,8 +6,8 @@ nav_order: 25
 permalink: /ios/urlsession/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-01
+last_modified_date: 2026-12-01
 seo:
   type: BlogPosting
 tags: [iOS, URLSession, Networking, Codable, async-await]
@@ -20,7 +20,7 @@ tags: [iOS, URLSession, Networking, Codable, async-await]
 
 대부분의 앱은 서버와 대화한다. iOS에서 HTTP 통신의 기본 도구는 Foundation의 **URLSession**이다. 별도 라이브러리 없이도 요청, 응답, 업로드, 다운로드, 백그라운드 전송까지 처리할 수 있고, Swift Concurrency의 `async/await`를 지원한다.
 
-이 글은 [Spring 연재]({{ '/spring/' | relative_url }})에서 만든 할 일 API(`/api/todos`)를 iOS 앱에서 호출하는 코드를 예로 든다. 이 글을 쓴 환경에는 Xcode가 없어 Swift 코드를 직접 실행하지 못했지만, 서버 응답 형식은 Spring 연재에서 실제로 확인한 것이다.
+이 글은 [Spring 연재]({{ '/spring/' | relative_url }})에서 만든 할 일 API(`/api/todos`)를 iOS 앱에서 호출하는 코드를 예로 든다. 날짜 변환과 아래 URLProtocol 응답 예제는 macOS 27.2.1, Swift 6.4.2에서 확인했다. 서버 응답 형식은 Spring 연재의 예제를 따랐다.
 
 ## 가장 짧은 요청
 
@@ -50,7 +50,7 @@ struct Todo: Codable, Identifiable, Sendable {
 }
 ```
 
-서버가 날짜를 ISO 8601 형식, 그것도 소수점 아래 초가 붙은 형식으로 보내므로 디코더의 날짜 전략을 맞춘다.
+서버가 ISO 8601 날짜를 보낸다. 예시 날짜에는 초 아래 여섯 자리까지 있다. 구형 Foundation에서도 이 형식을 읽어야 한다면 초 소수부가 있는 형식과 없는 형식을 차례로 읽는다.
 
 ```swift
 extension JSONDecoder {
@@ -58,20 +58,18 @@ extension JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let text = try decoder.singleValueContainer().decode(String.self)
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            guard let date = formatter.date(from: text) else {
-                throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                                                        debugDescription: "날짜 형식 오류: \(text)"))
+            let fractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+            if let date = try? fractional.parse(text) {
+                return date
             }
-            return date
+            return try Date.ISO8601FormatStyle().parse(text)
         }
         return decoder
     }()
 }
 ```
 
-기본 `.iso8601` 전략은 소수점 아래 초를 읽지 못해 디코딩이 실패한다. 서버의 실제 응답 형식을 보고 전략을 정해야 하는 대표적인 예다.
+macOS 27.2.1에서 기본 `.iso8601`과 위의 전략은 모두 `2026-11-27T11:41:53.056935Z`와 `2026-11-27T11:41:53Z`를 읽었다. Apple 문서는 Swift 6.2부터 `ISO8601FormatStyle`의 파싱에서 `includingFractionalSeconds` 설정에 관계없이 초 소수부를 받을 수 있다고 설명한다. 앱이 지원하는 가장 오래된 OS에서도 서버 응답을 넣어 확인한다. [Apple의 ISO 8601 초 소수부 문서](https://developer.apple.com/documentation/foundation/date/iso8601formatstyle/includingfractionalseconds)
 
 ## API 클라이언트
 
@@ -197,7 +195,7 @@ StubProtocol.handler = { _ in (404, Data(#"{"detail":"할 일을 찾을 수 없�
 
 ## App Transport Security
 
-iOS는 기본적으로 `http://`(평문) 접속을 막고 TLS 1.2 이상의 HTTPS만 허용한다(ATS). 개발 중 로컬 서버(`http://localhost`)에 접속하려면 `Info.plist`의 ATS 예외 설정이 필요하지만, 배포 앱에서 예외를 넓게 열면 심사와 보안 모두에 문제가 된다. 서버는 HTTPS로 운영한다. TLS 연결이 맺어지는 과정은 [TLS 1.3 핸드셰이크]({{ '/pki/tls13/' | relative_url }})에, 인증서 검증을 더 엄격하게 하는 방법은 [TLS 피닝]({{ '/pki/ssl-pinning/' | relative_url }})에 있다.
+iOS는 기본적으로 `http://`(평문) 접속을 막고 TLS 1.2 이상의 HTTPS만 허용한다(ATS). 로컬 주소는 OS와 주소 종류에 따라 정책이 다르다. Apple 문서에 따르면 iOS 10~16은 `localhost` 같은 한 단어 호스트 이름, `.local`, IP 주소를 기본 허용한다. iOS 17부터는 IP 주소 접속에 예외가 필요할 수 있다. 개발 서버가 차단되면 사용하는 주소와 OS를 기준으로 좁은 예외를 검토한다. 배포 서버는 HTTPS로 운영한다. [Apple의 로컬 네트워크 ATS 설정](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowslocalnetworking) TLS 연결이 맺어지는 과정은 [TLS 1.3 핸드셰이크]({{ '/pki/tls13/' | relative_url }})에, 인증서 검증을 더 엄격하게 하는 방법은 [TLS 피닝]({{ '/pki/ssl-pinning/' | relative_url }})에 있다.
 
 ## 정리
 

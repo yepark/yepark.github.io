@@ -5,10 +5,10 @@ parent: iOS
 nav_order: 22
 permalink: /ios/a2ui-swiftui/
 date: 2026-11-26
-last_modified_at: 2026-11-26
+last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
-last_modified_date: 2026-11-26
+last_modified_date: 2026-12-01
 ---
 
 # A2UI와 SwiftUI
@@ -31,7 +31,7 @@ A2UI(Agent-to-User Interface)는 이 카드를 **코드가 아니라 데이터**
 
 에이전트가 HTML이나 Swift 코드를 만들어 보내고 앱이 그대로 실행하면 어떨까. 공식 문서는 이 방식을 피하는 이유를 이렇게 설명한다.
 
-- **안전하다.** A2UI 메시지는 선언형 JSON이다. 실행할 코드가 아니다. 앱은 자기가 등록한 컴포넌트만 그린다. 그래서 에이전트가 앱에 없는 일을 시킬 수 없다.
+- **앱이 사용할 부품을 정한다.** A2UI 메시지는 화면을 설명하는 선언형 JSON이다. 앱은 등록한 컴포넌트만 그린다. 앱이 등록한 기능을 에이전트가 호출할 수 있으므로, 링크 열기나 데이터 변경처럼 부작용이 있는 기능은 앱이 입력과 권한을 확인한다.
 - **앱다운 화면이 나온다.** 같은 JSON이라도 웹 렌더러는 웹 부품으로, SwiftUI 렌더러는 SwiftUI 부품으로 그린다. 글꼴, 색, 접근성은 앱의 것을 따른다.
 - **조금씩 그릴 수 있다.** 메시지가 여러 개로 나뉘어 흘러오므로, 받은 만큼 먼저 그리고 나중에 고칠 수 있다.
 
@@ -301,7 +301,7 @@ button.action(for: "action")?()
 }
 ```
 
-`@path`였던 자리가 실제 값 `"Jane"`으로 바뀌어 있다. 어느 surface의 어느 부품에서 왔는지(`surfaceId`, `sourceComponentId`)와 시각도 붙었다. 이 JSON을 에이전트에게 보내는 일은 앱이 한다. A2UI 렌더러는 메시지를 만들어 줄 뿐, 네트워크로 보내지는 않는다.
+`@path`였던 자리가 실제 값 `"Jane"`으로 바뀌어 있다. 어느 surface의 어느 부품에서 왔는지(`surfaceId`, `sourceComponentId`)와 시각도 붙었다. 이 JSON을 에이전트에게 보내는 일은 앱이 한다. 서버에 주문 기능을 연결한다면 서버는 사용자 권한과 주문 내용을 확인한 뒤 저장한다.
 
 {: .question }
 `context`에 `@path`를 쓰지 않고 `"name": "옙"`처럼 값을 직접 적었다면, 사용자가 입력칸을 고친 뒤 버튼을 눌렀을 때 에이전트는 어떤 값을 받을까?
@@ -515,6 +515,7 @@ A2UI는 아직 빠르게 바뀌는 중이다. 2026-11-26 기준 저장소의 `sp
 ## 함께 읽기
 
 - [Foundation Models](/ios/foundation-models/): 앱 안에서 Apple 언어 모델을 부르는 방법
+- [DivKit](/ios/divkit/): 다른 JSON 형식으로 UIKit에 서버 주도 카드를 그리는 방법
 - [Siri AI와 App Intents](/ios/siri-ai-app-intents/): 시스템 AI가 앱 기능을 부르는 방법
 - [LangChain](/ai/using-ai/langchain/): 에이전트 쪽을 만드는 Python 도구
 
