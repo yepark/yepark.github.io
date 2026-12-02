@@ -2,7 +2,8 @@
 title: "트랜잭션과 @Transactional"
 description: "트랜잭션이 필요한 이유와 Spring의 @Transactional이 프록시로 동작하는 방식, 롤백 규칙, readOnly, 전파를 설명하고, 같은 클래스 안에서 메서드를 호출하면 트랜잭션이 무시되는 함정을 실행 결과로 확인합니다."
 parent: Spring
-nav_order: 5
+study_group: data
+nav_order: 6
 permalink: /spring/transaction/
 date: 2026-11-27
 first_written: 2026-11-27

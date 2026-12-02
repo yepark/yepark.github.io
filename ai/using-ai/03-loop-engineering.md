@@ -2,7 +2,8 @@
 title: "루프 엔지니어링"
 description: "에이전트 루프의 한 바퀴 구조와 상태·종료·오류 처리·자기 수정·관찰·테스트 설계를 모델 없는 Python 실험과 로컬 모델 실행 결과로 자세히 설명합니다."
 parent: AI
-nav_order: 4
+study_group: agent-runtime
+nav_order: 11
 permalink: /ai/using-ai/loop-engineering/
 last_modified_at: 2026-12-01
 seo:

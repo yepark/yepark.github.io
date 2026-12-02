@@ -1,6 +1,7 @@
 ---
 title: "Auto Layout의 제약과 우선순위"
 parent: "iOS"
+study_group: screens
 nav_order: 1
 permalink: /ios/auto-layout/
 last_modified_at: 2026-11-27

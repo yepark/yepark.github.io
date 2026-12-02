@@ -2,14 +2,15 @@
 title: "그래프 엔지니어링"
 description: "AI 워크플로우를 그래프로 설계하는 법을 LangGraph 1.2.23 실행 결과로 설명합니다. 상태 계약, reducer, 조건 분기와 기본 경로, 반복 상한, fan-out과 합류, 체크포인트와 승인, 시간 여행, 재시도와 멱등성, 버전 변경, 테스트까지 다룹니다."
 parent: AI
-nav_order: 5
+study_group: agent-runtime
+nav_order: 12
 permalink: /ai/using-ai/graph-engineering/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-02
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-02
 tags: [AI, Agent, Graph-Engineering, LangGraph, LangChain]
 ---
 
@@ -104,7 +105,7 @@ Anthropic의 [Building effective agents](https://www.anthropic.com/engineering/b
 
 모든 예제는 **모델과 API 키 없이** 돌아간다. 모델을 부르는 자리는 규칙이 정해진 Python 함수로 바꿨다. 그래프의 동작(분기, 반복, 병렬, 저장)만 확인하려면 이 편이 정확하다. 모델의 답은 매번 달라질 수 있지만 그래프의 동작은 같아야 하기 때문이다.
 
-[LangGraph 실습]({{ '/ai/using-ai/langgraph/' | relative_url }})과 같은 버전을 썼다.
+[LangGraph 실습]({{ '/ai/using-ai/langgraph/' | relative_url }})은 별도 실행 환경을 사용한다. 이 글은 LangGraph 1.2.23으로 실행했으므로 각 글의 버전을 확인한다.
 
 ```bash
 uv venv -p 3.11 .venv

@@ -2,7 +2,8 @@
 title: "Spring Boot에서 설정을 타입으로 읽고 검증하기"
 description: "Spring Boot의 ConfigurationProperties로 YAML을 Java record에 묶고 개발·운영 프로파일, 환경 변수, 시작 시 입력 검증을 재현한다."
 parent: "Spring"
-nav_order: 8
+study_group: operations
+nav_order: 11
 permalink: /spring/configuration-properties/
 date: 2026-12-01
 first_written: 2026-12-01

@@ -2,7 +2,8 @@
 title: "Foundation Models"
 description: "Apple Foundation Models의 iOS 26 온디바이스 API와 iOS 27 확장을 구분하고, 세션·컨텍스트 예산·구조화 생성·Tool 호출·오류 복구를 메모 요약 사례로 설명합니다."
 parent: iOS
-nav_order: 20
+study_group: apple-ai
+nav_order: 18
 permalink: /ios/foundation-models/
 date: 2026-11-17
 last_modified_at: 2026-12-01

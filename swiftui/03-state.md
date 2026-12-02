@@ -2,6 +2,7 @@
 title: "상태와 데이터 흐름"
 description: "@State, @Binding, @Observable, ObservableObject, @StateObject와 @ObservedObject, @Bindable과 @Environment로 값의 소유권과 전달을 설명합니다."
 parent: SwiftUI
+study_group: foundations
 nav_order: 3
 permalink: /swiftui/state/
 date: 2026-11-26

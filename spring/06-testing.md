@@ -2,7 +2,8 @@
 title: "Spring Boot 테스트"
 description: "Spring Boot 4의 테스트를 계층별로 나눠 설명합니다. 컨테이너 없는 단위 테스트, @WebMvcTest와 MockMvcTester로 웹 계층만, @DataJpaTest로 JPA만, @SpringBootTest로 전체를 시험하는 방법과 @MockitoBean, Boot 4에서 바뀐 테스트 모듈을 실행 결과로 다룹니다."
 parent: Spring
-nav_order: 6
+study_group: foundation
+nav_order: 4
 permalink: /spring/testing/
 date: 2026-11-27
 first_written: 2026-11-27

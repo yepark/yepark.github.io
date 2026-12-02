@@ -2,7 +2,8 @@
 title: "프롬프트 엔지니어링"
 description: "고객 문의 분류를 로컬 모델로 실험하고, 합격 기준, 예시, 출력 스키마, 근거 검증, 프롬프트 회귀 평가를 다룹니다."
 parent: AI
-nav_order: 1
+study_group: input-retrieval
+nav_order: 6
 permalink: /ai/using-ai/prompt-engineering/
 last_modified_at: 2026-11-27
 seo:

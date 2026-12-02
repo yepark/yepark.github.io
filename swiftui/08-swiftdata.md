@@ -2,7 +2,8 @@
 title: "SwiftData로 데이터 저장하기"
 description: "iOS 17부터 쓸 수 있는 SwiftData로 앱 데이터를 저장하는 방법을 설명합니다. @Model, ModelContainer, ModelContext, @Query와 #Predicate, 관계와 삭제 규칙, 백그라운드 작업, 스키마 마이그레이션, Core Data와의 관계를 할 일 앱 예제로 다룹니다."
 parent: SwiftUI
-nav_order: 8
+study_group: async-storage
+nav_order: 11
 permalink: /swiftui/swiftdata/
 date: 2026-11-27
 first_written: 2026-11-27

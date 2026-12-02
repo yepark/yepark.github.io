@@ -2,7 +2,8 @@
 title: "UIKit 연동과 미리보기"
 description: "UIHostingController와 UIViewRepresentable로 UIKit과 SwiftUI를 섞어 쓰는 방법과 #Preview를 설명합니다."
 parent: SwiftUI
-nav_order: 7
+study_group: presentation
+nav_order: 16
 permalink: /swiftui/uikit-preview/
 date: 2026-11-26
 first_written: 2026-11-26

@@ -2,7 +2,8 @@
 title: "SwiftUI 폼에서 입력 검증과 키보드 포커스 연결하기"
 description: "Form에서 이름과 이메일을 입력받고 저장 시 오류가 있는 필드로 이동합니다. FocusState와 onSubmit으로 다음 입력과 키보드 종료를 연결한 전체 예제를 실행합니다."
 parent: SwiftUI
-nav_order: 13
+study_group: interaction
+nav_order: 7
 permalink: /swiftui/form-focus/
 date: 2026-12-01
 first_written: 2026-12-01

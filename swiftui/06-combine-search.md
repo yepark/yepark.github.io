@@ -2,7 +2,8 @@
 title: "Combine 실습: 검색 화면"
 description: "검색어 입력부터 debounce, 이전 요청 취소, 오류 복구, SwiftUI 바인딩까지 Combine 검색 모델을 실행 결과로 확인합니다."
 parent: SwiftUI
-nav_order: 6
+study_group: async-storage
+nav_order: 9
 permalink: /swiftui/combine-search/
 date: 2026-11-26
 first_written: 2026-11-26

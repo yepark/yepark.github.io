@@ -1,6 +1,7 @@
 ---
 title: "자바스크립트와 스위프트 클로저 차이"
 parent: "Swift"
+study_group: language
 nav_order: 4
 permalink: /swift/swift-closure/
 last_modified_at: 2026-11-17

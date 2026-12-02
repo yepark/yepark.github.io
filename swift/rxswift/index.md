@@ -1,7 +1,8 @@
 ---
 title: RxSwift
 parent: Swift
-nav_order: 10
+study_group: concurrency
+nav_order: 14
 has_children: true
 has_toc: false
 permalink: /swift/rxswift/

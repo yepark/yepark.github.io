@@ -1,7 +1,8 @@
 ---
 title: MLX
 parent: iOS
-nav_order: 22
+study_group: apple-ai
+nav_order: 17
 has_children: true
 has_toc: false
 permalink: /ai/mlx/

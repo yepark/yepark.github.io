@@ -1,7 +1,8 @@
 ---
 title: "Apple MDM"
 parent: iOS
-nav_order: 30
+study_group: device-management
+nav_order: 20
 has_children: true
 has_toc: false
 permalink: /ios/mdm/

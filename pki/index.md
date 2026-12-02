@@ -3,18 +3,31 @@ title: "보안"
 nav_order: 7
 has_children: true
 permalink: /pki/
+has_toc: false
+last_modified_date: 2026-12-02
+study_groups:
+  - id: crypto
+    title: "암호의 기초와 선택"
+    description: "해시, 대칭 암호, RSA와 키 합의를 읽고 입력·키·nonce의 조건을 확인한다."
+  - id: certificates
+    title: "인증서 발급과 TLS"
+    description: "CSR로 발급을 요청하고 인증서 체인과 TLS, 피닝의 검증 범위를 확인한다."
+  - id: login
+    title: "로그인과 비밀번호"
+    description: "비밀번호 해시의 저장·갱신과 외부 로그인 토큰의 검증을 실행한다."
+  - id: formats
+    title: "키와 서명 메시지의 형식"
+    description: "PKCS 규격을 실제 키 파일, CMS 메시지와 하드웨어 인터페이스에 연결한다."
+  - id: identity
+    title: "분산 원장과 신원"
+    description: "블록체인에서 지갑 서명과 신원 증명으로 이어진다."
+  - id: historical
+    title: "이전 규격과 번호 읽기"
+    description: "폐기되거나 발표되지 않은 규격은 현재 형식과의 관계를 중심으로 읽는다."
 ---
 
 # 보안
 
-인증서, RSA, 블록 암호처럼 보안 기능을 만들 때 알아야 하는 것들
+키를 만드는 것, 데이터를 보호하는 것, 상대를 검증하는 것을 차례로 익힌다. 규격 번호보다 구현하려는 기능을 먼저 고른 뒤 해당 형식과 검증 조건을 확인한다.
 
-**PKI(Public Key Infrastructure, 공개 키 기반 구조)**는 "이 공개 키가 정말 그 사람(서버)의 것인가"를 믿을 수 있게 해 주는 체계다. 인증기관(CA)이 공개 키와 주인의 이름을 묶은 인증서에 서명하고, 사용자는 그 서명을 따라 올라가 신뢰할 수 있는 루트 인증서까지 확인한다. HTTPS, 전자서명, 앱 코드 서명이 모두 이 구조 위에서 동작한다.
-
-**PKCS(Public-Key Cryptography Standards)**는 RSA사가 1990년대에 만든 공개 키 암호 표준 묶음이다. #1부터 #15까지 번호가 붙어 있고, 번호는 순서나 난이도가 아니라 각각 다른 규격을 가리키는 이름이다. 지금도 쓰이는 규격 대부분은 IETF의 RFC 문서로 옮겨져 관리된다.
-
-## 로그인
-
-- [Argon2id로 비밀번호 저장하고 로그인 때 갱신하기]({{ '/pki/argon2id-password-storage/' | relative_url }})
-- [OpenID Connect의 ID 토큰 확인하기]({{ '/pki/openid-connect/' | relative_url }})
-
+{% include series-list.html heading="학습 경로" %}

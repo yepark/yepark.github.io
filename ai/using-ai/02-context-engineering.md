@@ -2,7 +2,8 @@
 title: "컨텍스트 엔지니어링"
 description: "모델 호출 한 번에 들어가는 시스템 프롬프트·도구·기록·문서를 토큰 예산으로 보고, 선택·압축·격리·배치·캐싱·신뢰 경계를 공식 문서와 로컬 모델 실험으로 설명합니다."
 parent: AI
-nav_order: 2
+study_group: input-retrieval
+nav_order: 7
 permalink: /ai/using-ai/context-engineering/
 last_modified_at: 2026-11-27
 seo:

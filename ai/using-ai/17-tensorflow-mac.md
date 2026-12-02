@@ -2,7 +2,8 @@
 title: "Mac에서 TensorFlow 실습"
 description: "Apple 실리콘 Mac에 TensorFlow를 설치하고, 텐서 연산, GradientTape 학습 루프, Keras로 MNIST 손글씨 분류 모델을 학습·평가·저장하는 과정을 실행 결과와 함께 따라갑니다."
 parent: AI
-nav_order: 17
+study_group: foundations
+nav_order: 4
 permalink: /ai/using-ai/tensorflow-mac/
 last_modified_at: 2026-11-27
 seo:

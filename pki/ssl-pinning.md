@@ -1,7 +1,8 @@
 ---
 title: "TLS 인증서 검증과 피닝"
 parent: "보안"
-nav_order: 6
+study_group: certificates
+nav_order: 11
 permalink: /pki/ssl-pinning/
 last_modified_at: 2026-12-01
 seo:
@@ -376,4 +377,4 @@ Apple은 서버 대신 **CA 키를 피닝**하고, **핀을 여러 개** 넣으�
 - [Apple: SecTrustEvaluateWithError](https://developer.apple.com/documentation/security/sectrustevaluatewitherror(_:_:))
 - [Apple: SecTrustCopyCertificateChain](https://developer.apple.com/documentation/security/sectrustcopycertificatechain(_:))
 - [badssl 프로젝트와 인증서 시험용 호스트 목록](https://github.com/chromium/badssl.com)
-- 이 글의 PKI 쪽 배경: [RSA 암호화와 전자서명 정리](/pki/rsa/), [PKCS#10 인증서 서명 요청과 Subject DN](/pki/pkcs10-subject/)
+- 이 글의 PKI 쪽 배경: [RSA 암호화와 전자서명 정리](/pki/rsa/), [PKCS#10 인증서 서명 요청과 Subject DN](/pki/pkcs10/)

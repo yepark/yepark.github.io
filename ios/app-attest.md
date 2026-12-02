@@ -2,7 +2,8 @@
 title: "App Attest와 attestKey"
 description: "DeviceCheck의 App Attest로 키를 만들고 attestKey로 증명받은 뒤, Python 서버에서 challenge 발급, attestation 검증, assertion 검증과 재전송 방지를 직접 구현하고 Apple 예제 데이터로 확인합니다."
 parent: iOS
-nav_order: 23
+study_group: security
+nav_order: 11
 permalink: /ios/app-attest/
 date: 2026-11-26
 last_modified_at: 2026-11-28

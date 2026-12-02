@@ -1,6 +1,7 @@
 ---
 title: "Swift 프로퍼티와 초기화"
 parent: "Swift"
+study_group: language
 nav_order: 3
 permalink: /swift/swift-property/
 last_modified_at: 2026-11-20

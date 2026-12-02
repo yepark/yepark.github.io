@@ -1,7 +1,8 @@
 ---
 title: "ARIA 알고리즘과 운용 모드"
 parent: "보안"
-nav_order: 2
+study_group: crypto
+nav_order: 4
 permalink: /pki/aria/
 last_modified_at: 2026-11-17
 seo:

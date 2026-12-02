@@ -2,7 +2,8 @@
 title: "RAG"
 description: "로컬 모델과 LangChain으로 문서 검색, 프롬프트 조립, 모델 응답, 출력 파싱을 실습하고 검색 실패와 근거 오류를 따로 평가합니다."
 parent: AI
-nav_order: 12
+study_group: input-retrieval
+nav_order: 10
 permalink: /ai/using-ai/rag/
 last_modified_at: 2026-11-27
 seo:

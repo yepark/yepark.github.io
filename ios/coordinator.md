@@ -1,7 +1,8 @@
 ---
 title: "Coordinator와 화면 전환 설계"
 parent: "iOS"
-nav_order: 5
+study_group: screens
+nav_order: 2
 permalink: /ios/coordinator/
 last_modified_at: 2026-11-17
 seo:

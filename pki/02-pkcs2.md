@@ -2,7 +2,8 @@
 title: "PKCS #2: 폐기된 RSA 메시지 다이제스트 규격"
 description: "폐기된 PKCS #2 메시지 다이제스트 규격이 PKCS #1에 흡수된 배경과 현재 확인할 RSA 서명 표준을 설명합니다."
 parent: "보안"
-nav_order: 2
+study_group: historical
+nav_order: 24
 permalink: /pki/pkcs2/
 redirect_from:
   - /pki/pkcs/pkcs2/
@@ -66,7 +67,7 @@ PKCS #2는 RSA 암호와 함께 사용할 메시지 다이제스트를 다루던
 
 ‘PKCS #2 호환’이라는 문구만으로 알고리즘을 선택하지 않는다. 실제 사용 중인 서명 OID와 해시를 확인하고, 메시지의 서명 대상 바이트를 파악한 뒤 현재 프로토콜이 허용하는 방식과 비교한다. 역사적 번호의 대응 관계와 현재 알고리즘의 안전성은 별도 문제다.
 
-PKCS #2를 독립적으로 새로 구현하는 실습은 제공하지 않는다. 현재 RSA 서명 구조는 [PKCS #1]({{ '/pki/pkcs/pkcs1/' | relative_url }})에서, 서명과 콘텐츠를 함께 담는 구조는 [PKCS #7/CMS]({{ '/pki/pkcs/pkcs7/' | relative_url }})에서 이어 읽는 편이 실제 코드와 연결된다.
+PKCS #2를 독립적으로 새로 구현하는 실습은 제공하지 않는다. 현재 RSA 서명 구조는 [PKCS #1]({{ '/pki/rsa/' | relative_url }})에서, 서명과 콘텐츠를 함께 담는 구조는 [PKCS #7/CMS]({{ '/pki/pkcs/pkcs7/' | relative_url }})에서 이어 읽는 편이 실제 코드와 연결된다.
 
 ## 관련 문서
 

@@ -2,6 +2,7 @@
 title: "IoC 컨테이너와 의존성 주입"
 description: "Spring의 출발점인 IoC 컨테이너와 의존성 주입(DI)을 직접 조립하는 코드와 비교해 설명합니다. 빈, @Configuration과 @Bean, 컴포넌트 스캔, 생성자 주입, 싱글턴 스코프를 실행 결과로 확인합니다."
 parent: Spring
+study_group: foundation
 nav_order: 1
 permalink: /spring/ioc-di/
 date: 2026-11-27

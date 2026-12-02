@@ -2,7 +2,8 @@
 title: "벡터 DB"
 description: "벡터를 저장하고 빠르게 검색하는 원리를 ANN 인덱스와 메타데이터 필터 중심으로 설명합니다. ChromaDB 예제로 문서 저장부터 RAG 연결까지 확인합니다."
 parent: AI
-nav_order: 11
+study_group: input-retrieval
+nav_order: 9
 permalink: /ai/using-ai/vector-db/
 last_modified_at: 2026-11-27
 seo:

@@ -2,7 +2,8 @@
 title: "SwiftUI 상태 변경에 애니메이션과 전환 적용하기"
 description: "상세 영역을 펼치고 접는 화면으로 withAnimation, transition, 뷰 정체성의 관계를 확인합니다. 동작 줄이기 설정을 읽고 일반·축소 동작의 최종 상태를 검사합니다."
 parent: SwiftUI
-nav_order: 14
+study_group: presentation
+nav_order: 12
 permalink: /swiftui/animation-transition/
 date: 2026-12-01
 first_written: 2026-12-01

@@ -1,7 +1,8 @@
 ---
 title: "iOS 프레임워크의 링크와 배포"
 parent: "iOS"
-nav_order: 7
+study_group: testing-build
+nav_order: 14
 permalink: /ios/fix-framework/
 last_modified_at: 2026-11-17
 seo:

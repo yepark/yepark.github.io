@@ -1,7 +1,8 @@
 ---
 title: "비동기 단위 테스트와 UI 테스트"
 parent: "iOS"
-nav_order: 6
+study_group: testing-build
+nav_order: 13
 permalink: /ios/unit-test/
 last_modified_at: 2026-11-27
 seo:

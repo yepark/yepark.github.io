@@ -2,7 +2,8 @@
 title: "시트에서 초안을 편집하고 저장하기"
 description: "sheet(item:)로 편집 대상을 넘기고 시트가 초안을 보관하게 만듭니다. 저장·취소·닫힘 콜백과 빈 제목 검증을 UI 테스트로 확인합니다."
 parent: SwiftUI
-nav_order: 12
+study_group: interaction
+nav_order: 6
 permalink: /swiftui/sheet-draft/
 date: 2026-12-01
 first_written: 2026-12-01

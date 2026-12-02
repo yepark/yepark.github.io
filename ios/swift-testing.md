@@ -2,7 +2,8 @@
 title: "Swift Testing으로 경계값 테스트하기"
 description: "Swift Testing의 @Test, #expect, #require를 쓰고 배송비 경계값을 입력별로 실행해 3만 원에서만 실패하는 오류를 찾습니다."
 parent: iOS
-nav_order: 28
+study_group: testing-build
+nav_order: 12
 permalink: /ios/swift-testing/
 date: 2026-12-01
 first_written: 2026-12-01

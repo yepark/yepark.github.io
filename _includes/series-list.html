@@ -1,11 +1,28 @@
 {% assign chapters = site.html_pages | where: 'parent', page.title | sort: 'nav_order' %}
 {% if chapters.size > 0 %}
 <nav class="series-nav" aria-label="{{ include.heading | default: '시리즈 목차' | escape }}">
+  {% if page.study_groups %}
+    {% for group in page.study_groups %}
+      {% assign group_chapters = chapters | where: 'study_group', group.id %}
+      {% if group_chapters.size > 0 %}
+      <section aria-labelledby="study-{{ group.id | escape }}">
+        <h2 id="study-{{ group.id | escape }}">{{ group.title | escape }}</h2>
+        <p>{{ group.description | escape }}</p>
+        <ul class="series-list">
+          {% for chapter in group_chapters %}
+          <li><a href="{{ chapter.url | relative_url }}"><span class="series-list__title">{{ chapter.title | escape }}</span><span class="series-list__arrow" aria-hidden="true">→</span></a></li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    {% endfor %}
+  {% else %}
   <h2>{{ include.heading | default: '시리즈 목차' | escape }}</h2>
   <ul class="series-list">
     {% for chapter in chapters %}
     <li><a href="{{ chapter.url | relative_url }}"><span class="series-list__title">{{ chapter.title | escape }}</span><span class="series-list__arrow" aria-hidden="true">→</span></a></li>
     {% endfor %}
   </ul>
+  {% endif %}
 </nav>
 {% endif %}

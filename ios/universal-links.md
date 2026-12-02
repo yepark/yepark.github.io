@@ -2,7 +2,8 @@
 title: "Universal Links로 iOS 앱의 글 열기"
 description: "Associated Domains와 AASA 파일을 연결하고, Swift에서 Universal Link의 호스트와 경로를 검사해 글 번호를 읽습니다."
 parent: iOS
-nav_order: 27
+study_group: storage-network
+nav_order: 8
 permalink: /ios/universal-links/
 date: 2026-12-01
 first_written: 2026-12-01

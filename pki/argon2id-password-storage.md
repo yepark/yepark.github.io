@@ -2,7 +2,8 @@
 title: "Argon2id로 비밀번호 저장하고 로그인 때 갱신하기"
 description: "비밀번호를 Argon2id로 해시하고 무작위 salt를 확인한다. 이전 설정으로 저장한 해시를 검증한 뒤 새 설정으로 갱신하는 Python 예제를 실행한다."
 parent: "보안"
-nav_order: 18
+study_group: login
+nav_order: 13
 permalink: /pki/argon2id-password-storage/
 date: 2026-12-01
 first_written: 2026-12-01

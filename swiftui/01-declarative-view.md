@@ -2,6 +2,7 @@
 title: "선언형 UI와 View"
 description: "상태가 화면이 되는 순서, View와 some View·ViewBuilder, 버튼·입력 필드·토글, 수정자가 뷰를 감싸는 방식을 설명합니다."
 parent: SwiftUI
+study_group: foundations
 nav_order: 1
 permalink: /swiftui/declarative-view/
 date: 2026-11-26

@@ -1,7 +1,8 @@
 ---
 title: "Jenkins 기반 iOS 빌드 자동화"
 parent: "iOS"
-nav_order: 9
+study_group: testing-build
+nav_order: 15
 permalink: /ios/macos-jenkins/
 last_modified_at: 2026-11-17
 seo:

@@ -2,7 +2,8 @@
 title: "AI 평가와 개선"
 description: "AI 프롬프트와 에이전트의 정확성·안전성·비용을 평가 데이터셋과 회귀 테스트로 측정하는 방법을 설명합니다."
 parent: AI
-nav_order: 6
+study_group: verification
+nav_order: 17
 permalink: /ai/using-ai/evaluation/
 last_modified_at: 2026-11-20
 seo:

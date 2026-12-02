@@ -2,7 +2,8 @@
 title: "LLM 기초"
 description: "LLM이 다음 토큰을 예측해 글을 만드는 원리를 토큰, 확률, 온도, 컨텍스트 창, 학습과 추론으로 나눠 설명하고, 순수 Python으로 다음 토큰 예측기를 직접 만들어 확인합니다."
 parent: AI
-nav_order: 0
+study_group: foundations
+nav_order: 1
 permalink: /ai/using-ai/llm-basics/
 last_modified_at: 2026-11-27
 seo:

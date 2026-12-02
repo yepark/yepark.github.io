@@ -2,7 +2,8 @@
 title: "PKCS #4: 폐기된 RSA 키 문법"
 description: "폐기된 PKCS #4 RSA 키 문법과 PKCS #1·PKCS #8·PEM 키 파일 형식의 차이를 설명합니다."
 parent: "보안"
-nav_order: 4
+study_group: historical
+nav_order: 25
 permalink: /pki/pkcs4/
 redirect_from:
   - /pki/pkcs/pkcs4/

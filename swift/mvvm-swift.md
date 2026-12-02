@@ -1,7 +1,8 @@
 ---
 title: "MVVM의 역할과 데이터 흐름"
 parent: "Swift"
-nav_order: 5
+study_group: design
+nav_order: 10
 permalink: /swift/mvvm-swift/
 last_modified_at: 2026-11-17
 seo:

@@ -2,7 +2,8 @@
 title: "ScrollViewReader로 원하는 노트로 이동하기"
 description: "LazyVStack의 안정적인 ID를 ScrollViewReader와 연결하고, 특정 행 이동과 추가 후 마지막 행 이동을 iPhone 시뮬레이터에서 확인합니다."
 parent: SwiftUI
-nav_order: 16
+study_group: presentation
+nav_order: 14
 permalink: /swiftui/scroll-control/
 date: 2026-12-01
 first_written: 2026-12-01

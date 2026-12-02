@@ -2,7 +2,8 @@
 title: "Flyway로 DB 변경 이력 관리하기"
 description: "Spring Boot와 Flyway로 H2 테이블을 만들고 기존 데이터를 유지하며 열을 추가한다. 같은 DB를 재시작하고 마이그레이션 체크섬 오류도 재현한다."
 parent: "Spring"
-nav_order: 9
+study_group: data
+nav_order: 7
 permalink: /spring/flyway/
 date: 2026-12-01
 first_written: 2026-12-01

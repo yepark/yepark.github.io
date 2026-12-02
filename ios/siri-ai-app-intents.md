@@ -2,7 +2,8 @@
 title: "Siri AI와 App Intents"
 description: "Siri AI와 App Intents의 실행 경로, AppEntity·EntityQuery의 ID 조회와 동명 항목 처리, Spotlight·스키마·화면 문맥 및 데이터 검증을 실행 예제로 설명합니다."
 parent: iOS
-nav_order: 21
+study_group: apple-ai
+nav_order: 19
 permalink: /ios/siri-ai-app-intents/
 date: 2026-11-17
 last_modified_at: 2026-12-01

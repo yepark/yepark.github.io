@@ -2,7 +2,8 @@
 title: "DAG"
 description: "방향 비순환 그래프의 노드와 의존성, 위상 정렬을 설명하고 Python TopologicalSorter로 실행 순서와 실패 전파를 확인합니다."
 parent: AI
-nav_order: 9
+study_group: agent-runtime
+nav_order: 13
 permalink: /ai/dag/
 date: 2026-11-17
 first_written: 2026-11-17

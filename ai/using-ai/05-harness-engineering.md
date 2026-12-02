@@ -2,7 +2,8 @@
 title: "하네스 엔지니어링"
 description: "모델을 실제로 일하는 에이전트로 만드는 실행 시스템, 하네스를 도구 설계·권한·샌드박스·기록과 재생·예산·검증 게이트·보안까지 모델 없는 Python 실험으로 설명합니다."
 parent: AI
-nav_order: 3
+study_group: verification
+nav_order: 16
 permalink: /ai/using-ai/harness-engineering/
 last_modified_at: 2026-11-27
 seo:

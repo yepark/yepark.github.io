@@ -2,7 +2,8 @@
 title: "Spring Security 기초"
 description: "인증과 인가의 차이, Spring Security의 필터 체인 구조, SecurityFilterChain 설정, 비밀번호 저장(BCrypt), 401과 403, @PreAuthorize 메서드 보안, CSRF와 세션 정책을 작은 예제와 실제 curl 응답·테스트로 설명합니다."
 parent: Spring
-nav_order: 7
+study_group: contract
+nav_order: 10
 permalink: /spring/security/
 date: 2026-11-27
 first_written: 2026-11-27

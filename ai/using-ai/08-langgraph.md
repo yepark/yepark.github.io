@@ -2,7 +2,8 @@
 title: "LangGraph"
 description: "LangGraph의 상태와 분기, 병렬 실행, 스트리밍, 체크포인트와 재개를 모델 API 키 없이 실행하는 Python 실습입니다."
 parent: AI
-nav_order: 8
+study_group: agent-runtime
+nav_order: 15
 permalink: /ai/using-ai/langgraph/
 date: 2026-11-17
 last_modified_at: 2026-12-01

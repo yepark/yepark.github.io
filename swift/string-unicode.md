@@ -2,7 +2,8 @@
 title: "Swift 문자열의 글자 수와 인덱스 제대로 다루기"
 description: "이모지와 조합 문자가 들어 있는 String을 잘라 보고 Character·UTF-8·UTF-16과 NSRange 사이의 차이를 실제 출력으로 확인합니다."
 parent: Swift
-nav_order: 12
+study_group: language
+nav_order: 7
 permalink: /swift/string-unicode/
 date: 2026-12-01
 first_written: 2026-12-01

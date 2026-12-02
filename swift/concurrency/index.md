@@ -1,7 +1,8 @@
 ---
 title: Concurrency
 parent: Swift
-nav_order: 1
+study_group: concurrency
+nav_order: 12
 has_children: true
 has_toc: false
 permalink: /swift/concurrency/

@@ -2,7 +2,8 @@
 title: "BPE 토크나이저를 직접 만들기"
 description: "파이썬으로 바이트 기반 BPE를 구현해 자주 붙는 바이트를 합치고, 처음 보는 한글도 원문으로 복원합니다."
 parent: AI
-nav_order: 19
+study_group: foundations
+nav_order: 3
 permalink: /ai/using-ai/bpe/
 date: 2026-12-01
 first_written: 2026-12-01

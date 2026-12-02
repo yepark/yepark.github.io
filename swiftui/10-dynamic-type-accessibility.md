@@ -2,7 +2,8 @@
 title: "SwiftUI에서 글자 크기와 VoiceOver 지원하기"
 description: "Dynamic Type에서 큰 글자에 맞춰 행을 세로로 배치하고, 아이콘 버튼의 VoiceOver 이름과 값이 바뀌는지 확인합니다."
 parent: SwiftUI
-nav_order: 10
+study_group: presentation
+nav_order: 15
 permalink: /swiftui/dynamic-type-accessibility/
 date: 2026-12-01
 first_written: 2026-12-01

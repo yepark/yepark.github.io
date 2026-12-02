@@ -2,7 +2,8 @@
 title: "Layout으로 줄바꿈하는 태그 목록 만들기"
 description: "SwiftUI Layout의 크기 제안과 배치 단계를 나누고, 자식 크기를 측정해 줄바꿈하는 태그 목록을 직접 구현합니다."
 parent: SwiftUI
-nav_order: 15
+study_group: presentation
+nav_order: 13
 permalink: /swiftui/custom-layout/
 date: 2026-12-01
 first_written: 2026-12-01

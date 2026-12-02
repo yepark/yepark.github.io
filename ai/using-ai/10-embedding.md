@@ -2,7 +2,8 @@
 title: "임베딩"
 description: "텍스트를 벡터로 바꾸는 원리와 코사인 유사도·내적 계산을 Python 예제로 확인합니다. RAG에서 임베딩이 어떻게 쓰이는지 맥락과 함께 설명합니다."
 parent: AI
-nav_order: 10
+study_group: input-retrieval
+nav_order: 8
 permalink: /ai/using-ai/embedding/
 last_modified_at: 2026-11-27
 seo:

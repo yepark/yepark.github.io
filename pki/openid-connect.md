@@ -2,7 +2,8 @@
 title: "OpenID Connect의 ID 토큰 확인하기"
 description: "OAuth 2.0과 OpenID Connect가 맡는 일, ID 토큰과 액세스 토큰의 용도, issuer·audience·만료 시각·nonce 검증을 Python으로 재현한다."
 parent: "보안"
-nav_order: 19
+study_group: login
+nav_order: 14
 permalink: /pki/openid-connect/
 date: 2026-12-01
 first_written: 2026-12-01

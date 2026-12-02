@@ -1,7 +1,8 @@
 ---
 title: "클로저 기반 데이터 바인딩과 Box"
 parent: "Swift"
-nav_order: 6
+study_group: design
+nav_order: 11
 permalink: /swift/data-binding/
 last_modified_at: 2026-11-17
 seo:

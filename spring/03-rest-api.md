@@ -2,6 +2,7 @@
 title: "Spring MVC로 REST API 만들기"
 description: "@RestController와 요청 매핑, 경로·쿼리 변수, 요청·응답 DTO, @Valid 입력 검증, ProblemDetail로 일관된 오류 응답을 만드는 방법을 할 일 API와 실제 curl 응답으로 설명합니다. Boot 기본 처리기와 충돌하는 함정도 다룹니다."
 parent: Spring
+study_group: foundation
 nav_order: 3
 permalink: /spring/rest-api/
 date: 2026-11-27

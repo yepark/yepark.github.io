@@ -2,7 +2,8 @@
 title: "A2UI와 SwiftUI"
 description: "AI 에이전트가 화면을 JSON 데이터로 보내고 앱이 자기 SwiftUI 컴포넌트로 그리는 A2UI 프로토콜을, 공식 Swift 렌더러로 직접 실행한 커피 주문 카드 예제로 설명합니다."
 parent: iOS
-nav_order: 22
+study_group: screens
+nav_order: 3
 permalink: /ios/a2ui-swiftui/
 date: 2026-11-26
 last_modified_at: 2026-12-01

@@ -2,7 +2,8 @@
 title: "Swift 오류 처리"
 description: "Swift의 throws·try·do-catch로 실패를 표현하고 처리하는 방법, 오류 타입 설계, try?와 try!, Result, 타입이 정해진 throws(typed throws), defer, 오류를 어느 계층에서 처리할지 기준을 예제로 설명합니다."
 parent: Swift
-nav_order: 8
+study_group: language
+nav_order: 6
 permalink: /swift/error-handling/
 date: 2026-11-27
 first_written: 2026-11-27

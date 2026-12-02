@@ -1,6 +1,7 @@
 ---
 title: "Optional과 if let·guard let"
 parent: "Swift"
+study_group: language
 nav_order: 2
 permalink: /swift/swift-optional/
 last_modified_at: 2026-11-17

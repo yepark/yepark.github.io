@@ -2,7 +2,8 @@
 title: "Swift Hashable에서 같은 값과 같은 ID 구분하기"
 description: "수정된 글을 Dictionary에서 갱신하는 예제로 Equatable·Hashable·Identifiable의 역할과 해시 충돌, 키 설계 조건을 확인합니다."
 parent: Swift
-nav_order: 13
+study_group: language
+nav_order: 8
 permalink: /swift/hashable-identity/
 date: 2026-12-01
 first_written: 2026-12-01

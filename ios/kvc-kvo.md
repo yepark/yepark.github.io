@@ -1,7 +1,8 @@
 ---
 title: "KVC와 KVO"
 parent: "iOS"
-nav_order: 2
+study_group: storage-network
+nav_order: 9
 permalink: /ios/kvc-kvo/
 last_modified_at: 2026-11-27
 seo:

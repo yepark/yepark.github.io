@@ -2,7 +2,8 @@
 title: "머신러닝 기초"
 description: "규칙을 직접 쓰는 대신 데이터에서 규칙을 찾는 머신러닝의 구성 요소, 학습 종류, 데이터 분할, 과소적합과 과적합, 평가 지표를 NumPy 실행 예제로 설명합니다."
 parent: AI
-nav_order: 16
+study_group: foundations
+nav_order: 2
 permalink: /ai/using-ai/machine-learning/
 last_modified_at: 2026-11-27
 seo:

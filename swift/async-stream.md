@@ -2,7 +2,8 @@
 title: "Swift AsyncStream으로 콜백 여러 번 받기"
 description: "AsyncSequence를 for await로 읽고, AsyncStream의 yield, finish, 버퍼, 취소 시 구독 정리를 실행으로 확인합니다."
 parent: Swift
-nav_order: 11
+study_group: concurrency
+nav_order: 13
 permalink: /swift/async-stream/
 date: 2026-12-01
 first_written: 2026-12-01

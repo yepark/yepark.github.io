@@ -2,7 +2,8 @@
 title: "Spring Data JPA로 데이터 다루기"
 description: "JPA와 Hibernate, Spring Data JPA의 관계와 엔티티·리포지토리 작성법, 메서드 이름 쿼리, 영속성 컨텍스트와 변경 감지, 실제로 실행된 SQL, N+1 문제와 open-in-view 설정을 할 일 API 예제로 설명합니다."
 parent: Spring
-nav_order: 4
+study_group: data
+nav_order: 5
 permalink: /spring/data-jpa/
 date: 2026-11-27
 first_written: 2026-11-27

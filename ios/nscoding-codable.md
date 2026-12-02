@@ -1,7 +1,8 @@
 ---
 title: "NSCoding과 Codable의 직렬화 모델"
 parent: "iOS"
-nav_order: 3
+study_group: storage-network
+nav_order: 5
 permalink: /ios/nscoding-codable/
 last_modified_at: 2026-11-27
 seo:

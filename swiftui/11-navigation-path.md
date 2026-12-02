@@ -2,7 +2,8 @@
 title: "NavigationStack의 경로를 값으로 관리하기"
 description: "타입이 있는 경로 배열로 상세·편집 화면을 쌓고 한 단계 뒤로 가기, 목록 복귀, 편집 화면 바로 열기를 구현하고 시험합니다."
 parent: SwiftUI
-nav_order: 11
+study_group: interaction
+nav_order: 5
 permalink: /swiftui/navigation-path/
 date: 2026-12-01
 first_written: 2026-12-01

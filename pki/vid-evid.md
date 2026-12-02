@@ -1,7 +1,8 @@
 ---
 title: "VID와 EVID의 역할"
 parent: "보안"
-nav_order: 5
+study_group: certificates
+nav_order: 12
 permalink: /pki/vid-evid/
 last_modified_at: 2026-12-01
 seo:

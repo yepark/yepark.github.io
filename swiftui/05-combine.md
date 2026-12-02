@@ -2,7 +2,8 @@
 title: "Combine과 SwiftUI"
 description: "Publisher, 연산자, 구독의 역할과 @Published·objectWillChange의 차이, 검색 흐름에서 자주 쓰는 Combine 연산자를 설명합니다."
 parent: SwiftUI
-nav_order: 5
+study_group: async-storage
+nav_order: 8
 permalink: /swiftui/combine/
 date: 2026-11-26
 first_written: 2026-11-26

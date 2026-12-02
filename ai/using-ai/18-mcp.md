@@ -2,6 +2,7 @@
 title: "MCP"
 description: "AI 애플리케이션이 외부 도구와 데이터에 연결하는 표준 프로토콜 MCP(Model Context Protocol)의 구조와 도구·리소스·프롬프트를 설명하고, 공식 Python SDK 2.x로 서버와 클라이언트를 직접 만들어 실행합니다. A2A와의 차이와 보안 주의점도 다룹니다."
 parent: AI
+study_group: verification
 nav_order: 18
 permalink: /ai/using-ai/mcp/
 last_modified_at: 2026-12-01

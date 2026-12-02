@@ -2,6 +2,7 @@
 title: "SwiftUI 레이아웃"
 description: "VStack·HStack·ZStack, Spacer, frame, padding과 부모가 자식에게 크기를 제안하는 레이아웃 과정을 설명합니다."
 parent: SwiftUI
+study_group: foundations
 nav_order: 2
 permalink: /swiftui/layout/
 date: 2026-11-26

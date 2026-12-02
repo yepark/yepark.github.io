@@ -1,7 +1,8 @@
 ---
 title: "Bitcode의 역할과 지원 종료"
 parent: "iOS"
-nav_order: 8
+study_group: testing-build
+nav_order: 16
 permalink: /ios/bitcode/
 last_modified_at: 2026-11-17
 seo:

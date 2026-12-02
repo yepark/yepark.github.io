@@ -2,7 +2,8 @@
 title: "추측 디코딩에서 다음 토큰을 검증하는 법"
 description: "작은 모델이 고른 토큰을 큰 모델의 확률로 승인하고, 거절할 때 보정하는 추측 디코딩을 파이썬으로 실행합니다."
 parent: AI
-nav_order: 20
+study_group: foundations
+nav_order: 5
 permalink: /ai/using-ai/speculative-decoding/
 date: 2026-12-01
 first_written: 2026-12-01

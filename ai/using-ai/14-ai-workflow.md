@@ -2,7 +2,8 @@
 title: "워크플로우"
 description: "저장소 작업의 기준 원본인 SSOT를 정하고, ADR과 인수 기준, AI 구현, 검증 루프, 골든 게이트를 연결하는 방법을 Python CLI 실습으로 설명합니다."
 parent: AI
-nav_order: 14
+study_group: verification
+nav_order: 20
 permalink: /ai/using-ai/ai-workflow/
 last_modified_at: 2026-12-01
 seo:

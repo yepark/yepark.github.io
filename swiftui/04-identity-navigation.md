@@ -2,6 +2,7 @@
 title: "뷰의 정체성과 목록·화면 이동"
 description: ".id와 if/else가 뷰 정체성과 @State 수명에 주는 영향, List·ForEach의 식별자, NavigationStack을 설명합니다."
 parent: SwiftUI
+study_group: foundations
 nav_order: 4
 permalink: /swiftui/identity-navigation/
 date: 2026-11-26

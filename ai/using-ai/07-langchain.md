@@ -2,7 +2,8 @@
 title: "LangChain"
 description: "LangChain 1.x의 메시지와 모델, Runnable과 LCEL, 구조화 출력, 도구 호출, 에이전트 상태를 가짜 모델과 실제 로컬 모델로 실행합니다."
 parent: AI
-nav_order: 7
+study_group: agent-runtime
+nav_order: 14
 permalink: /ai/using-ai/langchain/
 date: 2026-11-17
 last_modified_at: 2026-11-27

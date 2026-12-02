@@ -2,7 +2,8 @@
 title: "오케스트레이션"
 description: "여러 AI에게 일을 나눠 맡기고 결과를 검증하는 법을 처음부터 설명합니다. 서브에이전트에 줄 작업 지시, 의존성, 통합 검증을 익히고 Python 실습으로 재시도와 취소를 확인합니다."
 parent: AI
-nav_order: 15
+study_group: verification
+nav_order: 21
 permalink: /ai/using-ai/ai-orchestration/
 last_modified_at: 2026-11-27
 seo:

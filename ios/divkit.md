@@ -2,7 +2,8 @@
 title: "Swift에서 DivKit으로 JSON 카드 그리기"
 description: "Swift Package Manager로 DivKit을 설치하고, DivKitComponents와 DivView를 써서 UIKit 카드의 내용을 JSON으로 교체하는 방법을 설명합니다."
 parent: iOS
-nav_order: 26
+study_group: screens
+nav_order: 4
 permalink: /ios/divkit/
 date: 2026-12-01
 last_modified_at: 2026-12-01

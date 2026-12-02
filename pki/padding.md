@@ -1,7 +1,8 @@
 ---
 title: "블록 암호의 패딩과 무결성"
 parent: "보안"
-nav_order: 1
+study_group: crypto
+nav_order: 3
 permalink: /pki/padding/
 last_modified_at: 2026-11-17
 seo:

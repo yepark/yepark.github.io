@@ -2,7 +2,8 @@
 title: "Keychain에 비밀 값 저장하기"
 description: "토큰과 비밀번호를 Keychain에 저장하는 SecItem API와 접근성 등급, Face ID 보호를 설명하고, Keychain을 받치는 Secure Enclave의 구조와 CryptoKit 키 실습, TEE·TA·TrustZone·Secure Element·Android Keystore와의 차이를 정리합니다."
 parent: iOS
-nav_order: 24
+study_group: security
+nav_order: 10
 permalink: /ios/keychain/
 date: 2026-11-27
 first_written: 2026-11-27

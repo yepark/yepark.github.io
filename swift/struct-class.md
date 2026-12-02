@@ -2,6 +2,7 @@
 title: "구조체와 클래스: 값 타입과 참조 타입"
 description: "Swift의 struct와 class가 복사될 때 어떻게 다르게 동작하는지 값 타입과 참조 타입으로 설명하고, let과 mutating, 상속, 식별성, Copy-on-Write, 어느 쪽을 고를지 기준을 예제로 정리합니다."
 parent: Swift
+study_group: language
 nav_order: 1
 permalink: /swift/struct-class/
 date: 2026-11-27

@@ -3,36 +3,31 @@ title: "iOS"
 nav_order: 3
 has_children: true
 permalink: /ios/
+has_toc: false
+last_modified_date: 2026-12-02
+study_groups:
+  - id: screens
+    title: "화면 구성과 앱 설계"
+    description: "제약 배치에서 화면 전환으로 진행하고 JSON으로 화면을 만드는 방식까지 살펴본다."
+  - id: storage-network
+    title: "저장과 네트워크"
+    description: "데이터 표현, Core Data 저장, Alamofire 요청과 외부 링크 진입을 연결한다."
+  - id: security
+    title: "앱과 사용자 데이터 보호"
+    description: "Keychain에 비밀을 저장하고 App Attest로 서버 요청의 출처를 확인한다."
+  - id: testing-build
+    title: "테스트와 배포"
+    description: "함수와 화면을 검증하고 프레임워크 배포와 빌드 자동화로 이어진다."
+  - id: apple-ai
+    title: "Apple 플랫폼 AI"
+    description: "기기에서 모델을 실행하고 앱 기능을 시스템과 연결한다."
+  - id: device-management
+    title: "조직의 기기 관리"
+    description: "Apple MDM 연재에서 등록, 정책, 앱 배포와 운영을 차례로 다룬다."
 ---
 
 # iOS
 
-화면 배치, 데이터 저장, 테스트, 빌드처럼 앱을 만들 때 필요한 것들
+앱의 화면과 데이터 흐름을 만들고 테스트하는 순서로 읽는다. Swift 문법이 낯설다면 [Swift 기초](/swift/)를 먼저 확인한다. SwiftUI 화면 실습은 [SwiftUI](/swiftui/)에서 이어진다.
 
-## Apple 플랫폼 AI
-
-- [MLX]({{ '/ai/mlx/' | relative_url }}): Apple 실리콘의 배열 연산과 머신러닝, 실제 소스 해설
-- [Foundation Models]({{ '/ios/foundation-models/' | relative_url }}): 앱에서 시스템 온디바이스 모델 사용하기
-- [Siri AI와 App Intents]({{ '/ios/siri-ai-app-intents/' | relative_url }}): 앱의 기능과 데이터를 시스템에 연결하기
-
-## 화면 구성
-
-- [Swift에서 DivKit으로 JSON 카드 그리기]({{ '/ios/divkit/' | relative_url }}): DivView에 JSON을 넣어 UIKit 카드 갱신하기
-
-## 데이터와 네트워크
-
-- [Keychain에 비밀 값 저장하기]({{ '/ios/keychain/' | relative_url }})
-- [URLSession으로 네트워킹하기]({{ '/ios/urlsession/' | relative_url }})
-- [Universal Links로 iOS 앱의 글 열기]({{ '/ios/universal-links/' | relative_url }}): 웹 주소를 앱 화면에 연결하기
-
-## 테스트
-
-- [Swift Testing으로 경계값 테스트하기]({{ '/ios/swift-testing/' | relative_url }}): 같은 테스트를 서로 다른 입력으로 실행하기
-
-## 기기 관리
-
-- [Apple MDM]({{ '/ios/mdm/' | relative_url }}): ADE(DEP) 자동 등록부터 구성 프로파일, MDM 명령, 앱 배포, 선언형 기기 관리(DDM)까지
-
-## 보안
-
-- [App Attest와 attestKey]({{ '/ios/app-attest/' | relative_url }}): 서버가 정상 앱의 요청인지 확인하기
+{% include series-list.html heading="학습 경로" %}

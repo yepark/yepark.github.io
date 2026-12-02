@@ -3,18 +3,22 @@ title: "Swift"
 nav_order: 4
 has_children: true
 permalink: /swift/
+has_toc: false
+last_modified_date: 2026-12-02
+study_groups:
+  - id: language
+    title: "언어와 값의 기본"
+    description: "값의 수명과 변경을 이해하고 오류, 문자열, 컬렉션 키를 정확하게 다룬다."
+  - id: design
+    title: "화면을 위한 설계와 상태 전달"
+    description: "MVVM의 책임을 나누고 클로저 바인딩으로 전달 과정을 확인한다."
+  - id: concurrency
+    title: "비동기 실행과 스트림"
+    description: "동시성 연재를 읽은 뒤 AsyncStream과 RxSwift의 값 전달을 비교한다."
 ---
 
 # Swift
 
-옵셔널, 프로퍼티, 클로저처럼 Swift를 쓸 때 매일 만나는 것들
+값과 참조, 옵셔널과 오류부터 읽고 화면 설계와 동시성으로 진행한다. 예제에서 등장하는 문자열 길이와 식별자 규칙도 별도 글에서 확인할 수 있다.
 
-**Swift**는 Apple이 2014년에 발표한 프로그래밍 언어로, iOS·macOS 앱 개발의 기본 언어다. 값이 없을 수 있음을 타입으로 표시하는 Optional, 값 타입 중심 설계, 컴파일러가 데이터 경쟁을 검사하는 동시성 모델처럼 "실수를 실행 전에 잡는" 쪽으로 설계됐다.
-
-기본 문법 글 외에 [Swift Concurrency]({{ '/swift/concurrency/' | relative_url }}) 연재와 [RxSwift]({{ '/swift/rxswift/' | relative_url }}) 연재가 있다.
-
-- [Swift KeyPath로 정렬 기준 전달하기]({{ '/swift/key-path/' | relative_url }})
-- [Swift AsyncStream으로 콜백 여러 번 받기]({{ '/swift/async-stream/' | relative_url }})
-
-- [Swift 문자열의 글자 수와 인덱스 제대로 다루기](/swift/string-unicode/)
-- [Swift Hashable에서 같은 값과 같은 ID 구분하기](/swift/hashable-identity/)
+{% include series-list.html heading="학습 경로" %}
