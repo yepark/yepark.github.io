@@ -2,13 +2,13 @@
 title: 소개
 nav_order: 99
 permalink: /about/
-description: "iOS 개발자 yep의 기술 기록. 앱 개발, Swift와 SwiftUI, AI와 보안을 실행 예제와 공식 자료로 공부합니다."
+description: "옙개발을 운영하는 iOS 개발자 yepark(yep)의 소개와 실행 예제입니다. Swift·SwiftUI·AI·Spring·보안을 공부합니다."
 last_modified_date: 2026-12-02
 ---
 
 # 소개
 
-안녕하세요. **iOS 개발자 yep**입니다.
+안녕하세요. **iOS 개발자 yep**입니다. GitHub에서는 **yepark**라는 이름을 사용합니다.
 
 이곳은 개발하면서 배우고 경험한 기술을 기록하는 개인 기술 블로그 **옙개발**입니다.
 

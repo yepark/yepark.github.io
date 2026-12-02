@@ -11,10 +11,10 @@ redirect_from:
 ---
 
 <header class="home-intro">
-  <p class="home-intro__eyebrow">yep · 옙개발</p>
+  <p class="home-intro__eyebrow">옙개발 · yepark (yep)</p>
   <h1>이해한 만큼,<br>단단해지는 개발.</h1>
   <p class="home-intro__lead">Swift와 iOS, AI와 보안의 원리를 코드로 확인하고<br class="desktop-break"> 다시 꺼내 읽을 수 있는 글로 정리합니다.</p>
-  <a class="home-intro__author" href="{{ '/about/' | relative_url }}">yep의 개발 기록 <span aria-hidden="true">↗</span></a>
+  <a class="home-intro__author" href="{{ '/about/' | relative_url }}">yepark (yep)의 개발 기록 <span aria-hidden="true">↗</span></a>
 </header>
 
 <section class="home-section" aria-labelledby="topics-heading">
