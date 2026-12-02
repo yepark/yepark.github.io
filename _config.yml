@@ -27,6 +27,10 @@ defaults:
       path: "assets/examples"
     values:
       nav_exclude: true
+      search_exclude: true
+      sitemap: false
+      robots: noindex
+      adsense_exclude: true
   - scope:
       path: "ai"
     values:

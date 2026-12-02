@@ -1,8 +1,12 @@
 <meta name="google-site-verification" content="MSp6uhAP8eQeq8EDciGAfi-yS-MRy6pxpnpC0EhmMhw">
 <meta name="naver-site-verification" content="b5caa97b826b6bb1c002099db42d48cb6d6bf53a">
 <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | absolute_url }}">
-{% if page.seo.type == 'BlogPosting' %}
+{% if page.robots %}
+<meta name="robots" content="{{ page.robots | escape }}">
+{% elsif page.seo.type == 'BlogPosting' %}
 <meta name="robots" content="max-image-preview:large">
+{% endif %}
+{% if page.seo.type == 'BlogPosting' %}
 <meta property="article:modified_time" content="{{ page.last_modified_at | date_to_xmlschema }}">
 {% endif %}
 {% include article-breadcrumbs.html %}
@@ -13,4 +17,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
 <meta name="google-adsense-account" content="{{ site.adsense.client | escape }}">
+{% unless page.adsense_exclude %}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.adsense.client | escape }}" crossorigin="anonymous"></script>
+{% endunless %}

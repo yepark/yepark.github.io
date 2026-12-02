@@ -1,5 +1,5 @@
 {%- assign article_ad_slot = site.adsense.post_end_slot | default: '' | strip -%}
-{%- if page.seo.type == 'BlogPosting' and article_ad_slot != '' -%}
+{%- if page.seo.type == 'BlogPosting' and article_ad_slot != '' and page.adsense_exclude != true -%}
 <aside class="article-ad" aria-label="광고">
   <p class="article-ad__label">광고</p>
   <ins class="adsbygoogle"
