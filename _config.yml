@@ -24,6 +24,10 @@ sponsor:
 
 defaults:
   - scope:
+      path: "assets/examples"
+    values:
+      nav_exclude: true
+  - scope:
       path: "ai"
     values:
       layout: article
