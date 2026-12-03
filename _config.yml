@@ -13,6 +13,9 @@ social:
   links:
     - "https://github.com/yepark"
 
+analytics:
+  measurement_id: "G-CXC80EG6J2"
+
 adsense:
   client: "ca-pub-2792981526199831"
   # 승인 후 AdSense에서 생성한 반응형 디스플레이 광고 단위 ID를 넣는다.
@@ -31,6 +34,7 @@ defaults:
       sitemap: false
       robots: noindex
       adsense_exclude: true
+      analytics_exclude: true
   - scope:
       path: "ai"
     values:

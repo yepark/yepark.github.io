@@ -2,16 +2,27 @@
 title: 개인정보처리방침
 nav_exclude: true
 permalink: /privacy/
-description: "옙개발의 광고 코드, 외부 리소스와 GitHub Pages 호스팅에 따른 정보 처리 및 문의 방법을 안내합니다."
-last_modified_date: 2026-12-02
+description: "옙개발의 Google Analytics 방문 통계, 광고 코드, 외부 리소스와 GitHub Pages 호스팅에 따른 정보 처리 및 문의 방법을 안내합니다."
+last_modified_date: 2026-12-04
 adsense_exclude: true
 ---
 
 # 개인정보처리방침
 
-적용일: 2026년 12월 2일
+적용일: 2026년 12월 4일
 
 옙개발(https://yepark.github.io)의 운영자는 yep이다. 이 사이트에는 회원가입, 댓글, 문의 양식이 없다. 운영자가 이런 양식을 통해 방문자의 이름이나 이메일을 받지는 않지만, 페이지에 연결된 외부 서비스는 아래와 같이 정보를 처리할 수 있다.
+
+## 방문 통계
+
+이 사이트는 Google Analytics 4를 사용해 어떤 글을 읽는지, 어떤 경로로 방문하는지와 페이지 이용 현황을 파악하고 콘텐츠를 개선한다. 측정 ID는 `G-CXC80EG6J2`이다.
+
+- Google Analytics는 쿠키의 방문자 식별자, 페이지 주소, 유입 경로, 브라우저·기기 정보와 이용 이벤트를 처리할 수 있다. 운영자는 방문자의 이름이나 이메일, 로그인 사용자 ID를 Analytics에 전송하지 않는다.
+- Google 안내에 따르면 GA4는 수집 과정에서 IP 주소를 처리하지만 기록하거나 저장하지 않는다.
+- 이 사이트의 GA4 태그는 Google 신호 데이터 수집과 광고 개인 최적화 신호를 비활성화한다. 이 설정은 별도로 연결된 AdSense 광고 코드의 설정을 바꾸지는 않는다.
+- 브라우저 설정에서 쿠키를 차단하거나 삭제할 수 있다. 지원되는 데스크톱 브라우저에서는 [Google Analytics 차단 브라우저 부가 기능](https://tools.google.com/dlpage/gaoptout?hl=ko)을 사용할 수 있다.
+
+세부 처리 방식은 [Google Analytics의 데이터 보호 안내](https://support.google.com/analytics/answer/6004245?hl=ko)와 [Google 개인정보처리방침](https://policies.google.com/privacy?hl=ko)을 따른다.
 
 ## 광고와 쿠키
 
