@@ -7,8 +7,8 @@ nav_order: 2
 permalink: /spring/spring-boot/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-04
+last_modified_date: 2026-12-04
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Boot, Auto-Configuration, Actuator]
@@ -122,7 +122,7 @@ logging:
 | 설정 | 뜻 |
 | --- | --- |
 | `spring.datasource.url` | DB 주소. 여기서는 메모리 DB(H2)라 앱을 끄면 데이터가 사라진다 |
-| `spring.jpa.open-in-view: false` | 웹 요청이 끝날 때까지 DB 연결을 붙잡지 않게 한다. 4편에서 설명 |
+| `spring.jpa.open-in-view: false` | 요청 전체에 영속성 컨텍스트를 열어 두는 동작을 끈다. JDBC 연결 수명과는 구분한다. 4편에서 설명 |
 | `logging.level.org.hibernate.SQL: debug` | 실행되는 SQL을 로그로 본다 |
 
 같은 설정을 환경에 따라 바꿔야 할 때가 많다. Boot는 여러 곳의 설정을 정해진 우선순위로 합친다. 대표적인 순서는 이렇다(아래로 갈수록 우선).
@@ -182,6 +182,7 @@ curl localhost:8089/actuator/health
 
 ## 참고
 
+- [Spring OpenEntityManagerInViewFilter의 요청 범위 EntityManager](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/orm/jpa/support/OpenEntityManagerInViewFilter.html)
 - [Spring Boot Reference: Auto-configuration](https://docs.spring.io/spring-boot/reference/using/auto-configuration.html)
 - [Spring Boot Reference: Externalized Configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html)
 - [Spring Boot Reference: Actuator Endpoints](https://docs.spring.io/spring-boot/reference/actuator/endpoints.html)

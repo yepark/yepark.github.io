@@ -1,0 +1,32 @@
+name: UIKitMechanics
+options:
+  bundleIdPrefix: example.yep
+  deploymentTarget:
+    iOS: '18.0'
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  UIKitMechanics:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+  UIKitMechanicsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: UIKitMechanics
+schemes:
+  UIKitMechanics:
+    build:
+      targets:
+        UIKitMechanics: all
+    test:
+      targets: [UIKitMechanicsTests]

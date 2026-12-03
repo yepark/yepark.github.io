@@ -1,0 +1,54 @@
+name: StateFlowStudy
+options:
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  StateFlowStudy:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  StateFlowDemo:
+    type: application
+    platform: iOS
+    sources: [iOSDemo/Sources]
+    dependencies:
+      - package: StateFlowStudy
+        product: StateFlowCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yep.StateFlowDemo
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+  StateFlowDemoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [iOSDemo/Tests]
+    dependencies:
+      - target: StateFlowDemo
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.yep.StateFlowDemoTests
+  StateFlowDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [iOSDemo/UITests]
+    dependencies:
+      - target: StateFlowDemo
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.yep.StateFlowDemoUITests
+schemes:
+  StateFlowDemo:
+    build:
+      targets:
+        StateFlowDemo: all
+    test:
+      targets: [StateFlowDemoTests, StateFlowDemoUITests]

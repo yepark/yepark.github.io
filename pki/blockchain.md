@@ -1,200 +1,168 @@
 ---
-title: "블록체인"
-description: "해시 체인, 머클 트리, 합의 알고리즘, 공개 키 암호의 조합으로 블록체인이 불변 원장을 만드는 원리를 설명합니다."
+title: "블록체인의 해시 체인·머클 증명과 합의의 경계"
+description: "해시 체인과 머클 포함 증명을 Python으로 실행하고 과거 기록 변조·전체 재계산·잘못된 증명을 검사합니다. 로컬 무결성 검사와 분산 합의, 서명·잔액 검증의 경계를 구분합니다."
 parent: "보안"
 study_group: identity
 nav_order: 21
 permalink: /pki/blockchain/
-last_modified_at: 2026-11-25
+last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-25
+last_modified_date: 2026-12-04
 tags: [PKI, 블록체인, Blockchain, 해시, 머클트리, 합의알고리즘]
 ---
 
-# 블록체인
+# 블록체인의 해시 체인·머클 증명과 합의의 경계
 {: .no_toc }
 
 {% include article-toc.md %}
 
-블록체인은 새로운 암호 알고리즘이 아니다. 해시 함수, 공개 키 암호, 디지털 서명처럼 이미 존재하는 암호 기술을 특정 방식으로 조합해 **중앙 관리자 없이 조작하기 어려운 공유 원장**을 만드는 구조다.
+블록의 해시를 연결하면 기록 변경을 알아낼 수 있다. 그렇다면 관리자가 과거 기록과 이후 해시를 모두 다시 계산하면 어떻게 될까? 이번 예제는 그 새 체인을 정상이라고 판정했다. **해시 연결의 일관성 검사와, 어느 기록을 신뢰할지 결정하는 것은 다른 문제**이기 때문이다.
 
-## 왜 "불변"이 필요한가
+블록체인은 해시, 서명, 상태 전이 규칙과 분산 합의를 결합하는 원장 구조다. 이 글에서는 해시 체인과 머클 증명을 직접 실행하고, 그 코드에 아직 없는 보안 기능을 구분한다.
 
-기존 데이터베이스는 관리자가 레코드를 수정할 수 있다. 은행 원장, 토지 등기부, 계약서가 단일 서버에 있다면 그 서버를 제어하는 주체가 기록을 바꿀 수 있다. 여러 주체가 동일한 기록을 신뢰해야 하는 상황에서 "누가 원장을 관리하는가"는 항상 갈등의 씨앗이다.
+## 해시로 연결한 기록이 보장하는 것
 
-블록체인은 이 문제를 세 가지 성질로 해결한다.
-
-- **변조 감지**: 과거 기록을 바꾸면 이후 모든 블록의 해시가 달라진다.
-- **분산 복제**: 동일한 원장을 수천 개의 노드가 복사해 보관한다.
-- **합의**: 새 블록을 추가하려면 네트워크 참여자 대다수가 동의해야 한다.
-
-## 블록의 구조
-
-블록 하나는 다음 필드를 담은 데이터 덩어리다.
+앞 블록의 해시를 다음 블록에 넣으면 저장된 연결을 대조할 수 있다. 예제의 블록 본문은 높이, 이전 해시, 거래 문자열 목록이다. 그 본문을 정해진 JSON 표현으로 인코딩해 해시한다.
 
 ```text
-Block N
-─────────────────────────────
-prev_hash   : 이전 블록의 SHA-256 해시
-timestamp   : 블록 생성 시각
-transactions: 거래 목록
-merkle_root : 거래 목록의 머클 루트
-nonce       : PoW에서 사용하는 임의 값
-─────────────────────────────
-block_hash  : 위 필드 전체의 SHA-256 해시
+블록 0: 이전 해시=0으로 채운 값, 거래=[Alice->Bob:5]
+       ↓ 이 블록의 해시를 다음 본문에 저장
+블록 1: 이전 해시=블록 0의 해시, 거래=[Bob->Carol:3]
+       ↓
+블록 2: 이전 해시=블록 1의 해시, 거래=[Carol->Dave:1]
 ```
 
-`block_hash`는 이 블록 전체의 지문이다. 다음 블록은 `prev_hash`에 이 값을 담는다.
+여기서 `Alice->Bob:5`는 설명용 문자열이다. 잔액을 변경하는 실제 거래 포맷이 아니다. JSON 키 순서, 공백과 문자열 인코딩을 고정하지 않으면 같은 의미의 값도 다른 해시가 될 수 있어, 예제는 키 정렬·공백 제거·UTF-8 규칙을 고정했다. Bitcoin이나 Ethereum의 블록 직렬화 규칙은 아니다.
 
-## 해시 체인: 과거를 고정하는 방법
+검증은 저장된 본문을 다시 해시해 저장 해시와 비교하고, 각 높이와 이전 해시도 대조한다. 중간 거래만 고치면 불일치가 발생한다. 반면 과거 거래를 고친 뒤 나머지 해시와 링크를 모두 다시 만들면, 그 체인 내부에는 다시 모순이 없어진다.
 
-블록이 이전 블록의 해시를 포함한다는 것이 핵심이다. 체인처럼 연결되어 있어 과거 블록 하나를 바꾸면 그 블록의 해시가 달라지고, 이후 모든 블록의 `prev_hash`와 `block_hash`가 연쇄적으로 달라진다.
+## 전체 재계산이 통과하는 실험
+
+[전체 소스 다운로드](/assets/examples/pki/ledger-study.zip)를 풀고 `ledger-study` 폴더에서 실행한다. Python 3.9.6, macOS에서 2026년 12월 3일 확인했다. 외부 패키지나 네트워크는 필요 없다.
+
+```bash
+python3 study.py
+```
+
+체인 테스트 두 개에서 나온 실제 출력이다.
 
 ```text
-[Block 1]              [Block 2]              [Block 3]
-prev: 0000...0000  →   prev: a3f8...2c1d  →   prev: 9b2e...4f7a
-data: "Alice→Bob 5"    data: "Bob→Carol 3"    data: "Carol→Dave 1"
-hash: a3f8...2c1d      hash: 9b2e...4f7a      hash: 7d1c...8e3b
+PASS changed middle block detected
+PASS full rewrite passes local consistency; trusted tip differs
 ```
 
-Block 2의 거래를 "Bob→Carol **10**"으로 바꾸면 Block 2의 해시가 달라지고, Block 3의 `prev_hash`와 맞지 않게 된다. 조작한 블록부터 끝까지 전부 다시 계산해야 하고, 그 사이에 나머지 네트워크는 계속 새 블록을 추가한다. 혼자 따라잡는 것이 불가능에 가까워지는 구조다.
-
-## 머클 트리: 거래를 효율적으로 검증하기
-
-블록 하나에 수천 개의 거래가 담긴다. 그 중 하나의 거래가 포함되어 있는지 확인하려고 블록 전체를 내려받는 것은 비효율적이다. **머클 트리(Merkle Tree)**는 이 문제를 해결한다.
-
-```text
-         [머클 루트]
-        /            \
-   [H(AB)]          [H(CD)]
-   /     \          /     \
-[H(A)] [H(B)]  [H(C)] [H(D)]
-  A       B      C       D
-```
-
-각 거래를 해시하고, 두 해시를 묶어 다시 해시한다. 이를 반복해 루트 해시 하나를 만든다. 블록 헤더에는 이 루트만 저장한다.
-
-거래 A가 포함됐는지 확인하려면 A, H(B), H(CD) 세 값만 있으면 된다. 전체 거래 목록 없이도 O(log n)개의 해시만으로 검증할 수 있다. 이를 **머클 증명(Merkle Proof)**이라 한다.
+첫 테스트는 중간 거래만 바꾸고 기존 해시를 남겨 두었다. 두 번째는 같은 변경 뒤 체인 전체의 해시를 다시 계산했다. 다음은 두 번째 테스트의 핵심 흐름이다. 전체 실행 코드는 `study.py`의 `ChainTest`에 있다.
 
 ```python
-import hashlib
-
-def sha256(data: str) -> str:
-    return hashlib.sha256(data.encode()).hexdigest()
-
-def merkle_root(txs: list[str]) -> str:
-    if len(txs) == 1:
-        return sha256(txs[0])
-    if len(txs) % 2 == 1:
-        txs.append(txs[-1])  # 홀수면 마지막 거래 복제
-    hashes = [sha256(tx) for tx in txs]
-    while len(hashes) > 1:
-        next_level = []
-        for i in range(0, len(hashes), 2):
-            next_level.append(sha256(hashes[i] + hashes[i+1]))
-        hashes = next_level
-    return hashes[0]
-
-txs = ["Alice→Bob 5", "Bob→Carol 3", "Carol→Dave 1", "Dave→Eve 2"]
-print(merkle_root(txs))
+trusted_tip = self.chain[-1]["hash"]
+changed = deepcopy(self.chain)
+changed[1]["body"]["transactions"][0] = "Bob->Carol:30"
+previous = "0" * 64
+for block in changed:
+    block["body"]["previous"] = previous
+    block["hash"] = block_hash(block["body"])
+    previous = block["hash"]
+self.assertTrue(verify_chain(changed))
+self.assertNotEqual(changed[-1]["hash"], trusted_tip)
 ```
 
-## 공개 키 암호와 거래 서명
+미리 신뢰한 마지막 해시는 변경된 체인의 마지막 해시와 달랐다. 그러나 그 기준도 공격자가 같은 저장소에서 바꿀 수 있다면 비교할 독립된 근거가 사라진다. 실제 분산 원장은 합의 규칙과 참여자의 검증으로 어떤 이력을 받아들일지 정한다. 단일 프로그램에서 해시를 연결했다고 그 부분까지 생기지는 않는다.
 
-블록체인 거래는 디지털 서명으로 보호된다. "Alice가 Bob에게 5를 보낸다"는 거래는 Alice의 개인 키로 서명해야만 유효하다.
+## 머클 트리는 특정 데이터의 포함 여부를 검사한다
 
-```text
-거래 데이터: {from: Alice_주소, to: Bob_주소, amount: 5}
-서명: Sign(개인키_Alice, SHA256(거래 데이터))
-```
+블록에 데이터가 많을 때 전체 목록 대신 한 항목의 포함 증명을 받을 수 있다. 머클 트리는 잎 데이터의 해시를 묶어 하나의 루트로 요약한다. 증명에는 해당 잎에서 루트까지 계산하는 데 필요한 형제 해시만 담는다.
 
-네트워크 노드는 Alice의 공개 키로 서명을 검증한다. 개인 키를 모르는 사람은 Alice 명의의 거래를 만들 수 없다.
+예제는 RFC 9162의 머클 해시 구성을 따른다. Bitcoin의 거래 트리 포맷을 구현한 것은 아니다.
 
-**주소**는 공개 키의 해시다. 이더리움은 secp256k1 곡선의 ECDSA 공개 키를 Keccak-256으로 해시한 뒤 마지막 20바이트를 주소로 쓴다. 공개 키 전체보다 짧고, 그 주소에서 첫 거래를 보내기 전까지는 공개 키 자체가 드러나지 않는다는 장점도 있다.
+- 잎: `SHA256(0x00 || data)`
+- 내부 노드: `SHA256(0x01 || left_hash || right_hash)`
+- 빈 트리: `SHA256(빈 바이트열)`
 
-## 합의 알고리즘
+서로 다른 접두 바이트는 잎과 내부 노드의 입력 영역을 구분한다. 같은 SHA-256을 써도 어떤 구조의 입력인지 경계를 갖게 한다. 노드를 합칠 때는 64자리 16진수 문자열이 아니라 32바이트 해시를 사용한다.
 
-분산된 노드가 어떤 블록을 올바른 체인으로 받아들일지 결정하는 규칙이다. 대표적인 두 방식을 비교한다.
+잎 수가 2의 거듭제곱이 아니면, 전체 잎 수보다 작은 가장 큰 2의 거듭제곱을 기준으로 왼쪽과 오른쪽 하위 트리로 나눈다. 마지막 잎을 임의로 복제하지 않는다. 예를 들어 5개는 4개와 1개로 나눈다.
 
-### PoW (Proof of Work)
-
-정해진 조건(예: 해시 앞 n자리가 0)을 만족하는 `nonce`를 찾아야 한다. 무작위 대입이므로 막대한 계산이 필요하다.
+실행 소스 `ledger.py`의 루트 계산이다. `leaf_hash`와 `branch_hash`는 위 접두 바이트 규칙을 수행하고 `split_size`는 분할 크기를 계산한다.
 
 ```python
-import hashlib
+def merkle_root(leaves):
+    values = tuple(leaves)
 
-def mine(prev_hash: str, data: str, difficulty: int) -> tuple[int, str]:
-    target = "0" * difficulty
-    nonce = 0
-    while True:
-        raw = f"{prev_hash}{data}{nonce}"
-        h = hashlib.sha256(raw.encode()).hexdigest()
-        if h.startswith(target):
-            return nonce, h
-        nonce += 1
+    def subtree(start, count):
+        if count == 0:
+            return sha256(b"").digest()
+        if count == 1:
+            return leaf_hash(values[start])
+        left_count = split_size(count)
+        return branch_hash(
+            subtree(start, left_count),
+            subtree(start + left_count, count - left_count),
+        )
 
-nonce, block_hash = mine("0" * 64, "Alice→Bob 5", difficulty=4)
-print(f"nonce: {nonce}, hash: {block_hash}")
+    return subtree(0, len(values))
 ```
+
+입력을 튜플로 복사해 호출자가 준 목록을 변경하지 않는다. 각 재귀 호출은 연속 범위 하나를 다루며, 잎이나 빈 트리에서 끝난다. 임의 개수의 잎을 매 단계 두 개씩 묶는 구현에서는 중간 레벨도 홀수일 수 있다는 점을 놓치기 쉽다.
+
+## 5개·6개 잎에서도 모든 위치를 검증한다
+
+기존의 홀수 잎 처리 예제는 처음 목록에만 마지막 원소를 추가했다. 5개를 6개로 만든 뒤 다음 레벨이 3개가 되면 짝을 읽다가 `IndexError`가 났다. 입력 목록을 직접 수정하는 문제도 있었다.
+
+바꾼 예제는 1·3·5·6·9개 잎의 모든 위치를 검사한다. 비어 있는 트리의 포함 증명 요청은 명시적으로 거부한다. 실제 출력은 다음과 같았다.
 
 ```text
-nonce: 93174, hash: 0000a3f8c2d1...
+PASS irregular trees: 24 positions; original lists unchanged
+PASS altered leaf/index/sibling, invalid size and extra proof node rejected
+Ran 6 tests
+OK
 ```
 
-difficulty=4이면 앞 네 자리가 0인 해시를 찾는다. 평균 65536번(16⁴)의 시도가 필요하다. Bitcoin은 이 값을 10분에 하나씩 블록이 생성되도록 조정한다.
+`inclusion_proof`는 대상 잎 위치를 따라가며 반대쪽 하위 트리의 해시를 모은다. `verify_inclusion`은 잎 인덱스와 트리 크기로 왼쪽·오른쪽 순서를 정한 뒤 증명을 접어 루트와 비교한다. 잘못된 데이터, 잘못된 위치, 변조한 형제 해시, 추가 노드와 범위를 벗어난 크기를 거부했다.
 
-- **장점**: 51% 이상의 계산력을 확보하지 않으면 체인을 조작하기 어렵다.
-- **단점**: 전력 소비가 크다. 계산 경쟁이 중앙화를 유발한다(채굴 풀).
+루트와 트리 크기는 같은 신뢰할 수 있는 기록에서 받아야 한다. 공격자가 제시한 루트를 공격자의 증명으로 검증하는 것만으로 원장의 진위를 확인하지 못한다. 이 예제는 서명된 트리 헤드, 체인 합의나 신뢰 기준의 배포를 구현하지 않는다.
 
-### PoS (Proof of Stake)
+균형 트리의 증명 길이와 검증 해시 연산 수는 로그 규모다. 다만 이 소스의 증명 생성 함수는 형제 하위 트리의 해시를 다시 계산한다. 저장한 트리 인덱스를 사용하는 제품 구현의 증명 생성 성능을 보여 주는 코드는 아니다. 처리량이나 지연 시간을 측정하지 않았다.
 
-코인을 예치(stake)한 양에 비례해 블록 생성자로 선택될 확률이 높아진다. 이더리움은 2022년 PoW에서 PoS로 전환했다(The Merge).
+## 포함 증명은 거래의 유효성 증명이 아니다
 
-- **장점**: 전력 소비가 PoW 대비 99% 이상 감소한다.
-- **단점**: 많이 가진 자가 더 많이 가질 수 있다. 초기 분배 공정성 문제가 있다.
+증명이 맞아도 `Bob->Carol:30`이라는 데이터가 목록에 있다는 사실만 확인한다. Bob이 실제로 서명했는지, 잔액이 충분한지, 같은 거래를 재전송했는지, 그 블록을 정식 원장으로 받아들여도 되는지는 다른 검사다.
 
-| 항목 | PoW | PoS |
+| 계층 | 확인할 질문 | 이번 예제 |
 | --- | --- | --- |
-| 블록 생성자 선택 | 계산력 경쟁 | 예치량 비례 무작위 선택 |
-| 51% 공격 비용 | 전체 계산력의 51% | 전체 예치량의 51% |
-| 전력 소비 | 매우 높음 | 낮음 |
-| 대표 체인 | Bitcoin | Ethereum (The Merge 이후) |
+| 입력·직렬화 | 해시할 바이트가 무엇인가 | 교육용 JSON 규칙 |
+| 연결·포함 | 이전 블록과 연결되는가, 항목이 루트에 포함되는가 | 실행함 |
+| 인증 | 해당 계정이 허용한 거래인가 | 서명 없음 |
+| 상태 전이 | 잔액·nonce·권한 규칙을 만족하는가 | 구현하지 않음 |
+| 합의 | 서로 다른 이력 중 무엇을 정식으로 선택하는가 | 네트워크·합의 없음 |
 
-## 퍼블릭 vs 프라이빗 블록체인
+주소가 항상 단순한 공개 키 해시인 것도 아니다. 체인과 계정 유형에 따라 주소 생성과 서명 검증 규칙이 다르다. 실제 연동에서는 해당 프로토콜의 거래 인코딩과 주소·서명 규칙을 사용한다.
 
-| 구분 | 퍼블릭 | 프라이빗 / 컨소시엄 |
-| --- | --- | --- |
-| 참여 | 누구나 | 허가받은 노드만 |
-| 합의 | PoW / PoS | PBFT, Raft 등 (참여자를 아는 상태에서 투표로 합의하는 방식) |
-| 투명성 | 완전 공개 | 참여자에게만 공개 |
-| 처리 속도 (TPS: 초당 거래 수) | 느림 (Bitcoin: ~7 TPS) | 빠름 (수천 TPS) |
-| 예시 | Bitcoin, Ethereum | Hyperledger Fabric, Quorum |
+## PoW와 PoS는 해시 목록의 다른 이름이 아니다
 
-기업 내부 정산, 공급망 추적, 금융 기관 간 청산처럼 참여자가 제한된 환경에서는 프라이빗 블록체인이 더 현실적인 선택일 수 있다.
+PoW는 검증 가능한 계산 작업을 체인 선택과 공격 비용에 연결한다. PoS는 프로토콜이 정한 지분과 검증자 규칙으로 제안·투표·확정을 운영한다. 각각의 합의 규칙과 네트워크 가정이 있어야 공격 비용과 안전성을 논할 수 있다.
 
-## 블록체인이 해결하지 못하는 것
+“참여자 대다수가 동의하면 된다”거나 “51%라는 같은 숫자가 모든 체인에 적용된다”고 정리하면 프로토콜 차이가 사라진다. PoW의 작업량, PoS의 투표 지분, 블록 포함과 최종 확정은 서로 다른 조건이다. 해시 재계산 실험만으로 어느 방식의 공격 저항성도 검증하지 않았다.
 
-**온체인 데이터의 진실성은 보장하지 않는다.**  
-"Alice가 Bob에게 5를 보냈다"는 기록이 변조되지 않았음을 보장한다. 하지만 그 거래가 현실 세계에서 올바른 행위였는지는 블록체인이 판단하지 않는다.
+공개형·허가형도 암호의 강도나 처리량 등급이 아니다. 허가형 구성에서는 참여자 식별과 운영 규칙을 별도로 정한다. Raft의 장애 모델과 악의적인 참여자를 고려하는 BFT 합의의 장애 모델도 다르다. 네트워크와 합의 방식을 정하지 않은 채 공개형은 몇 TPS, 허가형은 몇 천 TPS라고 비교할 근거는 없다.
 
-**오라클 문제.**  
-현실 데이터(날씨, 주가, 배송 완료 여부)를 체인에 올리려면 외부 데이터 공급자(오라클)가 필요하다. 오라클이 거짓 데이터를 올리면 스마트 컨트랙트도 그 데이터를 기반으로 실행된다.
+## 원장 구조를 선택할 때 먼저 묻는다
 
-**확장성.**  
-Bitcoin은 초당 약 7건, Ethereum은 약 15건을 처리한다. 비자 카드는 초당 수만 건을 처리한다. 레이어 2(메인 체인 밖에서 거래를 모아 처리하고 결과만 메인 체인에 기록하는 방식. Lightning Network, Rollup 등)가 이 격차를 줄이기 위해 개발되고 있다.
+단일 조직이 쓰기 권한을 통제하고 그 조직을 신뢰할 수 있다면 DB 트랜잭션, 감사 로그와 백업이 먼저 비교 대상이다. 해시 연결이나 외부 체크포인트만으로 충분한 요구도 있다. 여러 조직이 서로의 기록 수정 권한을 신뢰하지 않을 때에는 합의·참여자 관리와 운영 비용을 포함해 검토한다.
+
+블록체인이 있어도 현실 입력의 진실성은 별도로 확인해야 한다. 배송 완료라는 거짓 입력을 변경하기 어렵게 저장하는 것과 실제 배송 사실을 증명하는 것은 다르다. 외부 데이터를 넣는 오라클, 키 분실·유출, 소프트웨어 업그레이드와 개인정보 삭제 요구도 설계에 남는다.
 
 ## 정리
 
-블록체인은 해시 체인으로 과거를 고정하고, 머클 트리로 거래를 효율적으로 검증하며, 디지털 서명으로 거래 주체를 증명하고, 합의 알고리즘으로 분산 노드가 하나의 원장을 유지한다. 이 네 가지 암호 기술의 조합이 중앙 관리자 없이 신뢰할 수 있는 원장을 만드는 핵심이다.
+해시 체인은 변경을 알아낼 연결을 만들고, 머클 증명은 신뢰하는 루트에 대한 포함 여부를 검사한다. 서명·상태 전이·합의는 별도 계층이다. 로컬 검사가 모두 통과한 데이터라도 어떤 기준을 신뢰하는지 설명하지 못하면 원장의 진위를 판단할 수 없다.
 
-스마트 컨트랙트와 탈중앙 애플리케이션으로 블록체인을 확장하는 개념은 [Web3]({{ "/pki/web3/" | relative_url }})에서 이어서 살펴본다.
+다음 [Web3 실습](/pki/web3/)에서는 로컬 EVM에 컨트랙트를 배포하고 읽기·쓰기·실패가 상태에 미치는 차이를 확인한다.
 
 ## 참고
 
-- [Bitcoin Whitepaper — Satoshi Nakamoto](https://bitcoin.org/bitcoin.pdf)
-- [Ethereum 공식 문서: Intro to Ethereum](https://ethereum.org/en/developers/docs/intro-to-ethereum/)
-- [Merkle Tree — Wikipedia](https://en.wikipedia.org/wiki/Merkle_tree)
-- [Proof of Stake — Ethereum 공식 문서](https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/)
+- [RFC 9162 §2.1: 머클 해시와 포함 증명](https://www.rfc-editor.org/rfc/rfc9162.html#section-2.1)
+- [Bitcoin 백서: 거래·작업 증명과 네트워크 가정](https://bitcoin.org/bitcoin.pdf)
+- [Ethereum 합의 메커니즘 문서](https://ethereum.org/developers/docs/consensus-mechanisms/)
+- [Raft 논문: 복제 로그와 장애 모델](https://raft.github.io/raft.pdf)

@@ -5,12 +5,12 @@ parent: "보안"
 study_group: identity
 nav_order: 23
 permalink: /pki/did/
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-04
 tags: [PKI, DID, SSI, Verifiable-Credential, W3C, 블록체인]
 ---
 
@@ -21,20 +21,20 @@ tags: [PKI, DID, SSI, Verifiable-Credential, W3C, 블록체인]
 
 인증서는 "이 공개 키는 github.com의 것이다"라고 CA(인증 기관)가 보증하는 구조다. 신뢰가 CA에 집중된다. CA가 실수하거나 침해를 당하면 그 CA를 신뢰하는 모든 연결이 위험해진다.
 
-**DID(Decentralized Identifier, 탈중앙 식별자)**는 CA 없이 스스로 신원을 증명하는 방법을 정의한다. 2022년 W3C 권고안으로 확정됐고, 모바일 운전면허증, 학위 증명, 의료 기록 등 다양한 디지털 신원 분야에 적용되고 있다.
+**DID(Decentralized Identifier, 탈중앙 식별자)**는 식별자와 그 검증 방법을 연결하는 데이터 모델을 정의한다. 2022년 W3C 권고안으로 공개됐다. 이 글은 DID를 해석해 검증 방법을 찾는 일과 VC로 속성을 증명하는 일이 어떻게 다른 역할을 맡는지 설명한다.
 
-## 왜 CA 중심 구조에 한계가 생겼나
+## 키 식별과 속성 증명의 역할을 나눈다
 
-기존 PKI 인증서는 웹 서버 신원 확인에 최적화되어 있다. 사람이나 조직의 속성(자격증, 나이, 소속)을 증명하는 데 쓰기에는 한계가 있다.
+X.509 인증서는 공개 키와 주체 정보를 발급자의 서명으로 연결하며, TLS뿐 아니라 개인·조직의 전자서명에도 사용된다. DID와 VC를 읽을 때는 공개 키를 찾는 절차, 발급자가 서명한 속성, 보유자가 그 속성을 제시하는 방식을 나눠야 한다.
 
-| 한계 | 내용 |
+| 검토할 조건 | 구분할 내용 |
 | --- | --- |
-| 중앙 의존 | 특정 CA가 폐업하거나 침해되면 발급한 인증서 전체가 영향을 받는다 |
-| 사용자 통제 없음 | 인증서 발급·폐기 권한이 CA에 있고 개인이 직접 관리하기 어렵다 |
-| 개인정보 과노출 | 검증자가 발급자에게 조회를 요청하면 사용자가 어디에 인증서를 제출했는지 발급자가 알 수 있다 |
-| 선택적 공개 불가 | 인증서 전체를 보여 줘야 한다. 나이만 증명하고 싶어도 주민번호 전체가 담긴 문서를 내야 한다 |
+| 발급자 신뢰 | 인증서나 VC의 서명을 확인하는 일과 그 발급자를 신뢰하는 업무 정책은 별도다 |
+| 키 관리 | X.509에서도 가입자가 키를 직접 보관할 수 있다. DID에서도 controller와 키 수탁 정책을 확인해야 한다 |
+| 사용 이력 노출 | 상태 조회 등 네트워크 요청에서 무엇이 드러나는지는 채택한 프로토콜과 운영 방식에 달려 있다 |
+| 선택적 공개 | X.509 서명은 TBSCertificate 전체를 보호한다. 일부 속성만 공개하면서 검증하려면 그 목적을 지원하는 별도의 증명 방식이 필요하다 |
 
-DID는 이 문제를 세 가지 원칙으로 해결한다. 주체가 직접 식별자를 생성하고, 제3자 등록 없이 검증 가능하며, 공개할 정보를 선택할 수 있다.
+DID는 식별자와 검증 방법을 연결하는 공통 모델을 제공한다. 생성·등록·갱신의 권한과 신뢰 기반은 DID method에 따라 달라진다. 선택적 공개는 DID 자체가 아니라 VC에 사용하는 증명 방식에서 설계해야 한다.
 
 ## DID의 구조
 
@@ -99,9 +99,9 @@ DID를 조회하면 **DID Document**를 받는다. 이 문서에는 DID 주체�
 }
 ```
 
-`verificationMethod`는 이 DID 주체가 소유한 공개 키 목록이다. `authentication`은 그 중 본인 인증에 쓸 수 있는 키를 가리킨다.
+`verificationMethod`는 공개 키 등 검증 방법을 정의한다. 각 방법의 `controller`는 DID 주체와 다를 수 있으므로 모두 주체가 직접 소유한 키라고 해석하지 않는다. `authentication`은 DID 주체의 인증에 허용한 검증 방법과의 관계를 나타낸다. 검증자는 인증에 사용한 방법이 이 관계에 포함되어 있는지 확인한다.
 
-CA 인증서와 비교하면 DID Document는 주체가 직접 작성하고 갱신한다. CA의 서명 없이도 등록 저장소(블록체인, 웹 서버 등)에서 가져와 검증할 수 있다.
+DID Document의 등록·갱신·조회 규칙은 method마다 다르다. 문서 자체에 X.509 CA의 서명이 필수인 것은 아니지만, `did:web`의 조회는 HTTPS 인증서 검증과 도메인·서버 관리의 신뢰에 의존한다. DID를 사용했다는 이유로 기존 웹의 신뢰 조건이 모두 사라지는 것은 아니다.
 
 ## did:web 직접 만들어 보기
 
@@ -114,14 +114,16 @@ CA 인증서와 비교하면 DID Document는 주체가 직접 작성하고 갱�
 openssl ecparam -name prime256v1 -genkey -noout -out private.pem
 openssl ec -in private.pem -pubout -out public.pem
 
-# 공개 키를 JWK 형태로 확인
+# 공개 키의 곡선과 좌표를 텍스트로 확인
 openssl ec -in public.pem -pubin -text -noout
 ```
 
-키를 만들어 DID Document에 `publicKeyJwk` 필드로 넣고 `.well-known/did.json`으로 배포한다. DID Resolver가 도메인을 조회하면 이 파일을 가져간다.
+마지막 명령의 출력은 JWK JSON이 아니다. 위 DID Document의 `publicKeyJwk`에 넣으려면 키의 곡선·좌표를 JWK 규칙으로 변환해야 한다. 이 절은 키 생성과 파일 경로를 설명하며, JWK 변환·파일 배포·DID resolution의 전체 실행을 검증한 예제는 아니다.
+
+완성한 DID Document를 `.well-known/did.json`으로 배포하면 resolver는 method의 HTTPS 조회 규칙에 따라 가져온다. 가져온 문서의 식별자와 사용할 검증 방법의 관계도 확인해야 한다.
 
 {: .note }
-`did:web`은 도메인 소유자가 파일을 임의로 교체할 수 있으므로 신뢰 모델이 도메인 소유권에 의존한다. 불변 이력이 필요하면 블록체인 기반 method를 선택한다.
+`did:web`의 신뢰는 도메인·HTTPS와 서버 운영에 의존한다. 변경 이력이나 과거 키 검증이 필요하면 선택한 method의 갱신·해석·버전 조회 규칙과 운영 정책을 확인한다. 블록체인을 사용한다는 설명만으로 과거 문서 조회나 필요한 확정성이 보장되지는 않는다.
 
 ## Verifiable Credential
 
@@ -134,7 +136,7 @@ DID가 "나는 did:web:yepark.github.io다"를 증명하는 수단이라면, **V
 
 ### VC의 구조
 
-아래는 W3C VC Data Model 1.1의 필드 예다. `jws`는 설명용으로 줄였다.
+아래는 W3C VC Data Model 1.1의 필드 예이며, 발급자와 주체를 DID로 식별하는 경우다. VC가 모든 구성에서 DID를 필수로 요구하는 것은 아니다. `jws`는 설명용으로 줄였다.
 
 ```json
 {
@@ -205,11 +207,11 @@ Verifier:
 
 | 항목 | X.509 인증서 | DID + VC |
 | --- | --- | --- |
-| 신뢰 근거 | CA의 서명 | 발급자의 DID와 서명 |
-| 식별자 소유 | CA가 발급 | 주체가 직접 생성 |
-| 폐기 | CRL / OCSP | 상태 목록 / 블록체인 이벤트 |
-| 선택적 공개 | 불가 | SD-JWT 등으로 가능 |
-| 주요 용도 | TLS 서버 인증 | 디지털 신원·자격 증명 |
+| 신뢰 근거 | 신뢰 경로·용도와 업무 정책 | 서명 검증과 발급자를 신뢰하는 업무 정책 |
+| 생성·등록 | CA가 인증서 발급 | DID controller가 method의 생성·등록 규칙에 따라 수행 |
+| 폐기 | CRL / OCSP 등 프로파일의 상태 확인 | 채택한 VC 형식의 상태 확인. DID 비활성화와 VC 폐기는 별도 |
+| 선택적 공개 | 인증서의 일부 필드만 제시하는 표준 기능은 없음 | SD-JWT 등 선택적 공개를 지원하는 증명 방식 필요 |
+| 주요 용도 | TLS와 전자서명의 키·주체 연결 | 식별자 해석과 디지털 속성 증명 |
 | 표준 | IETF RFC 5280 | W3C DID Core, VC Data Model |
 
 TLS 인증서를 DID로 대체하는 것이 아니다. 서버 인증은 여전히 X.509가 적합하다. DID와 VC는 사람·조직·기기의 속성 증명에 맞는 도구다.
@@ -227,8 +229,9 @@ ISO/IEC 18013-5 표준 기반. 엄밀히는 W3C DID·VC와 다른 표준이지�
 
 ## 구현 시 주의할 점
 
-**키 분실은 복구 불가다.**  
-CA 인증서는 CA에 재발급을 요청하면 된다. DID의 개인 키는 주체 스스로 관리한다. 분실하면 해당 DID로 서명할 방법이 없어진다. 복구 메커니즘(여러 키 중 일부만 있으면 서명할 수 있게 하는 멀티시그, 다른 키에 권한을 넘겨 두는 위임 키 등)을 처음부터 설계해야 한다.
+**키 복구 정책은 method와 운영 설계에 달려 있다.**
+
+인증서 재발급과 DID 제어권 복구에는 각각 해당 체계의 규칙이 있다. 복구 권한이나 다른 제어 수단이 없는 상태에서 제어 키를 모두 잃으면 해당 DID를 제어하지 못할 수 있다. 여러 키의 서명을 요구하는 다중 키 제어, 별도의 복구 키, 권한 위임 가운데 어떤 방식을 method가 지원하는지 사전에 확인해야 한다. DID를 사용한다는 이유로 개인 보관이나 복구 불가를 일괄 가정하지 않는다.
 
 **Method 선택이 신뢰 모델을 결정한다.**  
 `did:web`은 서버 운영자를 신뢰해야 하고, 블록체인 기반 method는 체인의 가용성에 의존한다. 용도에 맞는 method를 선택한다.
@@ -241,10 +244,16 @@ DID method와 VC 형식, 서명 알고리즘의 조합이 많다. 연동할 상�
 
 ## 정리
 
-DID는 CA 없이 주체 스스로 식별자를 생성하고 공개 키를 등록하는 표준이다. VC는 발급자가 DID 주체의 속성을 서명해 담은 증명서이며, Holder가 직접 보관하고 선택적으로 제출한다. 검증자는 발급자의 DID Document만 조회해 신뢰 체계에 참여한다. 서버 인증의 X.509 인증서를 대체하는 것이 아니라, 사람과 조직의 디지털 속성 증명에 맞는 새로운 계층을 추가하는 기술이다.
+DID는 method의 규칙에 따라 식별자를 해석하고 검증 방법 등을 찾는 구조다. VC 검증에서는 문서에서 키를 찾는 것과 그 발급자의 주장을 받아들일지 결정하는 것을 구분한다. 서명뿐 아니라 허용한 발급자·증명 형식·유효 기간·상태·제시 권한을 서비스 정책에 맞게 검사해야 한다. DID Document 조회만으로 발급자의 권위나 자격 주장의 진실성이 확인되지는 않는다.
+
+선택적 공개는 채택한 증명 방식이 지원해야 하며, DID만 사용한다고 자동으로 생기지 않는다. 이 글의 형식 예시와 실제 서명·상태 검증이 완성된 연동은 다른 범위다.
 
 ## 참고
 
+- [W3C VC Data Model 2.0의 신뢰 모델](https://www.w3.org/TR/vc-data-model-2.0/#trust-model)
+- [RFC 5280 §4.1.1.3의 인증서 서명 대상](https://www.rfc-editor.org/rfc/rfc5280.html#section-4.1.1.3)
+- [W3C DID Core의 검증 방법과 검증 관계](https://www.w3.org/TR/did-core/#verification-methods)
+- [did:web method의 HTTPS 조회와 보안 조건](https://w3c-ccg.github.io/did-method-web/)
 - [W3C DID Core 1.0](https://www.w3.org/TR/did-core/)
 - [W3C Verifiable Credentials Data Model 2.0](https://www.w3.org/TR/vc-data-model-2.0/)
 - [RFC 9901, Selective Disclosure for JSON Web Tokens](https://www.rfc-editor.org/rfc/rfc9901.html)

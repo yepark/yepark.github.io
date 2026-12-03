@@ -1,257 +1,188 @@
 ---
-title: "Web3"
-description: "스마트 컨트랙트, DApp, DeFi, NFT의 동작 원리와 한계, Web2와의 차이를 개발자 관점에서 설명합니다."
+title: "Web3의 실행 경계: 로컬 EVM에서 배포·호출·실패 확인하기"
+description: "로컬 EVM에 Solidity 에스크로를 배포하고 ethers로 읽기와 쓰기를 실행합니다. 권한·중복 지급·수신자 거부를 검증하며 revert, 가스, 확정성과 애플리케이션 신뢰 경계를 구분합니다."
 parent: "보안"
 study_group: identity
 nav_order: 22
 permalink: /pki/web3/
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-04
 tags: [PKI, Web3, 블록체인, 스마트컨트랙트, DeFi, NFT, Ethereum]
 ---
 
-# Web3
+# Web3의 실행 경계: 로컬 EVM에서 배포·호출·실패 확인하기
 {: .no_toc }
 
 {% include article-toc.md %}
 
-Web1은 읽기만 되는 정적 웹이었고, Web2는 플랫폼이 콘텐츠와 데이터를 소유하는 쌍방향 웹이다. **Web3**는 소유권과 제어권을 중앙 플랫폼에서 사용자에게 돌려주는 것을 목표로 하는 패러다임이다. 그 기반 기술이 블록체인과 스마트 컨트랙트다.
+지갑에서 트랜잭션 전송 버튼을 눌렀다고 서비스 처리가 끝난 것은 아니다. 서명, 네트워크 전파, 블록 포함, 컨트랙트 실행 성공과 애플리케이션 상태 반영은 각각 확인해야 할 단계다.
 
-{: .note }
-Web3는 하나의 확정된 표준이 아니다. 비전과 기술 접근 방법에 대한 논쟁이 여전히 진행 중이다. 이 글은 현재 주류 기술 스택을 중심으로 개발자 관점에서 살펴본다.
+Web3는 하나의 확정된 표준이 아니다. 여기서는 지갑과 블록체인 컨트랙트를 사용하는 애플리케이션을 대상으로, **누가 어떤 상태를 바꾸고 무엇을 신뢰해야 하는지** 살펴본다. 실제 자금이나 지갑 없이 로컬 EVM에서 배포·읽기·쓰기·실패를 실행한다.
 
-## Web2와 Web3의 차이
+## 서버가 사라지는 대신 신뢰 경계가 이동한다
 
-| 항목 | Web2 | Web3 |
-| --- | --- | --- |
-| 데이터 소유 | 플랫폼 (Google, Meta 등) | 사용자 (지갑 키로 제어) |
-| 인증 | 아이디·비밀번호, OAuth | 개인 키 서명 (지갑) |
-| 애플리케이션 로직 | 중앙 서버 | 블록체인 위 스마트 컨트랙트 |
-| 결제 | 은행·카드사 중개 | 토큰 직접 전송 |
-| 중단 위험 | 서버 장애, 서비스 종료 | 네트워크가 살아 있으면 계속 실행 |
-| 감사 가능성 | 내부에서만 가능 | 누구나 블록체인에서 확인 가능 |
-
-Web3의 핵심은 플랫폼 없이도 신뢰할 수 있는 거래와 애플리케이션 실행이 가능하다는 것이다. 단, 이 신뢰는 블록체인 프로토콜 자체에 대한 신뢰다.
-
-## 스마트 컨트랙트
-
-스마트 컨트랙트는 블록체인 위에 배포된 프로그램이다. 조건이 충족되면 중개자 없이 자동으로 실행된다.
+일반 웹 서비스에서 서버가 DB 상태를 바꾸듯, 컨트랙트 기반 서비스에서는 트랜잭션 실행이 체인 상태를 바꾼다. 브라우저 UI, RPC 제공자와 인덱싱 서버는 별도로 남을 수 있다.
 
 ```text
-"에스크로"를 예로 들면
-
-기존: Alice가 돈을 에스크로 회사에 맡기고, 서비스 완료 확인 후 Bob에게 지급
-스마트 컨트랙트: Alice가 컨트랙트에 토큰을 잠근다.
-                 Bob이 완료 조건을 충족하면 컨트랙트가 자동으로 토큰을 Bob에게 전송
-                 Alice도 Bob도 에스크로 회사도 개입하지 않는다
+사용자 입력
+  → 프론트엔드가 호출 대상·인수를 구성
+  → 지갑이 사용자에게 서명을 요청
+  → RPC를 통해 트랜잭션 전파
+  → 체인의 규칙에 따라 실행·기록
+  → 영수증과 상태를 조회해 UI 갱신
 ```
 
-### Solidity 맛보기
+블록체인을 쓴다고 모든 데이터가 사용자 소유가 되거나 서비스 중단이 없어지는 것은 아니다. UI·RPC·외부 저장소의 가용성, 관리 키와 업그레이드 권한도 사용자 경험에 영향을 준다. 거래 이력의 공개 여부와 개인정보 보호는 별도의 설계 문제다.
 
-이더리움의 스마트 컨트랙트 언어는 주로 **Solidity**다.
+컨트랙트에는 상태와 실행 코드가 있다. 실행은 트랜잭션의 입력과 그 블록의 문맥에 따라 결정된다. 일반 서버처럼 외부 HTTP API를 직접 호출할 수는 없다. 블록 시각 같은 문맥 값은 있지만, 이를 정확한 외부 시계나 예측할 수 없는 난수와 동일하게 취급하면 안 된다.
+
+## 실습 환경을 고정한다
+
+[전체 소스 다운로드](/assets/examples/pki/web3-local.zip)를 풀고 `web3-local` 폴더에서 실행한다.
+
+```bash
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+```
+
+실행 환경은 Node.js 26.4.0, npm 11.17.0, Solidity 컴파일러 `solc-js` 0.8.39, ethers 6.17.0, Ganache 7.9.2다. 2026년 12월 3일 확인했고 버전 잠금 파일을 포함했다.
+
+로컬 체인은 메모리에 만들고 테스트 뒤 닫는다. 외부 RPC, MetaMask, 계정 키, API 키나 실제 자금은 필요 없다. 처음 의존성을 설치할 때는 npm 레지스트리 연결이 필요하다.
+
+컴파일 대상 EVM과 로컬 체인의 하드포크는 **Shanghai**로 맞췄다. 최신 컴파일러의 기본 출력이 로컬 실행기의 지원 명령보다 앞서면 논리 오류와 무관한 실행 실패가 날 수 있어 호환 범위를 고정했다. 현재 메인넷을 재현하는 설정은 아니다.
+
+{: .note }
+Node.js 26에서는 Ganache의 네이티브 bigint·µWS 모듈 호환 경고와 JavaScript 구현으로 전환하는 안내가 나왔다. 그 경로에서 아래 기능 검사를 통과했다. 성능이나 처리량은 측정하지 않았다.
+
+## 구매자만 한 번 지급할 수 있게 만든다
+
+`Escrow.sol`은 배포할 때 받은 값을 보관한다. 구매자와 판매자, 예치액은 생성자에서 정하며 이 예제에서는 변경할 수 없다. 구매자만 `release`를 호출하고, 같은 예치를 두 번 지급하지 못하게 한다.
+
+다음은 실행한 컨트랙트의 핵심 부분이다. 오류 선언과 생성자를 포함한 전체 파일은 내려받은 소스에 있다.
 
 ```solidity
-// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.0;
-
-contract SimpleEscrow {
-    address public buyer;
-    address public seller;
-    uint256 public amount;
-    bool public released;
-
-    constructor(address _seller) payable {
-        buyer  = msg.sender;    // 컨트랙트 배포자가 구매자
-        seller = _seller;
-        amount = msg.value;     // 함께 보낸 이더가 잠긴다
-    }
-
-    // 구매자가 완료를 확인하면 판매자에게 이더 전송
-    function release() external {
-        require(msg.sender == buyer, "구매자만 실행 가능");
-        require(!released, "이미 처리됨");
-        released = true;
-        payable(seller).transfer(amount);
-    }
+function release() external {
+    if (msg.sender != buyer) revert Unauthorized();
+    if (released) revert AlreadyReleased();
+    released = true;
+    (bool sent, ) = seller.call{value: amount}("");
+    if (!sent) revert TransferFailed();
 }
 ```
 
-한 번 배포된 컨트랙트 코드는 블록체인에 영구 기록된다. 누구나 코드를 볼 수 있고, 아무도 임의로 바꿀 수 없다. 버그가 있어도 같은 주소의 컨트랙트를 수정할 수 없으므로 배포 전 감사(audit)가 중요하다.
+호출자는 `msg.sender`로 확인한다. 프론트엔드에서 버튼을 숨기는 것은 이 검사를 대신하지 않는다. 누구나 계약 주소와 ABI를 알면 직접 호출을 시도할 수 있기 때문이다.
 
-### EVM (Ethereum Virtual Machine)
+처리 순서는 조건 검사, 상태 변경, 외부 호출이다. 판매자가 컨트랙트라면 지급 중 그 코드가 실행될 수 있다. 외부 호출 전에 처리 상태를 바꾸는 것은 Checks–Effects–Interactions의 한 적용이다. 이것만으로 임의의 컨트랙트가 보안 감사를 통과한다는 뜻은 아니다.
 
-스마트 컨트랙트는 EVM 위에서 실행된다. EVM은 모든 이더리움 노드가 동일하게 구현한 가상 머신이다. 같은 입력에 대해 항상 같은 결과를 내야 하므로 결정론적(deterministic)으로 동작한다.
+`transfer` 대신 `call`을 쓰며 반환된 성공 여부를 검사했다. 지급이 실패하면 `TransferFailed`로 전체 호출을 되돌린다. 반대로 실패를 무시한 채 성공으로 응답하면 예치금이 남았는데 `released`만 참이 되는 상태를 만들 수 있다.
 
-외부 API 호출, 현재 시각, 난수 같은 비결정적 요소는 직접 사용할 수 없다. 대신 오라클이나 블록 해시를 활용하는데, 이 한계가 스마트 컨트랙트 설계의 핵심 제약 중 하나다.
+## 소스·ABI·실행 바이트코드를 연결한다
 
-## 가스 (Gas)
+`study.mjs`는 로컬 Solidity 컴파일러에 소스를 넘기고 ABI와 배포 바이트코드를 얻는다. ABI는 함수 이름·인수·반환값·오류를 인코딩하거나 디코딩하는 인터페이스 정보다. ABI 자체가 코드의 안전성이나 배포 주소의 정체를 보증하지 않는다.
 
-스마트 컨트랙트 실행에는 계산 비용이 든다. 이더리움에서는 이를 **가스**로 측정한다. 덧셈 하나, 저장소 쓰기 하나마다 가스가 소모된다.
-
-```text
-수수료(Gwei) = 가스 사용량 × 실제 가스 단가(Gwei)
-수수료(ETH) = 수수료(Gwei) ÷ 1,000,000,000
-```
-
-가스는 두 가지 역할을 한다.
-
-- **DDoS 방어**: 무한 루프 컨트랙트가 네트워크를 마비시키지 못하도록 실행 비용에 상한을 둔다.
-- **자원 배분**: 네트워크가 혼잡할 때 더 높은 가스비를 제시한 거래가 먼저 처리된다.
-
-이더리움 메인넷에서 실제 가스 단가는 블록의 기본 수수료와 검증자에게 가는 팁으로 나뉜다. 같은 거래라도 블록의 기본 수수료가 바뀌면 최종 수수료가 달라진다.
-
-## 지갑과 개인 키
-
-이더리움 계정으로 웹 서비스에 로그인할 때는 Sign-In with Ethereum(ERC-4361)을 쓸 수 있다. 서비스는 로그인 요청에 쓸 무작위 값인 `nonce`를 발급한다. 지갑은 접속 도메인, 체인 ID, nonce와 발급 시각이 포함된 표준 메시지에 서명하고, 서비스는 이 필드와 서명을 검증한 뒤 nonce를 한 번만 사용하도록 처리한다.
-
-개인 키 기반 계정에서는 서명에서 복구한 공개 키로 주소를 계산해 메시지의 계정 주소와 비교한다. 주소는 공개 키에서 만든 식별자다. 스마트 컨트랙트 지갑은 해당 체인의 계정 컨트랙트에 ERC-1271 검증을 요청할 수 있다.
-
-복구 문구가 있는 지갑은 그 문구에서 개인 키를 되살릴 수 있다. 개인 키와 백업을 모두 잃은 경우 해당 키로 관리하던 계정의 거래에 서명할 수 없게 된다. 스마트 컨트랙트 지갑의 복구 방법은 해당 계정의 규칙을 따른다.
-
-## DApp (분산 애플리케이션)
-
-DApp은 프론트엔드는 일반 웹과 같지만 백엔드 로직이 스마트 컨트랙트 위에서 실행된다.
-
-```text
-[일반 Web2 앱]
-브라우저 → 프론트엔드 → 중앙 서버 → DB
-
-[DApp]
-브라우저 → 프론트엔드 → 블록체인 노드 → 스마트 컨트랙트
-                 ↑
-            지갑(MetaMask)으로 서명
-```
-
-프론트엔드는 여전히 중앙 서버에서 호스팅할 수 있다. 완전한 탈중앙화를 위해 IPFS(InterPlanetary File System) 같은 분산 스토리지를 쓰기도 하지만, 대부분의 DApp은 프론트엔드만큼은 중앙 서버를 쓴다.
-
-### ethers.js로 컨트랙트 호출
+컴파일러의 error 심각도 메시지가 있으면 실행을 멈춘다. 이후 `ContractFactory`를 구매자 signer에 연결하고 판매자 주소와 예치액을 넘겨 배포한다. 소스의 `deploy` 함수가 이 작업과 배포 확인을 수행한다.
 
 ```javascript
-import { ethers } from "ethers";
-
-// MetaMask 지갑에 연결
-const provider = new ethers.BrowserProvider(window.ethereum);
-const signer   = await provider.getSigner();
-
-const contractAddress = "0xAbc123...";
-const abi = [
-  "function release() external",
-  "function amount() view returns (uint256)"
-];
-
-const contract = new ethers.Contract(contractAddress, abi, signer);
-
-// 읽기 (가스 없음)
-const amount = await contract.amount();
-console.log("잠긴 금액:", ethers.formatEther(amount), "ETH");
-
-// 쓰기 (지갑에서 서명 요청 → 가스 발생)
-const tx = await contract.release();
-await tx.wait();  // 블록에 포함될 때까지 대기
-console.log("완료:", tx.hash);
+const escrow = await deploy("Escrow", [await seller.getAddress()], amount);
+const address = await escrow.getAddress();
+assert.equal(await escrow.buyer(), await buyer.getAddress());
+assert.equal(await escrow.amount(), amount);
+assert.equal(await provider.getBalance(address), amount);
 ```
 
-## DeFi (탈중앙 금융)
+예제 주소는 실행 중 실제 배포 결과에서 얻는다. `0xAbc123...` 같은 자리표시자 주소를 복사해 바꾸는 단계가 없다. 로컬 계정은 실행마다 새로 만들어지므로 주소와 트랜잭션 해시는 고정 출력으로 비교하지 않는다.
 
-DeFi는 스마트 컨트랙트로 금융 서비스를 구현한다. 은행·증권사·보험사 없이 대출, 예금, 거래소 기능을 제공한다.
+## 읽기 호출과 트랜잭션을 구분한다
 
-### AMM (자동화 시장 메이커)
+`amount()` 같은 읽기는 `eth_call`로 노드에서 실행을 시뮬레이션하고 결과를 돌려받는다. 이번 테스트는 읽기 전후 구매자의 트랜잭션 nonce가 같은지 확인했다. 읽기가 체인에 새 트랜잭션을 만드는 것은 아니다.
 
-전통 거래소는 매수·매도 주문을 매칭한다. AMM은 수식으로 가격을 결정한다.
+반면 `release()`는 signer를 통해 트랜잭션을 보낸다. 응답에서 해시를 얻는 것과 실행 성공을 확인하는 것은 다른 단계다.
+
+```javascript
+const transaction = await escrow.release();
+const receipt = await transaction.wait();
+assert.equal(receipt.status, 1);
+assert.equal(await escrow.released(), true);
+assert.equal(await provider.getBalance(address), 0n);
+```
+
+영수증을 받은 뒤 상태와 잔액을 다시 읽어, 예치금이 사라지고 판매자에게 정확히 전달됐는지 확인했다. 실제 체인에서는 블록 포함 후 재구성 가능성과 최종 확정 정책도 따로 고려한다. `wait()` 기본 호출 한 번이 모든 네트워크에서 최종 확정을 보증하는 것은 아니다.
+
+읽기에 체인 트랜잭션 수수료가 들지 않는다는 것과 RPC 서비스를 무제한 무료로 쓴다는 것도 다르다. RPC 제공자의 사용량 제한·과금은 서비스 정책이다.
+
+## 실패한 호출은 어디까지 되돌아가는가
+
+테스트는 세 종류의 실패를 구분한다.
+
+| 실패 | 만드는 조건 | 확인한 결과 |
+| --- | --- | --- |
+| 권한 없음 | 다른 로컬 계정이 호출 | `Unauthorized`, 예치금·상태 유지 |
+| 중복 지급 | 정상 지급 뒤 구매자가 재호출 | `AlreadyReleased` |
+| 수신자 거부 | 값을 받으면 revert하는 판매자 컨트랙트 | `TransferFailed`, 예치금·상태 복구 |
+
+처음에는 `staticCall()`로 실행을 시뮬레이션하고 ABI로 사용자 정의 오류를 해석한다. 그 후 수신자 거부 사례는 실제 로컬 트랜잭션으로도 보냈다. 명시적인 gas limit을 넣어 사전 가스 추정 단계에서 중단되지 않게 하고, 채굴된 실패 영수증의 `status=0`을 확인했다.
+
+실행 로그에서 네이티브 모듈 안내를 제외한 결과다.
 
 ```text
-유동성 풀: ETH 100개, USDC 200,000개
-상수 k = 100 × 200,000 = 20,000,000
-
-ETH 1개를 사려면:
-  새 ETH 수량 = 100 - 1 = 99
-  새 USDC 수량 = 20,000,000 / 99 ≈ 202,020
-  지불할 USDC = 202,020 - 200,000 = 2,020 USDC
+PASS deploy: amount=1 ETH, released=false
+PASS read: eth_call does not create a transaction
+PASS simulated revert: Unauthorized
+PASS write: status=1, released=true, seller received 1 ETH
+PASS simulated revert: AlreadyReleased
+PASS simulated revert: TransferFailed
+PASS mined revert: status=0, released=false, deposit preserved, nonce consumed, fee paid
+ALL LOCAL EVM CHECKS PASSED
 ```
 
-`x * y = k` 공식으로 거래 상대방 없이도 가격이 결정된다. Uniswap이 이 모델을 대중화했다.
+수신자가 거부한 경우 앞서 쓴 `released=true`도 복구되어 거짓이었다. 지급 금액은 컨트랙트에 남았다. 하지만 실패한 트랜잭션을 보낸 계정의 nonce는 증가했고 수수료도 소비했다. “revert되면 아무 일도 없고 비용도 없다”고 처리하면 재시도·정산 UI를 잘못 만들 수 있다.
 
-### 주요 DeFi 카테고리
+이 검증은 로컬 실행의 상태 변경과 실패 의미를 확인한 것이다. 공개 네트워크의 합의, 지갑 UI, 재구성, 최종 확정과 보안 감사를 검증하지 않았다.
 
-| 카테고리 | 설명 | 예시 |
-| --- | --- | --- |
-| DEX | 탈중앙 거래소, 토큰 교환 | Uniswap, Curve |
-| 대출 | 담보 예치 후 다른 토큰 대출 | Aave, Compound |
-| 스테이블코인 | 달러 가치에 연동된 토큰 | DAI, USDC |
-| 수익 농사 | 유동성 제공 대가로 보상 수령 | Yearn Finance |
+## 지갑 서명과 서비스 로그인을 나눈다
 
-## NFT (대체 불가 토큰)
+지갑 연결은 앱이 계정 주소를 알게 되는 과정일 수 있다. 그것만으로 계정이 서명한 로그인 요청을 검증한 것은 아니다. Sign-In with Ethereum(ERC-4361)은 도메인, 체인 ID, nonce와 시각 등의 의미를 포함하는 메시지 형식을 정한다. 서비스는 이 문맥과 서명을 검증하고 재사용을 막은 뒤 자체 세션을 발급해야 한다.
 
-일반 토큰은 대체 가능하다(1 ETH = 1 ETH). NFT는 각 토큰이 고유한 ID를 가져 대체 불가능하다.
+개인 키 계정과 컨트랙트 계정의 검증 방식도 같지 않다. 컨트랙트 계정에는 ERC-1271 같은 규칙이 사용될 수 있다. 이번 에스크로 예제는 SIWE·컨트랙트 지갑 로그인이나 DID를 구현하지 않는다. 지갑 주소를 알았다는 이유로 그 주소가 특정 실명이나 DID라고 간주하지 않는다.
 
-이더리움 ERC-721 표준에서 NFT의 핵심은 소유권 기록이다.
+## 응용 이름보다 추가되는 규칙을 본다
 
-```text
-tokenId 42 → owner: 0xAlice...
+| 응용 | 컨트랙트 외에 검토할 것 |
+| --- | --- |
+| DeFi | 담보·가격 입력·청산·관리 권한과 경제적 위험 |
+| NFT | 토큰 소유권과 외부 파일·메타데이터·이용 권리의 구분 |
+| DApp | UI·RPC·인덱서·외부 저장소와 체인 상태의 동기화 |
+| 레이어 2 | 실행·데이터 가용성·증명·출금과 최종 확정의 조건 |
 
-Alice가 Bob에게 전송:
-tokenId 42 → owner: 0xBob...
-```
+NFT의 `ownerOf`로 확인한 토큰 소유와 연결된 이미지 파일의 영속성은 별개다. 토큰 기록만으로 저작권이나 파일 보존이 자동으로 생기지 않는다.
 
-이 소유권 기록은 블록체인에 있어 조작할 수 없다. 단, **NFT가 가리키는 실제 파일**(이미지, 영상)은 대부분 IPFS나 중앙 서버에 있다. 중앙 서버가 사라지면 NFT는 존재하지만 가리키는 콘텐츠는 사라질 수 있다.
+Optimistic 방식의 이의 제기와 validity proof 기반 방식의 검증 조건도 다르다. 증명이 있다는 이유로 모든 운영 단계가 즉시 최종 확정되는 것은 아니다. 구현과 데이터 게시, 정산 체인의 규칙을 확인해야 한다. 구체적인 실험 환경 없이 처리 속도 배수나 수수료 우위를 일반화하지 않는다.
 
-```solidity
-// ERC-721 핵심 함수 (인터페이스)
-function ownerOf(uint256 tokenId) external view returns (address);
-function transferFrom(address from, address to, uint256 tokenId) external;
-function tokenURI(uint256 tokenId) external view returns (string memory);
-// tokenURI가 반환하는 URL에 실제 메타데이터(이미지 경로 등)가 있다
-```
+배포된 실행 바이트코드와 사람이 읽는 소스 공개도 구분한다. 프록시·관리 기능이 있는 구성에서는 같은 서비스 주소가 실행하는 로직이나 설정이 바뀔 수 있다. “한 번 배포하면 어떤 방식으로도 변경할 수 없다”는 전제로 권한·업그레이드 위험을 생략하면 안 된다.
 
-## 레이어 2: 확장성 문제 해결
+## 이 예제를 제품 에스크로로 사용하지 않는 이유
 
-메인 체인(레이어 1) 위에 추가 처리 계층을 올리는 방식이다. 거래를 오프체인에서 처리하고 결과만 메인 체인에 기록한다.
+이 코드는 취소·기한·분쟁 해결·구매자 부재·키 분실을 처리하지 않는다. 구매자가 지급하지 않으면 예치금이 남는다. 블록체인 코드가 현실의 배송 완료 여부를 직접 아는 것도 아니다. 누가 완료를 판단하고 어떤 증거를 사용할지가 별도의 신뢰 조건이다.
 
-| 방식 | 원리 | 대표 사례 |
-| --- | --- | --- |
-| Optimistic Rollup | 거래를 묶어 올리고, 이의 제기 기간 동안 검증 | Optimism, Arbitrum |
-| ZK Rollup | 영지식 증명(내용을 공개하지 않고 "계산이 올바르다"는 사실만 증명하는 기법)으로 거래 묶음의 유효성 증명 | zkSync, StarkNet |
-| State Channel | 채널 열기·닫기만 온체인, 중간 거래는 오프체인 | Lightning Network |
-
-Optimistic Rollup은 이더리움 대비 10~100배 빠르고 가스비가 낮다. ZK Rollup은 증명 생성 비용이 크지만 즉시 확정성이 있다.
-
-## 개발자 관점에서의 현실적 한계
-
-**스마트 컨트랙트 버그는 돌이킬 수 없다.**  
-코드를 수정할 수 없는 구조에서 버그는 자산 손실로 직결된다. 2016년 The DAO 해킹(약 6천만 달러)이 대표적인 사례다. 업그레이드 가능한 구조를 쓰기도 한다. 사용자는 고정된 주소(프록시)를 호출하고 프록시가 실제 로직 컨트랙트를 바꿔 끼우는 프록시 패턴, 여러 관리자 중 정해진 수 이상이 서명해야 변경되는 멀티시그 거버넌스가 대표적이다. 하지만 누군가 코드를 바꿀 수 있다는 점에서 그 자체가 중앙화 요소가 된다.
-
-**사용자 경험이 복잡하다.**  
-지갑 설치, 니모닉 보관, 가스비 개념, 트랜잭션 대기 시간은 일반 사용자에게 높은 진입 장벽이다.
-
-**프론트엔드는 여전히 중앙화되어 있다.**  
-Uniswap의 프론트엔드 도메인이 미국 규제로 특정 토큰 접근을 차단한 사례처럼, DApp의 UI 레이어는 검열에서 자유롭지 않다.
-
-**오라클 의존성.**  
-현실 데이터를 체인에 가져오는 오라클 계층은 탈중앙화의 약한 고리다. Chainlink 같은 탈중앙 오라클도 최종적으로는 외부 데이터 공급자에 의존한다.
-
-## DID와 Web3의 연결
-
-[DID]({{ "/pki/did/" | relative_url }})는 Web3의 신원 계층으로 쓰인다. 이더리움 주소가 기본 식별자가 되고, DID Document가 그 주소에 연결된 공개 키와 서비스를 정의한다. VC는 오프체인에서 발급되고 보관되지만, 폐기 상태는 체인에 기록할 수 있다.
-
-Web3 애플리케이션에서 "지갑 연결"은 단순히 결제 수단을 연결하는 것이 아니라 사용자의 DID를 연결하는 행위로 발전하고 있다.
+단일 운영자를 신뢰할 수 있고 상태 변경을 그 운영자가 책임지는 요구라면 DB 트랜잭션·권한 검사·감사 로그와 비교한다. 여러 참여자가 독립적으로 동일한 상태 전이와 기록을 검증해야 하는 요구라면 컨트랙트, 합의와 외부 시스템의 비용까지 포함해 판단한다.
 
 ## 정리
 
-Web3는 스마트 컨트랙트로 중개자 없이 신뢰할 수 있는 애플리케이션 로직을 실행하고, 개인 키 서명으로 소유권을 증명하는 패러다임이다. DeFi, NFT, DApp은 이 위에서 동작하는 대표적인 응용이다. 확장성, 사용성, 스마트 컨트랙트 불변성이라는 근본적인 한계가 있고, 레이어 2와 DID 같은 기술이 이를 보완하고 있다.
+컨트랙트 기반 앱은 서명과 실행, 영수증과 확정, 온체인 상태와 외부 서비스를 연결해야 한다. 로컬 예제에서 성공·권한 오류·중복 처리·지급 실패를 분리해 검증하면 UI의 “성공” 표시와 재시도 정책을 어떤 근거에 연결할지 구체적으로 판단할 수 있다.
+
+다음에는 [DID](/pki/did/)에서 식별자와 문서, 검증 가능한 자격 증명의 신뢰 관계를 이어 읽는다.
 
 ## 참고
 
-- [ERC-4361, Sign-In with Ethereum](https://eips.ethereum.org/EIPS/eip-4361)
-- [ERC-1271, 컨트랙트 계정의 서명 검증](https://eips.ethereum.org/EIPS/eip-1271)
-- [Ethereum, 가스와 수수료](https://ethereum.org/developers/docs/gas/)
-
-- [Ethereum 공식 문서: Web3 개요](https://ethereum.org/en/web3/)
-- [ethers.js 공식 문서](https://docs.ethers.org/)
-- [Solidity 공식 문서](https://docs.soliditylang.org/)
-- [Uniswap: AMM 설명](https://docs.uniswap.org/concepts/protocol/swaps)
-- [ERC-721 표준](https://eips.ethereum.org/EIPS/eip-721)
-- [L2Beat: 레이어 2 현황](https://l2beat.com/)
+- [Solidity 보안 고려 사항과 Checks–Effects–Interactions](https://docs.soliditylang.org/en/v0.8.39/security-considerations.html)
+- [ethers 6.17 컨트랙트 API](https://docs.ethers.org/v6/api/contract/)
+- [Ethereum 트랜잭션](https://ethereum.org/developers/docs/transactions/)
+- [Ethereum JSON-RPC의 eth_call](https://ethereum.org/developers/docs/apis/json-rpc/#eth_call)
+- [ERC-4361: Sign-In with Ethereum](https://eips.ethereum.org/EIPS/eip-4361)
+- [ERC-1271: 컨트랙트 서명 검증](https://eips.ethereum.org/EIPS/eip-1271)
+- [Ethereum 레이어 2 문서](https://ethereum.org/layer-2/)
+- [ERC-721: 토큰 소유와 메타데이터 인터페이스](https://eips.ethereum.org/EIPS/eip-721)

@@ -17,6 +17,16 @@ redirect_from:
   <a class="home-intro__author" href="{{ '/about/' | relative_url }}">iOS 개발자 yepark (yep)의 개발 기록 <span aria-hidden="true">↗</span></a>
 </header>
 
+<section class="home-section" aria-labelledby="examples-heading">
+  <div class="section-heading"><h2 id="examples-heading">문제에서 시작하기</h2><span>코드와 실행 결과를 함께 확인하세요</span></div>
+  <ul class="topic-list">
+    <li><a href="{{ '/swift/mvvm-swift/' | relative_url }}"><span class="topic-title">늦은 응답이 화면을 덮을 때</span><span class="topic-description">화면 관찰, 작업 취소, 오래된 결과 차단을 분리해 테스트합니다.</span><span class="topic-arrow" aria-hidden="true">→</span></a></li>
+    <li><a href="{{ '/swiftui/uikit-preview/' | relative_url }}"><span class="topic-title">UIKit과 SwiftUI의 값 연결</span><span class="topic-description">입력 이벤트와 Binding을 양방향으로 연결하고 해제 시점까지 확인합니다.</span><span class="topic-arrow" aria-hidden="true">→</span></a></li>
+    <li><a href="{{ '/ios/fix-framework/' | relative_url }}"><span class="topic-title">빌드 후 프레임워크 실행 오류</span><span class="topic-description">실제 바이너리와 앱 번들을 비교하고 임베드 누락 오류를 재현합니다.</span><span class="topic-arrow" aria-hidden="true">→</span></a></li>
+    <li><a href="{{ '/pki/aria/' | relative_url }}"><span class="topic-title">복호화 성공과 변조 검출</span><span class="topic-description">공식 테스트 벡터와 IV 변조 실험으로 암호화가 보장하는 범위를 확인합니다.</span><span class="topic-arrow" aria-hidden="true">→</span></a></li>
+  </ul>
+</section>
+
 <section class="home-section" aria-labelledby="topics-heading">
   <div class="section-heading"><h2 id="topics-heading">주제 탐색</h2><span>궁금한 원리부터 시작하세요</span></div>
   <ul class="topic-list">
