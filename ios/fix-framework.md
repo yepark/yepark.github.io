@@ -8,10 +8,12 @@ last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
 date: 2020-08-04
-description: "동적 프레임워크와 소비 앱을 직접 빌드해 링크와 임베드를 구분합니다. device·simulator XCFramework를 만들고 Mach-O 플랫폼, debug dylib와 누락된 프레임워크의 dyld 오류를 확인합니다."
+description: "실제 Archive·XCFramework와 앱 번들을 검사하고 임베드 누락을 재현합니다. 레거시 Bitcode 지원 종료와 현재 플랫폼·링크·임베드 오류의 진단 경계도 구분합니다."
 first_written: 2020-08-04
 last_modified_date: 2026-12-04
 tags: [iOS, Xcode, Framework, XCFramework]
+redirect_from:
+  - /ios/bitcode/
 ---
 
 # iOS 프레임워크의 링크·임베드와 XCFramework 검증하기
@@ -163,6 +165,24 @@ PASS: removing embedded framework reproduced dyld failure
 
 이렇게 재현하면 `Framework Search Paths`를 바꾸는 것과 앱에 파일을 포함하는 것을 섞어 진단하지 않게 된다. 검색 경로를 추가해 컴파일러가 모듈을 찾게 만들었어도, 런타임 파일 누락은 별도로 해결해야 한다.
 
+## 레거시 Bitcode 설정과 현재 바이너리 진단을 나눈다 {#legacy-bitcode}
+
+Bitcode는 과거 앱과 프레임워크에 포함하던 컴파일 중간 표현이다. 오래된 빌드 문서의 `ENABLE_BITCODE`나 `-fembed-bitcode`를 현재 프로젝트에 그대로 추가하지 않는다.
+
+Apple은 Xcode 14에서 Bitcode를 deprecated 처리하고 기본 빌드에서 제외했다. Xcode 15 릴리스 노트는 지원 제거와 `ENABLE_BITCODE`가 더 이상 효과가 없음을 명시한다. 따라서 현재의 플랫폼 불일치나 누락된 동적 프레임워크를 Bitcode 활성화로 고치려 해서는 안 된다.
+
+레거시 프로젝트를 옮긴다면 사용자 정의 Bitcode 설정, `-fembed-bitcode` 플래그와 그 전용 검사 스크립트를 확인한다. 공급받은 오래된 바이너리는 현재 지원하는 플랫폼·아키텍처·XCFramework 변형을 기준으로 판단한다. 과거의 `__LLVM` 표시만으로 현재 기기·Simulator 호환성을 결론 내리지 않는다.
+
+`SKIP_INSTALL`은 Bitcode 옵션이 아니다. 이 글의 프레임워크 Archive가 XCFramework 재료를 남기는 설정이며, 앱의 동적 프레임워크 임베드와도 다른 단계다. 문제를 해결하기 위해 이유 없이 YES/NO를 바꾸기보다 실제 Archive와 최종 앱 번들을 검사한다.
+
+<details>
+<summary>과거 Xcode의 Enable Bitcode 화면</summary>
+<p>아래는 지원 종료 전의 설정 화면이다. 현재 Xcode에서 이 옵션을 활성화하라는 안내가 아니다.</p>
+<img src="/assets/images/bitcode.png" alt="지원 종료 전 Xcode의 Enable Bitcode 설정 화면">
+</details>
+
+이 절은 Xcode 14·15의 공식 릴리스 노트로 지원 종료 이력을 확인한 내용이다. 이 글의 최신 바이너리 실행 실험을 과거 Xcode의 Bitcode 생성 재현으로 설명하지 않는다.
+
 ## 오류가 발생한 단계에 맞춰 조사한다
 
 - **`No such module`**: 타깃 의존성, 모듈 파일·module map, 프레임워크 검색 경로와 해당 플랫폼 변형부터 확인한다.
@@ -184,3 +204,6 @@ PASS: removing embedded framework reproduced dyld failure
 - [Apple, Addressing missing framework crashes](https://developer.apple.com/documentation/xcode/addressing-missing-framework-crashes)
 - [Apple, Building your app to include debugging information](https://developer.apple.com/documentation/xcode/building-your-app-to-include-debugging-information)
 - [Apple, Placing content in a bundle](https://developer.apple.com/documentation/bundleresources/placing-content-in-a-bundle)
+
+- [Apple, Xcode 14 Release Notes의 Bitcode deprecation](https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes)
+- [Apple, Xcode 15 Release Notes의 Bitcode 지원 제거](https://developer.apple.com/documentation/xcode-release-notes/xcode-15-release-notes)

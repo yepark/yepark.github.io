@@ -1,132 +1,139 @@
 ---
-title: "KVC와 KVO"
+title: "KVC와 KVO의 실행 경계: 값 검증·변경 알림·관찰 해제"
 parent: "iOS"
 study_group: storage-network
 nav_order: 9
 permalink: /ios/kvc-kvo/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
 date: 2021-04-10
-description: "Objective-C KVC의 문자열 키 접근과 KVO의 변경 관찰, 등록·해제 및 객체 수명 조건을 설명합니다."
+description: "Objective-C 실행 예제로 KVC 스칼라 변환·예외·명시적 validation과 KVO 초기 알림·setter·직접 ivar 변경·중복 해제를 비교합니다."
 first_written: 2021-04-10
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-04
 tags: [iOS, Objective-C, KVC, KVO]
 ---
 
-# KVC와 KVO
+# KVC와 KVO의 실행 경계: 값 검증·변경 알림·관찰 해제
 {: .no_toc }
 
 {% include article-toc.md %}
 
-KVC(Key-Value Coding)와 KVO(Key-Value Observing)는 이름이 비슷하지만 역할은 다르다. KVC는 문자열 키로 객체의 값을 읽고 쓰는 방식이고, KVO는 KVC를 기반으로 속성의 변경을 관찰하는 방식이다.
+`setValue:forKey:`로 값을 넣으면 유효성 검사와 변경 알림도 모두 처리될까? 두 기능은 같은 계약이 아니다. 이 실험에서는 나이 -1을 KVC로 넣는 데 성공하지만, 명시적인 validation은 실패한다. 이름의 ivar를 직접 바꾸면 값은 달라져도 관찰 알림은 오지 않는다.
 
-## 값 접근과 변경 알림 구분하기
+KVC(Key-Value Coding)는 문자열 키로 객체의 값을 읽고 쓰는 접근 규약이다. KVO(Key-Value Observing)는 관찰 가능한 변경을 알려 주는 규약이다. 값을 찾는 방법, 값의 업무적 유효성, 변경을 알리는 경로와 구독의 수명을 구분해야 오래된 Cocoa 코드를 안정적으로 유지할 수 있다.
 
-`person.name`이 값을 직접 읽는 접근이라면 KVC는 `name`이라는 문자열 키로 같은 값을 찾는 방식이다. KVO는 그 값이 바뀌었을 때 등록한 관찰자에게 알려 주는 방식이다.
+## 모델과 관찰자가 포함된 한 파일을 실행한다
 
-본문의 `self`는 관찰을 받는 객체다. 관찰 대상인 `object`를 보관하고, 알림 처리 메서드와 해제 코드를 같은 수명 안에서 연결해야 한다. 등록 코드만 복사하면 변경을 처리하거나 안전하게 해제하는 흐름이 빠진다.
+[전체 소스 다운로드](/assets/examples/ios/kvc-observation.zip)를 풀고 실행한다. Xcode 27.2의 Apple Clang과 macOS Foundation에서 확인했다. iOS 실기기나 Swift Observation을 검증한 결과는 아니다. 외부 패키지는 없다.
 
-## KVC: 문자열 키로 속성에 접근하기
-
-`NSKeyValueCoding`은 객체의 프로퍼티를 이름이나 키 경로로 간접 접근하는 메커니즘이다. `NSObject`가 기본 구현을 제공하므로 Cocoa 객체에서는 일반적으로 별도 구현 없이 사용할 수 있다.
-
-```objc
-@interface TestObject : NSObject
-@property (nonatomic, copy) NSString *testValue;
-@end
-
-@implementation TestObject
-@end
-
-TestObject *object = [TestObject new];
-[object setValue:@"hello" forKey:@"testValue"];
-
-NSString *value = [object valueForKey:@"testValue"];
-NSLog(@"%@", value); // hello
+```bash
+xcrun clang -fobjc-arc -framework Foundation KVCLab.m -o /tmp/KVCLab
+/tmp/KVCLab
 ```
 
-키 경로를 사용하면 중첩된 객체에도 접근할 수 있다.
+`LabPerson`은 NSObject를 상속한 Objective-C 객체다. name은 NSString, age는 NSInteger다. 관찰자는 별도 객체로 만들고, 등록과 해제를 같은 소유자가 관리한다. 코드는 한 동기 실행 흐름에서 다루며 다중 스레드 수명 조정은 구현하지 않는다.
 
-`setValue:forKey:`의 첫 인자는 저장할 값이고 두 번째 인자는 프로퍼티 이름이다. 이 예제에서는 `@"testValue"`가 클래스에 선언된 `testValue`와 정확히 일치해야 한다. Objective-C의 `@"..."`는 `NSString` 문자열 리터럴이다.
+## 문자열 접근은 정적 타입 접근과 다르다
 
-```objc
-NSString *city = [person valueForKeyPath:@"address.city"];
-```
+프로퍼티 접근 `person.age`는 컴파일러가 선언을 확인할 수 있다. KVC의 문자열 `age`는 실행할 때 접근자 규칙에 따라 해석한다. 기본 KVC는 비객체 스칼라를 NSNumber 같은 객체로 감싸거나 풀어 다룬다. 예제에서 @21을 넣고 읽은 결과도 @21과 같았다.
 
-문자열 키는 컴파일러가 오타를 검사하지 못한다. 존재하지 않는 키를 사용하면 기본적으로 `NSUndefinedKeyException`이 발생하므로, 상수나 `NSStringFromSelector()`를 활용해 키를 한곳에서 관리하는 편이 안전하다.
+존재하지 않는 `notAProperty`를 읽으면 기본 구현은 NSUndefinedKeyException을 발생시켰다. `nil`을 NSInteger인 age에 넣는 경우도 기본 setNilValueForKey 경로에서 NSInvalidArgumentException이었다. 객체 프로퍼티의 nil 허용 여부와 스칼라 nil 처리를 하나로 보지 않는다.
 
-## KVO: 속성 변경 관찰하기
+예외와 NSError 반환은 같은 오류 전달 방식이 아니다. 아래 파일의 @try/@catch는 Foundation의 계약을 관찰하는 실습이다. 제품에서는 외부 JSON의 임의 키를 그대로 KVC에 넘기고 예외로 흐름을 제어하기보다, 허용된 입력 키를 명시적인 DTO나 변경 명령에 대응시키는 편이 실패 범위를 정하기 쉽다.
 
-KVO는 다른 객체의 프로퍼티가 바뀌었을 때 알림을 받는 옵저버 패턴이다. 관찰 대상 프로퍼티가 KVO 호환 방식으로 변경되어야 하며, 일반적인 Objective-C 프로퍼티의 setter를 통한 변경은 자동으로 알림을 발생시킨다.
+## validateAge를 구현해도 setter가 자동으로 호출하지 않는다
 
-```objc
-static void *TestValueContext = &TestValueContext;
-
-[object addObserver:self
-         forKeyPath:@"testValue"
-            options:NSKeyValueObservingOptionOld |
-                    NSKeyValueObservingOptionNew
-            context:TestValueContext];
-```
-
-변경 알림은 `observeValueForKeyPath:ofObject:change:context:`에서 처리한다.
-
-등록한 뒤 `[object setValue:@"changed" forKey:@"testValue"];`처럼 값을 바꾸면 알림 경로를 확인할 수 있다. `change`는 이전 값과 새 값 같은 정보를 담는 사전이고, `context`는 이 알림이 내가 등록한 관찰인지 구분하는 식별자다.
-
-```objc
-- (void)observeValueForKeyPath:(NSString *)keyPath
-                      ofObject:(id)object
-                        change:(NSDictionary<NSKeyValueChangeKey, id> *)change
-                       context:(void *)context {
-    if (context == TestValueContext) {
-        id oldValue = change[NSKeyValueChangeOldKey];
-        id newValue = change[NSKeyValueChangeNewKey];
-        NSLog(@"testValue: %@ → %@", oldValue, newValue);
-        return;
+```objective-c
+@implementation LabPerson
+- (void)writeNameIvar:(NSString *)name { _name = [name copy]; }
+- (BOOL)validateAge:(id *)value error:(NSError **)error {
+    if (![*value isKindOfClass:NSNumber.class] || [*value integerValue] < 0 || [*value integerValue] > 150) {
+        if (error) *error = [NSError errorWithDomain:@"KVCLab" code:1 userInfo:nil];
+        return NO;
     }
+    return YES;
+}
+@end
+```
 
-    [super observeValueForKeyPath:keyPath
-                         ofObject:object
-                           change:change
-                          context:context];
+`validateAge:error:`는 KVC의 명명 규칙을 따른 검사 메서드다. 여기서는 NSNumber와 나이 범위를 확인하는 단순 실습이다. 이것을 구현했다고 모든 프로퍼티 쓰기가 이 검사를 반드시 통과하는 것은 아니다.
+
+```objective-c
+[person setValue:@(-1) forKey:@"age"];
+NSCAssert(person.age == -1, @"setter unexpectedly invoked KVC validation");
+id candidate = @(-1);
+NSError *error = nil;
+BOOL valid = [person validateValue:&candidate forKey:@"age" error:&error];
+NSCAssert(!valid && error != nil, @"invalid age was accepted");
+puts("setValue accepted -1; explicit validateValue rejected -1=ok");
+```
+
+첫 대입 뒤 age는 실제로 -1이 됐다. 그다음 validateValue를 명시적으로 호출하자 실패와 NSError를 받았다. 따라서 객체의 불변 조건을 모든 호출 경로에서 강제해야 한다면 setter나 별도 도메인 변경 API에도 그 규칙을 설계해야 한다. KVC validation만으로 이미 잘못 저장된 값을 자동 복구한다고 가정하지 않는다.
+
+## KVO 등록은 초기 콜백 시점부터 준비한다
+
+관찰자는 다음 순서로 초기화한다. 대상을 보관하고 해제 상태를 설정한 뒤 관찰을 등록한다.
+
+```objective-c
+- (instancetype)initWithPerson:(LabPerson *)person {
+    self = [super init];
+    if (self) {
+        _person = person;
+        _observing = YES;
+        [_person addObserver:self forKeyPath:@"name"
+                     options:NSKeyValueObservingOptionInitial | NSKeyValueObservingOptionNew
+                     context:NameObservationContext];
+    }
+    return self;
 }
 ```
 
-관찰이 끝나면 등록한 객체와 키 경로를 정확히 맞춰 해제한다.
+`NSKeyValueObservingOptionInitial`은 addObserver가 반환하기 전에 초기 알림을 전달한다. 콜백에 필요한 상태를 등록 뒤에 설정하면 초기 알림이 그 준비보다 먼저 들어올 수 있다. 이 예제는 초기화 시 count가 1인지 검사한다. 이것은 프로퍼티를 새 값으로 바꾼 이벤트와는 다르다.
 
-```objc
-[object removeObserver:self
-            forKeyPath:@"testValue"
-               context:TestValueContext];
+context는 상속 계층이나 여러 관찰에서 자신이 등록한 알림인지 구분하기 위한 포인터다. 이 파일은 정적 변수의 주소를 고유한 context로 사용한다. 알 수 없는 context는 상위 구현에 전달한다. 문자열 키가 같다는 사실만으로 알림의 소유자를 결정하지 않는다.
+
+## setter 알림과 직접 ivar 변경을 비교한다
+
+관찰을 시작한 뒤 KVC로 name을 바꾸면 자동 변경 알림을 받았고 count는 2였다. 다음에는 `writeNameIvar:`를 호출해 `_name`에 직접 대입했다. getter로 읽는 값은 바뀌었지만 count는 여전히 2였다. 이 직접 ivar 쓰기는 setter를 거치지 않아 실험의 자동 알림을 발생시키지 않았다.
+
+커스텀 수동 알림이나 종속 키 구성은 별도 규약이다. 임의의 Apple 프레임워크 프로퍼티가 모두 KVO를 지원한다고 가정하지 않는다. API에 문서화된 관찰 지원을 확인해야 한다. Swift의 일반 프로퍼티나 @Observable 모델도 자동으로 Objective-C KVO 계약을 갖는 것은 아니다.
+
+KVO는 값을 바꾸는 동작 자체를 유효한 업무 명령으로 승인하는 기능이 아니다. 알림이 왔다는 사실과 유효성 검사를 통과했다는 사실은 독립적이다. 앞의 age=-1 예제가 이 둘을 혼동하지 않게 한다.
+
+## 등록 해제는 한 번만, 명시적인 소유자에게 둔다
+
+```objective-c
+- (void)stop {
+    if (!_observing) return;
+    _observing = NO;
+    [_person removeObserver:self forKeyPath:@"name" context:NameObservationContext];
+}
+- (void)dealloc { [self stop]; }
 ```
 
-옵저버의 수명과 해제 시점을 명확히 관리하지 않으면 크래시가 발생할 수 있다. 직접 인스턴스 변수에 값을 대입해 setter를 우회하거나, KVO 알림을 수동으로 비활성화한 경우에는 자동 알림이 발생하지 않을 수 있다.
+stop은 등록 상태를 먼저 바꾸고 같은 대상·키·context로 해제한다. 두 번 호출해도 두 번째는 아무 작업을 하지 않는다. dealloc에서도 정리 경로를 연결하지만, 필요한 시점에 명시적으로 stop하는 방법을 제공한다. 대상 객체를 강하게 보관해 해제할 때 존재하도록 한 소유권도 전체 소스에서 확인할 수 있다.
 
-## KVO와 NotificationCenter의 차이
+그 뒤 setter로 name을 다시 바꿨고 콜백은 늘지 않았다. 이 결과는 같은 실행 흐름에서의 해제를 확인한다. 이미 다른 스레드에서 실행 중인 콜백의 철회, 등록·해제 경합이나 재진입까지 안전하게 처리하는 구독 시스템이라고 주장하지 않는다. 실제 UI 소유자는 실행 큐와 해제 시점을 함께 제한해야 한다.
 
-- **KVO**: 특정 객체의 특정 프로퍼티 변경을 관찰할 때 적합하다.
-- **NotificationCenter**: 여러 객체가 하나의 의미 있는 이벤트를 구독할 때 적합하다.
-- **Delegate/Closure**: 일대일 통신이나 명시적인 흐름이 필요할 때 이해하기 쉽다.
+## 실제 실행 결과와 적용 기준
 
-KVO는 모델 객체의 상태 변화를 연결하는 데 유용하지만, 문자열 키와 객체 수명 관리 비용이 있다. 이벤트의 의미가 중요하다면 Notification이나 명시적인 콜백이 더 읽기 쉬울 수 있다.
+```text
+KVC scalar read/write: NSNumber <-> NSInteger=ok
+unknown KVC key=NSUndefinedKeyException
+nil for scalar age=NSInvalidArgumentException
+setValue accepted -1; explicit validateValue rejected -1=ok
+KVO initial + KVC setter change: callbacks=2
+direct ivar write changed name; callbacks still=2
+stop twice + later setter: callbacks still=2
+```
 
-## 주요 API
+기존 Objective-C·Cocoa의 문자열 접근과 관찰 계약을 유지해야 한다면 KVC와 KVO의 지원 조건을 확인한다. 새 Swift 코드에서 정적 타입의 프로퍼티 접근이나 [관찰 가능한 MVVM 모델](/swift/mvvm-swift/)로 목적을 표현할 수 있다면, 문자열 키와 Objective-C 예외를 추가할 필요가 있는지 먼저 판단한다.
 
-| API | 역할 |
-| --- | --- |
-| `valueForKey:` / `setValue:forKey:` | 문자열 키로 값 읽기·쓰기 |
-| `valueForKeyPath:` / `setValue:forKeyPath:` | `address.city`처럼 경로로 접근 |
-| `addObserver:forKeyPath:options:context:` | 속성 변경 관찰 등록 |
-| `observeValueForKeyPath:ofObject:change:context:` | 변경 알림을 받는 메서드 |
-| `removeObserver:forKeyPath:context:` | 관찰 해제 |
-| `NSKeyValueObservingOptionNew` / `Old` | 알림에 새 값·이전 값 포함 |
-| `NSKeyValueChangeNewKey` / `OldKey` | `change` 사전에서 값 꺼내는 키 |
-| `willChangeValueForKey:` / `didChangeValueForKey:` | 수동 변경 알림 |
-| Swift `observe(_:options:changeHandler:)` | `NSKeyValueObservation`을 돌려주는 블록 기반 관찰 |
+이 글이 확인한 것은 값 접근, 명시적 validation, 알림 경로와 해제다. 여러 관찰자를 위한 취소 토큰·전달 순서·재진입 설계는 [클로저 바인딩과 구독 수명](/swift/data-binding/)에서 별도로 다룬다.
 
-## 참고 자료
+## 참고
 
-- [Apple: NSKeyValueCoding](https://developer.apple.com/documentation/objectivec/nskeyvaluecoding)
-- [Apple: NSKeyValueObserving](https://developer.apple.com/documentation/objectivec/nskeyvalueobserving)
-- [Apple: Key-Value Coding Programming Guide](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/KeyValueCoding/)
+- [Apple KVC: Adding Validation](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/KeyValueCoding/Validation.html)
+- [Apple KVO: Compliance와 자동 알림](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/KeyValueObserving/Articles/KVOCompliance.html)
+- [Apple KVO: 초기 알림·context·등록 해제](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/KeyValueObserving/Articles/KVOBasics.html)

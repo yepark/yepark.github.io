@@ -1,107 +1,108 @@
 ---
-title: "PKCS #3: Diffie-Hellman 키 합의"
-description: "PKCS #3 Diffie-Hellman 키 합의 원리, 중간자 공격, KDF와 관련 프로토콜 RFC를 설명합니다."
+title: "Diffie–Hellman 키 합의: 공유 비밀 일치와 상대 인증의 차이"
+description: "작은 수식 예제에서 ffdhe2048 실제 키 합의로 진행하고, 공개 키가 바뀌어도 합의가 성공하는 실험으로 인증·KDF·순방향 비밀성의 조건을 구분합니다."
 parent: "보안"
 study_group: crypto
 nav_order: 6
 permalink: /pki/pkcs3/
-redirect_from:
-  - /pki/pkcs/pkcs3/
 date: 2026-11-17
-last_modified_at: 2026-11-20
+last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-last_modified_date: 2026-11-20
+last_modified_date: 2026-12-04
 tags: [PKI, PKCS3, Diffie-Hellman]
+redirect_from:
+  - /pki/pkcs/pkcs3/
 ---
 
-# PKCS #3: Diffie-Hellman 키 합의
+# Diffie–Hellman 키 합의: 공유 비밀 일치와 상대 인증의 차이
 {: .no_toc }
 
 {% include article-toc.md %}
 
-PKCS #3는 Diffie-Hellman(DH) 키 합의의 초기 규격이다. 여기서 DH는 큰 소수 `p`로 나눈 나머지 세계(유한체)에서 계산하는 원래 방식을 말한다. 두 당사자가 공개 통신망에서 값을 교환해 같은 공유 비밀을 계산하는 방법을 다룬다.
+두 프로그램이 같은 공유 비밀을 계산했다. 그것만으로 상대가 원래 접속하려던 서버라는 뜻일까? Diffie–Hellman은 **상대의 공개값과 자신의 비밀값으로 같은 값을 계산하는 방법**이며, 기본 계산만으로 상대의 신원을 확인하지 않는다.
 
-## 비밀 키를 그대로 보내지 않는 방법
+PKCS #3는 유한체 DH를 다룬 초기 문서다. 현재 코드를 읽을 때는 수학적 관계, 그룹과 키 표현, KDF, 상대 인증을 구분해야 한다. 같은 DH 계열이라는 이유로 PKCS #3·RFC 2631·TLS의 파라미터와 키 유도 절차를 그대로 서로 바꿔 쓸 수는 없다.
 
-두 사람이 통신을 암호화하려면 같은 대칭 키가 필요할 수 있다. 그 키를 평문으로 보내지 않고 각자의 비밀값과 상대의 공개값으로 같은 공유 비밀을 계산하는 것이 키 합의다.
+## 먼저 공개값과 비밀값을 구분한다
 
-아래의 `mod`는 나눗셈의 나머지 연산이다. 수식의 문자를 외우기보다 어떤 값이 공개되고 어떤 값은 끝까지 비밀인지 구분해 보자. 상대의 신원을 확인하는 절차가 없으면 키 합의만 성공해도 안전한 상대와 통신했다고 보장할 수 없다.
+공개 파라미터가 p, g이고 Alice의 비밀 지수가 a, Bob의 비밀 지수가 b라고 하자. 각자 `A = g^a mod p`, `B = g^b mod p`를 교환하면 Alice는 `B^a mod p`, Bob은 `A^b mod p`를 계산한다. 둘 다 `g^(ab) mod p`다.
 
-## 암호화가 아니라 키 합의다
+작은 학습용 수 `p=23, g=5, a=6, b=15`에서는 공개값이 8과 19이고 공유값은 2다. 비밀 지수 자체를 전송하지 않았다는 관계를 보는 예제다. 이 정도 크기는 후보를 모두 시험할 수 있어 실제 암호 통신에는 사용하지 않는다.
 
-Alice와 Bob이 공개 파라미터 `p`, `g`를 공유한다고 하자.
+## OpenSSL의 정해진 그룹에서 키를 만든다
 
-```text
-Alice: 비밀 a, 공개값 A = g^a mod p
-Bob:   비밀 b, 공개값 B = g^b mod p
+[전체 재현 소스 다운로드](/assets/examples/pki/interoperability.zip)를 풀고 다음을 실행한다. OpenSSL 3.6.3과 Python 3.13.18에서 확인했다. Python 외부 의존성은 이 DH 파일에는 없다.
 
-Alice가 계산: B^a mod p
-Bob이 계산:   A^b mod p
-결과: g^(ab) mod p
+```bash
+OPENSSL=/opt/homebrew/opt/openssl@3/bin/openssl python3 dh_agreement.py
 ```
 
-도청자는 `p`, `g`, `A`, `B`를 보지만 충분히 큰 안전한 그룹에서는 공유 비밀을 계산하기 어렵다.
-
-작은 숫자로 계산 원리만 확인해 보자. `p=23`, `g=5`, Alice의 비밀값 `a=6`, Bob의 비밀값 `b=15`라면 공개값은 각각 8과 19다. Alice는 `19^6 mod 23`, Bob은 `8^15 mod 23`을 계산하고 둘 다 2를 얻는다.
-
-이 숫자는 학습용이며 실제 암호 통신에 사용할 수 없다. 중요한 것은 공개값을 교환해도 각자의 비밀 지수는 보내지 않았다는 점이다. 실제 구현에서는 작은 숫자 대신 프로토콜이 정한 안전한 그룹과 키 검증을 사용한다.
-
-## 인증이 없으면 중간자 공격을 막지 못한다
-
-기본 Diffie-Hellman은 상대가 누구인지 증명하지 않는다. 공격자가 Alice와 Bob 사이에서 각각 별도 키 합의를 하면 둘은 공격자와 키를 공유하면서 서로와 직접 연결됐다고 착각할 수 있다.
-
-따라서 실제 프로토콜은 인증서 서명, 사전 공유 키, 인증된 키 교환 같은 방식으로 교환 내용을 인증해야 한다.
-
-## 공유 비밀을 바로 암호 키로 쓰지 않는다
-
-DH 결과는 정해진 KDF(Key Derivation Function, 키 유도 함수)에 넣어 암호화 키, 인증 키, nonce(한 번만 쓰는 값) 관련 값을 따로 뽑아 만든다. 원시 공유 비밀을 그대로 AES 키로 자르는 방식은 프로토콜 규격과 보안 증명을 깨뜨릴 수 있다.
-
-## 현재 어떻게 이해해야 할까
-
-PKCS #3 자체는 역사적 규격이다. 새 프로토콜에서는 직접 `p`와 `g`를 임의 선택하지 않고, 최신 프로토콜이 정한 검증된 그룹과 키 파생 절차를 사용한다.
-
-이 세 문서는 PKCS #3를 그대로 재발행한 최신판이 아니다. 수학적 키 합의, 그룹 선택, 키 표현과 파생 방식의 적용 문맥이 다르다.
-
-- TLS의 유한체 일회성 DH 그룹: RFC 7919
-- X25519와 X448: RFC 7748
-- CMS에서의 DH 키 합의: RFC 2631 및 후속 알고리즘 규격
-
-연결마다 새 키 쌍을 만들어 쓰는 DHE/ECDHE(E는 Ephemeral, 일회성)는 순방향 비밀성(forward secrecy)을 제공할 수 있다. 서버의 장기 개인 키가 나중에 유출돼도, 이미 끝난 과거 통신의 세션 키까지 바로 풀리지는 않는다는 뜻이다.
-
-## 구현 원칙
-
-- 그룹 파라미터와 상대 공개 키를 검증한다.
-- 개인 지수를 안전한 난수로 만든다.
-- 공유 비밀을 승인된 KDF에 넣는다.
-- 키 합의와 상대 인증을 별개로 확인한다.
-- 프로토콜 라이브러리의 고수준 API를 사용한다.
-
-## 같은 값을 얻는 계산을 직접 확인하기
-
-다음 코드는 키 합의의 수학적 관계만 확인한다. 작은 상수와 Python 정수 연산을 사용하므로 보안 구현으로 사용할 수 없다.
+실험은 RFC 7919의 이름 있는 그룹 ffdhe2048을 사용한다. 직접 작은 소수나 생성자를 골라 안전하다고 가정하지 않는다. 실제 TLS 그룹 협상이나 TLS 키 스케줄을 구현하는 예제는 아니며, OpenSSL 키 합의 연산만 분리해 본다.
 
 ```python
-p, g = 23, 5
-alice_secret, bob_secret = 6, 15
-alice_public = pow(g, alice_secret, p)
-bob_public = pow(g, bob_secret, p)
-alice_shared = pow(bob_public, alice_secret, p)
-bob_shared = pow(alice_public, bob_secret, p)
-assert (alice_public, bob_public) == (8, 19)
-assert alice_shared == bob_shared == 2
+with TemporaryDirectory(prefix="dh-agreement-") as folder:
+    run(folder, "genpkey", "-genparam", "-algorithm", "DH", "-pkeyopt", "group:ffdhe2048",
+        "-out", "parameters.pem")
+    for peer in ("alice", "bob", "eve"):
+        run(folder, "genpkey", "-paramfile", "parameters.pem", "-out", f"{peer}.key")
+        run(folder, "pkey", "-in", f"{peer}.key", "-pubout", "-out", f"{peer}.pub")
+    derive = lambda local, remote: run(folder, "pkeyutl", "-derive", "-inkey", f"{local}.key",
+                                       "-peerkey", f"{remote}.pub").stdout
+    alice_bob = derive("alice", "bob")
+    bob_alice = derive("bob", "alice")
+    alice_eve = derive("alice", "eve")
+    eve_alice = derive("eve", "alice")
+    bob_eve = derive("bob", "eve")
+    eve_bob = derive("eve", "bob")
+    assert alice_bob == bob_alice and 0 < len(alice_bob) <= 256
+    assert alice_eve == eve_alice and alice_bob != alice_eve
+    assert bob_eve == eve_bob and alice_eve != bob_eve
+    print(f"ffdhe2048: Alice/Bob shared-secret equality=ok; bytes={len(alice_bob)}")
+    print("peer replacement: Alice/Eve and Bob/Eve each agree on different secrets=ok")
+    print("peer identity authentication and application KDF are not implemented")
 ```
 
-`pow(g, a, p)`는 `g**a`를 p로 나눈 나머지다. 공개값 8과 19를 교환했을 뿐 비밀 지수 6과 15는 보내지 않았다. 이 예제에서는 도청자도 작은 후보를 전부 시험할 수 있다. 실제 보안은 같은 식이라는 사실만 아니라 그룹 크기와 구조, 비밀값 생성, 검증과 인증까지 충족해야 성립한다.
+파라미터 파일을 공유하고 Alice·Bob·Eve의 개인 키와 공개 키를 각각 만든다. 상대에게 전달할 것은 공개 키다. `pkeyutl -derive`는 로컬 개인 키와 상대 공개 키를 받아 원시 공유 비밀을 계산한다. 결과는 메모리에서만 비교하고 출력하지 않는다.
 
-## RFC 2631은 PKCS #3의 다른 이름이 아니다
+## 상대 공개 키가 바뀌어도 합의는 성립한다
 
-[RFC 2631 §2.1](https://www.rfc-editor.org/rfc/rfc2631.html#section-2.1)은 공유 비밀 계산과 키 재료 파생, 공개 키 검증을 구분한다. 기존 PKCS #3와 연관된 DH 계열이라는 이유로 파라미터 문법이나 KDF를 그대로 교환 가능하다고 가정하면 안 된다.
+Alice/Bob 양쪽 계산은 같은 256바이트 결과를 냈다. 그다음 Alice와 Bob이 각각 Eve의 공개 키를 받았다고 놓고 계산한다. Alice/Eve는 같은 값을, Bob/Eve도 같은 값을 얻었지만 두 연결의 결과는 서로 달랐다.
 
-연동 문서에서 DH를 만나면 그룹 식별, 공개 키 표현, 상대 인증, 공유 비밀을 키로 바꾸는 규칙을 각각 찾는다. 수학적으로 같은 공유 비밀을 얻었어도 KDF의 문맥 입력이나 출력 길이가 다르면 최종 암호 키는 맞지 않는다.
+256바이트는 이번 실행에서 관찰한 길이다. 원시 DH 정수의 출력 길이는 선행 0 채움 설정에 영향을 받을 수 있으므로, 그룹 이름만으로 모든 API의 바이트 표현이 같다고 가정하지 않는다. 스크립트도 정확히 256바이트여야 한다는 조건 대신 이 그룹의 범위 안인지와 양쪽 일치를 검사한다.
 
-## 관련 RFC: 직접 대체 관계와 구분하기
+```text
+ffdhe2048: Alice/Bob shared-secret equality=ok; bytes=256
+peer replacement: Alice/Eve and Bob/Eve each agree on different secrets=ok
+peer identity authentication and application KDF are not implemented
+```
 
-- [RFC 2631: Diffie-Hellman Key Agreement Method](https://www.rfc-editor.org/rfc/rfc2631.html)
-- [RFC 7919: Negotiated Finite Field Diffie-Hellman Ephemeral Parameters for TLS](https://www.rfc-editor.org/rfc/rfc7919.html)
-- [RFC 7748: Elliptic Curves for Security](https://www.rfc-editor.org/rfc/rfc7748.html)
+이 실험은 공격자가 실제 네트워크 패킷을 가로채는 구현이 아니다. 인증되지 않은 공개 키를 허용했을 때 **연산 성공이 잘못된 상대를 걸러 주지 않는다는 사실**을 확인한다. 원시 DH 결과의 일치 검사만으로 서버 인증을 대체할 수 없는 이유다.
+
+실제 인증된 프로토콜은 인증서와 서명, 사전 공유 키 등으로 교환 값과 통신 문맥을 인증한다. 공개 키의 신뢰뿐 아니라 어떤 핸드셰이크에 사용된 값인지도 연결해야 한다. 이미 검증된 TLS 구현을 사용하는 선택과 애플리케이션에서 DH만 조합하는 선택의 차이가 여기에 있다.
+
+## 공유 비밀과 애플리케이션 키를 나눈다
+
+이번 결과가 256바이트라는 사실이 AES-256 키가 나왔다는 뜻은 아니다. 원시 DH 결과의 바이트 길이, 알고리즘이 요구하는 키 길이, 추정 보안 강도는 서로 다른 수치다. 실제 프로토콜은 정해진 KDF와 문맥 입력으로 암호화 키·IV·다른 용도의 키를 나눠 만든다.
+
+원시 결과의 앞 32바이트를 자르는 규칙을 임의로 추가하지 않는다. KDF의 salt·라벨·트랜스크립트·출력 길이도 양쪽의 계약이다. 같은 공유 비밀을 얻어도 이 계약이 다르면 최종 키는 맞지 않는다. 이번 실험은 애플리케이션 KDF를 구현하지 않으며 TLS 상호 운용을 검증하지 않는다.
+
+## 그룹 검증과 순방향 비밀성은 별도 조건이다
+
+상대 공개값이 그룹의 유효 범위와 프로토콜의 검증 조건을 만족해야 한다. 이 테스트는 라이브러리에서 생성한 정상 공개 키만 사용했으므로 잘못된 그룹·작은 부분군 입력의 전체 거부 규칙을 검사한 결과는 아니다. 제품에서는 라이브러리의 키 검사와 프로토콜 정책을 확인한다.
+
+연결마다 새 비밀값을 쓰는 DHE/ECDHE는 인증된 프로토콜에서 순방향 비밀성에 기여할 수 있다. 과거 연결의 임시 비밀값을 보관하거나 재사용하면 그 조건이 바뀐다. 세션 재개·PSK·0-RTT까지 포함한 보장은 [TLS 1.3](/pki/tls13/)의 실제 협상 조건과 함께 판단한다.
+
+유한체 DH와 X25519는 키 합의라는 역할은 비슷해도 그룹·키 표현과 검증 규칙이 다르다. 기존 PKCS #3 파라미터 파일을 X25519 입력처럼 읽지 않는다. 서명 알고리즘 Ed25519와 키 합의 X25519도 구분한다.
+
+## 실무 판단 기준
+
+서버 통신이라면 인증된 표준 프로토콜과 검증된 라이브러리를 먼저 선택한다. 연동 문서의 DH를 분석해야 한다면 그룹 식별, 공개 키 표현, 상대 인증, KDF의 문맥을 각각 찾는다. 작은 수식의 일치나 정상 키 두 개의 합의 성공은 이 네 항목의 검증을 대신하지 못한다.
+
+## 참고
+
+- [RFC 7919: TLS의 이름 있는 유한체 DH 그룹](https://www.rfc-editor.org/rfc/rfc7919.html)
+- [RFC 2631: CMS 문맥의 DH 계산과 키 유도](https://www.rfc-editor.org/rfc/rfc2631.html)
+- [RFC 7748: X25519·X448](https://www.rfc-editor.org/rfc/rfc7748.html)
+- [OpenSSL 3.6 pkeyutl](https://docs.openssl.org/3.6/man1/openssl-pkeyutl/)
+- [OpenSSL DH key exchange의 pad 파라미터](https://docs.openssl.org/3.6/man7/EVP_KEYEXCH-DH/)

@@ -126,7 +126,7 @@ nonce를 안전하게 만드는 방법은 둘이다.
 ## 실무 원칙
 
 - 새로 만든다면 AES-256-GCM이나 ChaCha20-Poly1305를 쓴다. ECB는 쓰지 않고, CBC는 레거시 호환에만 쓴다.
-- 키는 CSPRNG로 만들고([PKCS #14]({{ '/pki/pkcs13-15/' | relative_url }})), 비밀번호에서 만들 때는 KDF를 거친다([PKCS #5]({{ '/pki/pkcs5/' | relative_url }})).
+- 키는 CSPRNG로 만들고([PKCS #14]({{ '/pki/pkcs13-15/' | relative_url }})), 비밀번호에서 만들 때는 KDF를 거친다([PKCS #5]({{ '/pki/pkcs8/#pbes2' | relative_url }})).
 - nonce는 절대 재사용하지 않는다.
 - 저장 형식에 `버전 | 키 ID | nonce | 암호문 | 태그`를 함께 남겨 키 교체에 대비한다.
 - iOS에서는 CryptoKit의 `AES.GCM.seal(_:using:)`이나 `ChaChaPoly`를 쓴다. 앱이 만든 대칭 키를 다시 사용해야 한다면 [Keychain]({{ '/ios/keychain/' | relative_url }})에 저장한다.
