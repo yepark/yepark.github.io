@@ -1,20 +1,20 @@
 ---
-title: "@Cacheable로 반복 조회 줄이고 오래된 값 지우기"
-description: "Caffeine의 최대 항목 수와 만료 시간을 설정하고 @Cacheable 적중, 오래된 값, @CacheEvict, 자기 호출을 저장소 조회 횟수로 검증한다."
+title: "Spring Cacheable의 만료·무효화와 동시 캐시 미스 제어"
+description: "Caffeine의 적중·만료·자기 호출을 검증하고, 동시 미스의 중복 조회와 sync=true의 같은 키 로딩 병합·오류 재시도를 실행으로 비교합니다."
 parent: "Spring"
 study_group: operations
 nav_order: 12
 permalink: /spring/cacheable/
 date: 2026-12-02
 first_written: 2026-12-02
-last_modified_at: 2026-12-02
-last_modified_date: 2026-12-02
+last_modified_at: 2026-12-04
+last_modified_date: 2026-12-04
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Boot, Cache, Caffeine]
 ---
 
-# @Cacheable로 반복 조회 줄이고 오래된 값 지우기
+# Spring Cacheable의 만료·무효화와 동시 캐시 미스 제어
 {: .no_toc }
 
 {% include article-toc.md %}
@@ -191,11 +191,58 @@ assertThat(cache.getIfPresent(1L)).isNull();
 
 ```text
 CACHE expiry: present at 0s, absent at 61s
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+기본 CacheTest: Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
 이 다섯 테스트는 적중, 원본 변경과 삭제, 자기 호출, 실제 설정, 조절 가능한 시계의 만료를 검사한다. 만료된 항목의 내부 메모리 정리 시점과 조회 시 만료 판정은 구분해야 한다. 이 테스트는 조회 시 값을 반환하지 않는 동작을 확인한다.
+
+## 같은 키가 동시에 없으면 원본 조회도 중복될 수 있다
+
+앞의 적중 테스트는 두 번 **순서대로** 조회했다. 두 요청이 동시에 들어와 둘 다 캐시가 없다고 판단하면, 기본 `@Cacheable`은 같은 작업을 중복 실행할 수 있다. 캐시 자체의 thread safety가 “값을 계산하는 메서드를 한 번만 호출한다”는 보장을 뜻하지는 않는다.
+
+압축 파일의 `ConcurrentCacheTest`는 실제 Spring 캐시 프록시와 CaffeineCacheManager를 사용한다. 일반 캐시 테스트는 원본 로더 내부에서 두 스레드를 `CyclicBarrier(2)`로 기다리게 한다. 두 호출이 모두 로더에 도착해야 통과하므로, 첫 호출이 값을 저장한 뒤 두 번째가 읽는 순차 적중과 구분된다. 실행 결과 원본 조회는 두 번이었다.
+
+이렇게 캐시가 비는 순간 같은 키의 원본 조회가 몰리는 현상을 cache stampede라고 부른다. 원본이 느린 DB나 외부 API라면 단순히 만료 시간을 두는 것으로 그 부하가 사라지지는 않는다.
+
+## sync=true로 같은 키의 로딩을 합친다
+
+```java
+@Cacheable(cacheNames = "coalesced", key = "#p0", sync = true)
+public String coalesced(long id) { return loader.load(id); }
+```
+
+위 메서드는 테스트용 `Reader` 빈의 일부다. `#p0`는 첫 번째 인수이며, 매개변수 이름 보존 설정과 관계없이 키를 지정하기 위해 사용했다. 메서드가 속한 클래스와 실행 가능한 테스트 전체는 소스에 있다.
+
+`sync=true`는 캐시 제공자에게 같은 키의 조회와 계산을 동기화하도록 요청한다. 이 예제의 Caffeine에서는 같은 키의 로딩이 합쳐졌다. 8개 작업을 시작시키고 첫 로더가 끝나기 전까지 latch로 제어한 뒤 모든 결과를 확인했다. 모두 같은 값을 받았고 원본 조회 횟수는 1이었다.
+
+```text
+CACHE concurrent ordinary: callers=2, loader calls=2
+CACHE concurrent sync: callers=8, loader calls=1
+CACHE failed load retried: loader calls=2
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+기본 테스트 5개에 동시 미스·같은 키 병합·실패 재시도 3개를 추가해 JDK 27과 Maven 3.9.12에서 실행했다. timeout은 교착 시 테스트를 실패시키는 한계이며 속도를 측정한 값이 아니다.
+
+`sync`에는 제약이 있다. Spring의 이 모드에서는 캐시 하나만 지정할 수 있고 `unless`를 사용할 수 없으며 다른 캐시 연산과 함께 선언할 수 없다. 또한 실제 지원과 동기화 범위는 제공자에 달려 있다. 이 로컬 Caffeine 테스트가 여러 서버의 분산 잠금까지 검증한 것은 아니다.
+
+## 실패는 캐시 값이 아니며, 로딩 병합은 장애 차단기가 아니다
+
+세 번째 테스트는 첫 로딩에서 예외를 던진다. 다음 호출은 원본을 다시 실행해 성공하고, 그 뒤 호출은 성공값에 적중한다. 그래서 세 번의 외부 호출 중 원본 실행은 두 번이었다. 이 경로에서 던진 예외는 캐시 값으로 저장되지 않았다.
+
+원본 장애가 지속되면 후속 호출도 계속 원본에 접근할 수 있다. `sync=true`를 재시도 제한이나 circuit breaker 대신 사용할 수 없다. 반대로 오류를 문자열이나 빈 목록 같은 정상 반환값으로 바꾸면 그 값이 캐시에 저장될 수 있으므로, “없음”과 “조회 실패”를 같은 표현으로 합치지 않아야 한다.
+
+같은 키를 기다리는 요청의 지연도 고려해야 한다. 로딩 병합은 원본 호출 수를 줄이는 대신 여러 호출이 하나의 느린 로딩 결과를 기다리게 한다. 외부 호출 timeout과 상위 요청의 시간 예산을 함께 설계해야 한다. 이 테스트는 취소 전파나 시간 예산을 구현하지 않는다.
+
+## 키와 무효화의 정확성이 먼저다
+
+사용자별 조회 결과를 `id` 하나로 캐시하면 다른 사용자가 같은 키의 값을 읽을 수 있다. 예제의 책 제목은 사용자별 데이터가 아니므로 이 키를 썼다. 테넌트, 사용자 권한, 언어, 조회 옵션이 결과에 영향을 주면 그 조건도 캐시 키와 무효화 규칙에 포함해야 한다. 권한 검사를 캐시된 결과만으로 대체하지 않는다.
+
+쓰기 후 삭제와 조회가 경합하는 상황도 남는다. 조회가 예전 원본을 읽은 상태에서 쓰기와 캐시 삭제가 끝나고, 늦은 조회가 예전 값을 다시 캐시에 넣을 수 있다. 삭제 애너테이션 하나가 최신성의 모든 경쟁을 해결하지는 않는다. 데이터의 허용 stale 시간에 따라 버전이 포함된 키, 커밋 이후 무효화, 원본 변경 이벤트 등을 검토한다. 이 예제는 DB 커밋이나 여러 인스턴스의 경합을 재현하지 않는다.
+
+TTL은 마지막 안전장치로 사용할 수 있지만 변경 직후의 정확성을 약속하지 않는다. 강한 최신성이 필요한 값이라면 캐시를 사용하지 않는 경로를 포함해 원본 시스템의 일관성 요구부터 정해야 한다.
 
 ## 정리
 

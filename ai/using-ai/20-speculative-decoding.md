@@ -1,109 +1,177 @@
 ---
-title: "추측 디코딩에서 다음 토큰을 검증하는 법"
-description: "작은 모델이 고른 토큰을 큰 모델의 확률로 승인하고, 거절할 때 보정하는 추측 디코딩을 파이썬으로 실행합니다."
+title: "추측 디코딩의 승인·거절·보정 분포를 정확히 검증하기"
+description: "추측 디코딩의 보정 확률을 유도하고 두 토큰 초안·첫 거절·보너스 토큰을 구현해, 조건부 분포가 다른 8개 생성 경로를 유리수로 검증합니다."
 parent: AI
 study_group: foundations
 nav_order: 5
 permalink: /ai/using-ai/speculative-decoding/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-04
+last_modified_date: 2026-12-04
 seo:
   type: BlogPosting
 tags: [AI, LLM, Inference, Python]
 ---
 
-# 추측 디코딩에서 다음 토큰을 검증하는 법
+# 추측 디코딩의 승인·거절·보정 분포를 정확히 검증하기
 {: .no_toc }
 
 {% include article-toc.md %}
 
-언어 모델은 다음 토큰을 먼저 정해야 그다음 토큰을 계산할 수 있다. 큰 모델에 한 토큰씩 요청하면 이 계산을 차례로 기다린다. **추측 디코딩**은 계산 비용이 낮은 초안 모델이 여러 토큰을 먼저 만들고, 목표 모델이 그 초안을 한 번에 채점하는 방법이다.
+작은 모델이 토큰 여러 개를 먼저 쓰고 큰 모델이 맞는지만 검사하면 생성 속도를 줄일 수 있을까? 문제는 “맞다”의 기준이다. 큰 모델의 최빈 토큰과 일치하는지만 검사하면 큰 모델의 **샘플링 분포**를 유지하지 못한다. 추측 디코딩(speculative decoding)은 초안의 토큰을 확률적으로 승인하고, 거절된 자리의 분포를 보정해 이 문제를 해결한다.
 
-가장 궁금한 건 이 부분이다. 작은 모델이 `A`를 80% 확률로 제안하는데 큰 모델은 `A`를 30%만 골라야 한다면, 제안을 어떻게 받아들여야 할까?
+여기서는 토큰 하나의 비율 계산에서 더 나아가, 두 토큰 초안의 첫 거절과 보너스 토큰까지 구현한다. 앞서 나온 토큰에 따라 다음 확률이 달라지는 작은 모델을 만들고, 길이 3의 모든 결과를 분수로 비교한다. 실제 LLM 추론 속도를 측정하는 실험은 아니다.
 
-## 토큰 하나를 승인하고 보정하기
+## 초안은 q에서 뽑고, 목표는 p를 따라야 한다
 
-목표 모델의 확률을 `p`, 초안 모델의 확률을 `q`라고 하자. 초안 모델이 토큰 하나를 뽑으면 그 토큰을 `min(1, p / q)`의 확률로 승인한다. 위 예에서는 `A`가 제안될 때 `0.3 / 0.8 = 0.375` 확률로 받으므로, 전체 시행 중 `0.8 × 0.375 = 0.3`에서 `A`가 승인된다.
+같은 prefix에서 목표 모델의 다음 토큰 확률을 `p`, 초안 모델의 확률을 `q`라고 하자. 초안 토큰 `x`는 q에서 뽑는다. 그 제안을 `min(1, p(x)/q(x))`의 확률로 승인한다.
 
-| 토큰 | 목표 확률 `p` | 초안 확률 `q` | 제안됐을 때 승인할 확률 | 전체에서 승인되는 몫 |
+| 토큰 | 목표 p | 초안 q | 제안 시 승인 확률 | 전체 승인 확률 질량 |
 | --- | ---: | ---: | ---: | ---: |
-| A | 0.3 | 0.8 | 0.375 | 0.3 |
-| B | 0.7 | 0.2 | 1 | 0.2 |
+| A | 3/10 | 4/5 | 3/8 | 3/10 |
+| B | 7/10 | 1/5 | 1 | 1/5 |
 
-이제 목표치 0.7에 비해 `B`가 0.5만큼 모자란다. 거절이 일어났을 때는 토큰별로 부족한 몫인 `max(p - q, 0)`을 가중치로 새 토큰을 뽑는다. 여기서는 부족한 쪽이 `B`뿐이라 거절된 0.5를 모두 `B`에 채운다. 최종 확률은 `A`가 0.3, `B`가 0.7이다.
+마지막 열은 `q(x) × min(1, p(x)/q(x)) = min(p(x), q(x))`다. 승인만으로는 B의 목표 질량 중 1/2이 부족하다. 거절된 확률 질량을 이 부족한 부분에 채우면 된다.
 
-아래를 `speculation.py`로 저장하고 `python3 speculation.py`를 실행한다. 파이썬 3.9.6에서 같은 확률표로 10만 번 뽑았다.
+거절 뒤의 보정 분포는 `r(x) = max(p(x)-q(x), 0) / Z`이고, `Z`는 분자의 전체 합이다. 위에서는 r이 B에만 질량을 가지므로 거절되면 B를 내보낸다. 최종 A는 3/10, B는 1/5 + 1/2 = 7/10이다.
+
+## 왜 목표 분포에서 그냥 다시 뽑으면 안 될까
+
+거절 확률을 `1-α`, 전체 승인 확률을 `α = Σ min(p,q)`라고 쓰자. 승인된 질량에 목표 p를 그대로 더하면 결과는 `min(p,q) + (1-α)p`가 된다. 이것은 일반적으로 p와 다르다.
+
+보정 분포 r을 쓰면 `(1-α)r = max(p-q, 0)`이므로, 최종 질량은 `min(p,q) + max(p-q,0) = p`가 된다. 이미 승인으로 충분히 받은 토큰에는 질량을 더하지 않는 것이 핵심이다.
+
+`α = 1 - 0.5 × Σ|p-q|`이므로 승인율은 두 분포가 겹치는 정도로 해석할 수 있다. 초안 모델이 큰 모델과 자주 같은 최빈 토큰을 낸다는 사실만으로 이 값이 높다고 결론 내릴 수는 없다. 실제 사용한 샘플링 분포 전체가 관계한다.
+
+## 0으로 나누는 경우를 구분한다
+
+q가 0인 토큰은 q에서 제안되지 않는다. 따라서 **제안된 토큰의 승인 계산**에는 분모 0이 나타나지 않는다. 반면 p는 양수이고 q는 0인 토큰이 보정 분포로 선택될 수 있다. 초안이 내지 못한 토큰을 목표 모델의 분포에 맞춰 복구하는 경로다.
+
+p와 q가 같으면 모든 제안이 승인되고 거절 확률은 0이다. 이때 보정 분포의 정규화 상수도 0이므로 r을 계산하면 안 된다. 구현은 거절 질량이 실제로 양수일 때만 r을 만든다.
 
 ```python
-from collections import Counter
-from random import Random
+def repaired(p, q):
+    weights = tuple(max(pi - qi, F(0)) for pi, qi in zip(p, q))
+    mass = sum(weights)
+    if not mass:
+        raise ValueError("repair is undefined when rejection probability is zero")
+    return tuple(w / mass for w in weights)
 
-tokens = ("A", "B")
-p = (0.3, 0.7)
-q = (0.8, 0.2)
-repair = tuple(max(target - draft, 0) for target, draft in zip(p, q))
-rng = Random(17)
 
-def draw(weights):
-    return rng.choices(range(len(tokens)), weights=weights, k=1)[0]
-
-def speculative_step():
-    proposal = draw(q)
-    acceptance = min(1, p[proposal] / q[proposal])
-    if rng.random() < acceptance:
-        return proposal, True
-    return draw(repair), False
-
-total = 100_000
-counts = Counter()
-accepted = 0
-for _ in range(total):
-    result, kept = speculative_step()
-    counts[tokens[result]] += 1
-    accepted += kept
-
-print("목표 확률:", dict(zip(tokens, p)))
-print("승인 비율:", f"{accepted / total:.3f}")
-for token in tokens:
-    print(token, f"{counts[token] / total:.3f}")
-assert all(
-    abs(counts[token] / total - target) < 0.01
-    for token, target in zip(tokens, p)
-)
+def one_step(p, q):
+    """Exact mass of the final token, including rejected proposals."""
+    accepted = tuple(min(pi, qi) for pi, qi in zip(p, q))
+    rejected = 1 - sum(accepted)
+    if not rejected:
+        return accepted
+    repair = repaired(p, q)
+    return tuple(a + rejected * r for a, r in zip(accepted, repair))
 ```
 
-실행 결과다.
+`Fraction`은 계산을 유리수로 유지한다. 예를 들어 3/10을 이진 부동소수점 근삿값으로 바꾸지 않는다. 이 실습에서 작은 통계 오차를 “분포가 같다”의 근거로 삼지 않기 위한 선택이다. GPU에서 실행하는 실제 모델의 확률 연산 방식과는 다르다.
+
+## 두 토큰을 제안하면 목표 모델은 무엇을 채점할까
+
+초안이 `x1, x2`를 만들면 필요한 목표 분포는 원래 prefix에서의 p1, prefix에 x1을 붙인 p2, 그리고 x1·x2를 붙인 다음 위치의 p3다. 자기회귀 Transformer는 causal mask 때문에 각 위치가 자기보다 뒤의 토큰을 보지 않는다. 이 구조를 사용해 제안된 prefix들의 확률을 한 번의 목표 모델 검증 단계에서 얻는 방식이다.
+
+이것이 다음 토큰 선택의 의존성을 없애는 것은 아니다. **승인 판단은 앞에서부터 한다.** x1이 거절돼 다른 토큰을 내보내면 x1을 전제로 만든 x2는 버려야 한다. x2가 우연히 그럴듯한 토큰이어도 조건이 달라졌기 때문이다.
+
+| 검증 결과 | 내보내는 값 | 버리는 값 |
+| --- | --- | --- |
+| 첫 토큰 거절 | p1·q1의 보정 토큰 하나 | 초안 전체 |
+| 첫 승인, 둘째 거절 | x1과 p2·q2의 보정 토큰 | x2 |
+| 둘 다 승인 | x1, x2와 p3에서 뽑은 보너스 토큰 | 없음 |
+
+실제 구현에서는 거절된 초안의 KV cache도 그대로 유효한 상태로 취급하면 안 된다. 승인된 prefix와 새 보정 토큰에 맞게 캐시 길이와 위치를 조정해야 한다. 초안 모델의 캐시와 목표 모델의 캐시는 각각 관리한다. 이 실습은 토큰·확률만 다루며 KV cache를 구현하지 않는다.
+
+## 가능한 분기를 모두 계산한다
+
+[전체 소스 다운로드](/assets/examples/ai/speculative-exact.zip)를 풀고 실행한다. Python 3.9.6과 3.13.18에서 확인했다. 외부 패키지와 모델 다운로드가 없다.
+
+```bash
+python3 speculation.py
+```
+
+알파벳은 A, B 두 개다. prefix가 없거나 마지막이 A이면 목표 분포는 `(3/10, 7/10)`이고, 마지막이 B이면 `(3/5, 2/5)`다. 초안은 각각 `(4/5, 1/5)`, `(1/10, 9/10)`을 사용한다. 고정 분포에서 반복하는 실험과 달리 앞의 토큰을 틀리게 연결하면 이후의 정답 확률도 달라진다.
+
+다음 함수는 샘플 하나를 무작위로 뽑는 대신, 가능한 초안·승인·거절·보너스의 확률을 전부 더한다. `surviving`은 그 초안을 뽑고 현재 위치까지 승인됐을 확률 질량이다.
+
+```python
+def block_distribution(prefix, width=2):
+    """Enumerate every draft, acceptance, repair and bonus branch, without sampling."""
+    outcomes = defaultdict(F)
+    for proposals in product(VOCAB, repeat=width):
+        proposal_mass = F(1)
+        p_rows, q_rows = [], []
+        history = prefix
+        for token in proposals:
+            p_rows.append(target(history))
+            q_rows.append(draft(history))
+            proposal_mass *= q_rows[-1][VOCAB.index(token)]
+            history += (token,)
+        if not proposal_mass:
+            continue
+        surviving = proposal_mass
+        for i, token in enumerate(proposals):
+            index = VOCAB.index(token)
+            acceptance = min(F(1), p_rows[i][index] / q_rows[i][index])
+            rejected = surviving * (1 - acceptance)
+            if rejected:
+                for replacement, mass in zip(VOCAB, repaired(p_rows[i], q_rows[i])):
+                    outcomes[proposals[:i] + (replacement,)] += rejected * mass
+            surviving *= acceptance
+        for bonus, mass in zip(VOCAB, target(prefix + proposals)):
+            outcomes[proposals + (bonus,)] += surviving * mass
+    assert sum(outcomes.values()) == 1
+    return {suffix: mass for suffix, mass in outcomes.items() if mass}
+```
+
+거절 분기에서는 그 앞까지 승인된 토큰과 보정 토큰만 결과에 넣는다. 이후 초안은 추가하지 않는다. 모든 토큰을 승인한 분기는 보너스 토큰까지 넣는다. 함수 끝에서는 각 결과의 확률 합이 1인지 확인한다.
+
+## 블록 출력 길이와 최종 문장 길이는 다르다
+
+블록 한 번이 내는 토큰 수는 1, 2, 3 중 하나다. 그런데 길이 3짜리 문장의 분포를 비교하려면, 첫 블록에서 한 토큰만 나온 경우 다음 블록을 이어서 실행해야 한다. 첫 블록에서 두 토큰만 나온 경우도 같다.
+
+전체 코드의 `speculative_distribution`은 필요한 길이를 채울 때까지 블록 분기를 재귀적으로 연결한다. 넘친 부분은 잘라서 같은 길이의 결과에 확률을 합친다. 비교 대상인 `target_probability`는 목표 모델의 조건부 확률을 각 위치에서 곱한다.
+
+아래 출력의 8개 문장은 모두 정확히 같았다. 이는 **이 유한한 조건부 확률표와 길이 3**에 대한 검증이다. 일반 알고리즘의 모든 모델·길이·부동소수점 구현을 형식적으로 증명했다는 뜻은 아니다.
 
 ```text
-목표 확률: {'A': 0.3, 'B': 0.7}
-승인 비율: 0.497
-A 0.298
-B 0.702
+one-position edge cases=4, exact equality=ok
+block emitted=1, probability=1/2
+block emitted=2, probability=1/4
+block emitted=3, probability=1/4
+AAA: speculative=27/1000, target=27/1000
+AAB: speculative=63/1000, target=63/1000
+ABA: speculative=63/500, target=63/500
+ABB: speculative=21/250, target=21/250
+BAA: speculative=63/500, target=63/500
+BAB: speculative=147/500, target=147/500
+BBA: speculative=21/125, target=21/125
+BBB: speculative=14/125, target=14/125
+all 8 sequences: exact equality=ok
 ```
 
-{: .note }
-`random.choices`는 상대 가중치를 받는다. `repair`의 가중치 합이 1이 아니어도, 가중치에 비례해 뽑는다. 초안 확률이 0인 토큰은 초안 모델이 제안하지 않으므로 승인 계산에서 0으로 나누지 않는다.
+초기 prefix에서의 블록 출력 길이 확률은 각각 1/2, 1/4, 1/4였다. 승인·거절 이후의 prefix를 유지하지 않거나 보정 대신 목표 분포를 그대로 사용하면 최종 문장 분포를 맞출 수 없다.
 
-## 토큰을 여러 개 제안할 때
+## 승인율이 높아도 빨라진다는 보장은 없다
 
-예제는 한 위치의 확률을 고정했다. 실제 언어 모델에서 다음 토큰의 확률은 앞에 나온 토큰에 따라 바뀐다. 논문의 알고리즘은 초안 모델이 먼저 토큰을 여러 개 만든 다음, 목표 모델이 초안에 나온 각 위치의 확률을 한 번의 순전파로 계산한다. 순전파는 입력을 넣어 모델에서 출력을 얻는 한 차례의 계산이다.
+속도에는 초안 생성 비용, 목표 모델 검증 비용, 보정과 캐시 관리, 배치 크기와 메모리 사용이 함께 들어간다. 초안 길이를 늘리면 앞부분이 거절됐을 때 버리는 계산도 늘어난다. 큰 배치에서 이미 GPU를 충분히 활용하는 경우와 작은 배치의 지연 시간을 줄이는 경우를 같은 조건으로 비교할 수 없다.
 
-토큰은 앞에서부터 승인한다. 중간 토큰이 거절되면 그 뒤에 쓰인 초안은 버리고 거절된 자리의 보정 토큰을 뽑는다. 뒤의 초안은 거절된 토큰이 앞에 있다고 가정하고 만든 것이기 때문이다. 끝까지 승인했다면 목표 모델에서 다음 토큰도 하나 더 뽑을 수 있다.
+단순한 비용 모델에서 매 위치 승인 확률을 같은 상수 α로 가정하면, 길이 K의 초안이 블록당 내는 토큰 수의 기대값은 `1 + α + α² + … + αᴷ`다. 각 위치의 승인 확률이 달라지는 실제 입력에는 그 상수 가정을 그대로 적용하면 안 된다. 또한 이 기대 토큰 수 자체는 시간 단위의 속도 향상이 아니다.
 
-{: .warning }
-목표 모델과 같다는 말의 범위는 토큰을 뽑는 확률 분포다. 한 번 실행한 문장이 일반 생성과 글자까지 같아야 한다는 뜻은 아니다. 이 글의 실험은 한 위치의 승인을 확인했다. 모델 처리 시간은 측정하지 않았다.
+실측할 때는 동일한 목표 모델, 샘플링 옵션, 입력·출력 길이와 동시 요청 조건으로 전체 지연 시간을 비교해야 한다. 초안이 제안한 토큰 수, 실제 승인된 토큰 수, 보너스 포함 출력 수를 구분해 기록한다. 승인율만 공개하면 검증 비용을 판단할 수 없다.
 
-## 정리
+## 적용 전에 맞춰야 할 계약
 
-- 목표 모델이 초안의 각 토큰을 채점한다.
-- 제안된 토큰을 목표 확률과 초안 확률의 비율로 승인한다.
-- 거절될 때 부족한 확률을 채우는 분포에서 다시 뽑는다.
+이 알고리즘의 p와 q는 실제로 샘플링에 사용하는 정규화된 분포다. temperature, top-k, top-p 같은 변환을 적용했다면 승인과 보정에도 그 변환이 반영된 확률을 써야 한다. 같은 토큰 ID가 두 모델에서 같은 사건을 의미하도록 어휘 대응도 필요하다. 토크나이저가 다르면 단순히 ID별 p/q를 계산할 수 없다.
 
-[MLX-LM 직접 실행하기]({{ '/ai/mlx/mlx-lm/' | relative_url }})에는 작은 Llama 모델의 토큰 생성 반복과 KV 캐시 예제가 있다. 생성 개선을 비교할 때는 초안 생성과 목표 모델 검증까지 포함해 걸린 시간을 비교한다.
+목표 분포 유지와 동일한 난수 시드에서 문장이 글자까지 같은 것은 다른 주장이다. 추측 경로는 다른 수의 난수를 소비할 수 있다. 운영 구현의 수치 오차와 필터링 옵션도 별도로 검증해야 한다.
+
+[MLX-LM의 토큰 생성과 KV cache]({{ '/ai/mlx/mlx-lm/' | relative_url }})를 읽은 뒤에는 실제 모델에서 승인 prefix와 캐시의 길이를 어떻게 맞추는지 확인하면 좋다. 이 글의 코드가 확인한 것은 생성 분포이며 GPU 성능이 아니다.
 
 ## 참고
 
-- [Leviathan 외, Fast Inference from Transformers via Speculative Decoding](https://proceedings.mlr.press/v202/leviathan23a.html)
-- [Chen 외, Accelerating Large Language Model Decoding with Speculative Sampling](https://arxiv.org/abs/2302.01318)
+- [Leviathan 외: Fast Inference from Transformers via Speculative Decoding](https://proceedings.mlr.press/v202/leviathan23a.html)
+- [Chen 외: Accelerating Large Language Model Decoding with Speculative Sampling](https://arxiv.org/abs/2302.01318)
