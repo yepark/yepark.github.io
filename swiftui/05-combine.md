@@ -23,7 +23,7 @@ tags: [SwiftUI, iOS, Combine]
 
 Combine은 시간에 따라 오는 값을 처리하는 프레임워크다. SwiftUI의 `ObservableObject`는 Combine의 변경 알림을 화면 갱신에 사용하지만, Combine의 모든 동작이 SwiftUI의 화면 수명이나 액터 격리를 자동으로 따르지는 않는다. 이 글은 UI를 그리기 전에 이해해야 할 구독 계약을 다룬다.
 
-## 실행 환경과 실험 범위
+## 실행 환경과 실험 범위 {#combine}
 
 [전체 소스 다운로드](/assets/examples/swiftui/combine-contracts.zip)를 풀고 macOS에서 다음 명령으로 실행한다. Swift 6.4.2에서 확인했다. Combine의 기본 API는 iOS 13 이상에서 사용할 수 있다. 이 실험은 Foundation과 Combine을 사용하는 명령줄 코드다. SwiftUI 화면 렌더링과 실제 서버 요청을 실행한 것은 아니다.
 
@@ -33,7 +33,7 @@ swift -swift-version 6 CombineLab.swift
 
 실험은 수요가 없는 Subject, 오류를 처리하는 위치 두 가지, `@Published`의 발행 시점, 구독 핸들 해제를 비교한다. 순서를 결정할 수 있는 동기식 Publisher를 사용하므로 대기 시간을 맞추기 위한 `sleep`은 없다.
 
-## 값보다 먼저 Subscription과 demand가 있다
+## 값보다 먼저 Subscription과 demand가 있다 {#combine-publisher-subscription}
 
 `Publisher`를 구독하면 `Subscriber`는 먼저 `Subscription`을 받는다. Subscriber는 이 구독에 필요한 값의 수를 요청하고, Publisher는 수요(demand)가 허용하는 범위에서 값을 전달한다. 값 수신 메서드의 반환값으로 추가 수요를 알릴 수도 있다.
 
@@ -99,7 +99,7 @@ let inside = inputs
 
 단, 안쪽 `catch`가 모든 오류를 성공값으로 숨겨야 한다는 뜻은 아니다. 실제 화면은 네트워크 실패, 인증 만료, 디코딩 실패를 상태로 표현해야 한다. 취소와 오류를 모두 빈 결과로 바꾸면 빈 목록과 실패 상태도 구별할 수 없어진다.
 
-## 최신 검색만 남기는 문제는 따로 해결한다
+## 최신 검색만 남기는 문제는 따로 해결한다 {#combine-operators}
 
 이 실험은 오류 수명에 집중하려고 `flatMap`을 사용했다. `flatMap`은 여러 내부 요청의 결과를 합칠 수 있다. 먼저 보낸 느린 요청이 나중 요청 뒤에 도착하는 문제를 막아 주지는 않는다.
 
@@ -107,7 +107,7 @@ let inside = inputs
 
 공백 정리와 `removeDuplicates`의 순서도 의미가 있다. 정리 후 중복을 제거해야 `"swift"`와 `"swift "`가 같은 검색어로 처리된다. `debounce`는 입력이 잠시 멈췄을 때 값을 전달하고, 이미 진행 중인 모든 작업의 결과 유효성을 대신 판정하지는 않는다. 완성된 검색 흐름은 [Combine 검색 화면]({{ '/swiftui/combine-search/' | relative_url }})에서 이어서 읽을 수 있다.
 
-## Published는 새 값을 저장하기 전에 보낸다
+## Published는 새 값을 저장하기 전에 보낸다 {#combine-published}
 
 ```swift
 final class Draft: ObservableObject {
