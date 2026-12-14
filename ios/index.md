@@ -5,7 +5,7 @@ has_children: true
 permalink: /ios/
 adsense_exclude: true
 has_toc: false
-last_modified_date: 2026-12-02
+last_modified_date: 2026-12-15
 study_groups:
   - id: screens
     title: "화면 구성과 앱 설계"
@@ -29,6 +29,22 @@ study_groups:
 
 # iOS
 
-앱의 화면과 데이터 흐름을 만들고 테스트하는 순서로 읽는다. Swift 문법이 낯설다면 [Swift 기초](/swift/)를 먼저 확인한다. SwiftUI 화면 실습은 [SwiftUI](/swiftui/)에서 이어진다.
+앱 하나가 사용자 손에 닿기까지 거치는 일을 여섯 묶음으로 나눴다. 화면을 놓고, 데이터를 저장하고 주고받고, 비밀을 지키고, 테스트해서 배포한다. 여기에 기기 안의 AI와 회사 기기 관리(MDM)를 더했다.
+
+UIKit과 시스템 프레임워크를 다루는 글이 중심이다. Swift 문법은 [Swift](/swift/)에, SwiftUI로 화면을 만드는 실습은 [SwiftUI](/swiftui/)에 있다.
+
+## 지금 막힌 곳에서 시작하기
+
+| 상황 | 먼저 읽을 글 |
+| --- | --- |
+| 글자가 길어지면 옆 뷰가 찌그러진다 | [Auto Layout 우선순위](/ios/auto-layout/) |
+| 앱 배포 없이 화면 내용을 바꾸고 싶다 | [DivKit 처음 시작하기](/ios/divkit-playground-events/) |
+| 예전에 저장한 JSON이 새 버전에서 안 읽힌다 | [Codable 데이터 마이그레이션](/ios/nscoding-codable/) |
+| 빌드는 되는데 실행하면 프레임워크를 못 찾는다 | [프레임워크 임베드 오류](/ios/fix-framework/) |
+| 토큰을 어디에 저장할지 모르겠다 | [Keychain](/ios/keychain/) |
+| 링크를 눌렀는데 앱이 열리지 않는다 | [Universal Links](/ios/universal-links/) |
+| 통과하는 테스트가 정말 잘못을 잡는지 의심된다 | [XCTest와 UI 테스트](/ios/unit-test/) |
+
+순서대로 공부한다면 화면 묶음의 Auto Layout과 Coordinator를 읽고 저장·네트워크로 넘어간다. 보안과 테스트는 앱에 로그인이 생길 때 함께 읽는 편이 이해하기 쉽다.
 
 {% include series-list.html heading="학습 경로" %}

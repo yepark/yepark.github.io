@@ -35,6 +35,8 @@
 "/ios/coordinator/": "로그인 흐름 하나로 Coordinator가 자식을 언제 붙들고 놓는지 보고, 뒤로 가기에서도 객체가 해제되는지 테스트한다."
 "/ios/core-data-swift/": "할 일 앱으로 Core Data의 컨텍스트·저장·관계·백그라운드 작업·마이그레이션을 Swift와 Objective-C로 훑는다."
 "/ios/divkit/": "DivKit으로 JSON 카드 한 장을 UIKit 화면에 그리고, 버튼을 누르면 다른 JSON을 받아 같은 뷰가 바뀌는 모습을 만든다."
+"/ios/divkit-advanced/": "액션이 처리되는 순서를 따라가고 트리거, 패치, 커스텀 뷰를 붙인 뒤 오래된 앱과 나쁜 JSON에 대비한다."
+"/ios/divkit-playground-events/": "웹 플레이그라운드에서 공부 기록 카드를 만들어 앱에 띄우고, 버튼과 입력칸의 이벤트를 Swift로 받는다."
 "/ios/fix-framework/": "프레임워크를 직접 빌드해 XCFramework로 묶고, 앱에서 임베드를 빼면 실제로 dyld 오류가 나는 모습을 재현한다."
 "/ios/foundation-models/": "메모 요약 버튼을 예로 온디바이스 모델의 세션, 컨텍스트 한계, 구조화 생성, Tool 호출, 오류 처리를 순서대로 살핀다."
 "/ios/keychain/": "토큰을 Keychain에 저장하는 코드에서 출발해 Secure Enclave 키를 만들고 TEE·Android와 견준다."

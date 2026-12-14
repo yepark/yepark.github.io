@@ -197,6 +197,8 @@ DivKit과 A2UI는 모두 앱이 화면 설명을 데이터로 받는다. 이 예
 
 다음 단계는 카드의 JSON에 `actions`를 넣어 카드 안의 텍스트나 이미지를 눌렀을 때 동작하게 만드는 것이다. [DivKit 액션 문서](https://divkit.tech/docs/en/concepts/interaction)
 
+SwiftUI 앱에 카드를 놓고 버튼과 입력칸의 이벤트를 앱에서 받는 과정은 [DivKit 처음 시작하기](/ios/divkit-playground-events/)에서, 패치와 커스텀 뷰는 [DivKit 고급](/ios/divkit-advanced/)에서 이어진다.
+
 ## 참고
 
 - [DivKit iOS 시작하기](https://divkit.tech/docs/en/quickstart/ios)
