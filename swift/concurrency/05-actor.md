@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 5
 permalink: /swift/concurrency/actor/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "Actor의 상태 격리와 await 경계에서의 재진입, 불변식 보존 및 트랜잭션 설계 문제를 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-15
 tags: [Swift, Concurrency, Actor, Data-Race]
 ---
 
@@ -102,8 +102,6 @@ actor ImageCache {
 
 첫 번째 캐시 확인과 다운로드 완료 사이에는 시간이 흐른다. 그동안 actor의 상태가 바뀔 수 있으므로, `await` 뒤에서 이전 가정이 여전히 맞는지 다시 확인해야 한다.
 
-실무에서는 다음처럼 생각하면 안전하다.
-
 위 코드에 같은 URL을 요청하는 A와 B가 들어오는 상황을 순서대로 보자.
 
 | 시점 | 실행하는 요청 | 캐시 상태와 행동 |
@@ -113,13 +111,135 @@ actor ImageCache {
 | 3 | A | 먼저 완료돼 데이터를 저장 |
 | 4 | B | 재개 후 다시 확인한 캐시에서 A가 저장한 값을 반환 |
 
-두 요청이 사전의 같은 메모리를 동시에 수정하지는 않는다. 하지만 다운로드는 두 번 발생했다. **데이터 경쟁이 없는 것과 중복 작업이 없는 것은 다르다.** 다운로드 자체를 하나로 합치려면 완료 데이터뿐 아니라 진행 중인 `Task`도 URL별로 저장하는 설계가 필요하다. 이때 실패한 작업을 언제 제거할지, 한 호출자의 취소가 공유 작업까지 취소해야 하는지도 정해야 한다.
+두 요청이 사전의 같은 메모리를 동시에 수정하지는 않는다. 하지만 다운로드는 두 번 발생했다. **데이터 경쟁이 없는 것과 중복 작업이 없는 것은 다르다.**
 
-이 사례처럼 `await` 앞뒤를 하나의 끊기지 않는 작업으로 가정하지 말고, 중간에 다른 요청이 실행되는 시간표를 그려 보면 재진입 문제를 찾기 쉽다.
+이 사례처럼 `await` 앞뒤를 하나의 끊기지 않는 작업으로 가정하지 말고, 중간에 다른 요청이 실행되는 시간표를 그려 보면 재진입 문제를 찾기 쉽다. 코드를 쓸 때는 다음 세 가지를 지킨다.
 
 1. `await` 전에 필요한 값을 지역 상수로 복사한다.
 2. `await`를 격리 상태 변경의 중간에 두지 않는다.
 3. `await` 뒤에는 공유 상태를 다시 읽고 조건을 검증한다.
+
+## 다운로드를 한 번으로 합치기
+
+실제로 두 번 부르는지 세어 보자. 진짜 서버 대신 0.2초 뒤에 응답하고 호출 횟수를 세는 가짜 서버를 두고, A와 B가 같은 주소를 동시에 요청하게 했다. Swift 6.4.2의 Swift 6 모드로 2026년 12월 15일에 실행한 결과다.
+
+```text
+[1] 끝난 데이터만 저장
+  서버: 1번째 호출 (A)
+  서버: 2번째 호출 (B)
+  A: 받음
+  B: 받음
+  호출 횟수: 2
+```
+
+B가 들어왔을 때 캐시에는 아직 아무것도 없다. A가 이미 받고 있다는 사실이 어디에도 적혀 있지 않아서 B도 새로 받는다.
+
+그러니 끝난 데이터뿐 아니라 **진행 중인 Task**도 저장한다.
+
+```swift
+actor SharedTaskCache {
+    private let server: FakeServer
+    private var images: [String: String] = [:]
+    private var running: [String: Task<String, Error>] = [:]
+
+    init(server: FakeServer) {
+        self.server = server
+    }
+
+    func image(for url: String, name: String) async throws -> String {
+        if let cached = images[url] {
+            return cached
+        }
+        if let task = running[url] {
+            return try await task.value
+        }
+
+        let task = Task { try await server.download(url, for: name) }
+        running[url] = task
+        defer { running[url] = nil }
+
+        let downloaded = try await task.value
+        images[url] = downloaded
+        return downloaded
+    }
+}
+```
+
+`running`을 확인하고 새 Task를 넣을 때까지 `await`가 없다. 그 사이에는 B가 끼어들 수 없으므로 Task는 하나만 만들어진다. 뒤에 온 B는 A가 만든 Task의 결과를 함께 기다린다.
+
+```text
+[2] 진행 중인 Task도 저장
+  서버: 1번째 호출 (A)
+  B: 받음
+  A: 받음
+  C: 받음
+  호출 횟수: 1
+```
+
+C는 다운로드가 끝난 뒤에 요청해 캐시에서 받았다. 세 번 요청했지만 서버는 한 번만 불렀다. A와 B 가운데 누가 먼저 받는지는 정해져 있지 않다.
+
+### 실패하면 함께 실패한다
+
+첫 번째 호출만 실패하게 만들면 이렇게 된다.
+
+```text
+[3] 첫 요청이 실패한 뒤 다시 요청
+  서버: 1번째 호출 (A)
+  B: 실패
+  A: 실패
+  서버: 2번째 호출 (C)
+  C: 받음
+  호출 횟수: 2
+```
+
+같은 Task를 기다리던 A와 B가 함께 실패했다. 그래도 나중에 온 C는 다시 받을 수 있었다. `defer`가 실패한 Task도 `running`에서 지우기 때문이다. 이 줄이 없으면 C도 저장된 실패를 그대로 받는다.
+
+다만 지우는 일은 A가 깨어난 뒤에 한다. B가 실패를 받자마자 다시 요청하면 아직 남아 있는 Task에서 같은 실패를 한 번 더 받을 수 있다. 이 상황을 1,000번 만들어 보니 970번 넘게 그랬다.
+
+### 한 명이 취소해도 다운로드는 계속된다
+
+A와 B가 함께 기다리는 동안 A만 취소했다.
+
+```text
+[4] A를 취소
+  서버: 1번째 호출 (A)
+  B: 받음
+  A: 받음
+  호출 횟수: 1
+```
+
+B는 무사히 받았다. `Task { }`로 만든 작업은 A의 자식이 아니라서 A의 취소가 전해지지 않는다.
+
+대신 취소한 A도 끝까지 기다렸다가 데이터를 받았다. 끝난 데이터만 저장하는 첫 번째 방식에서는 A가 바로 취소됐다.
+
+```text
+[5] A를 취소, 끝난 데이터만 저장
+  서버: 1번째 호출 (A)
+  A: 취소됨
+```
+
+취소한 쪽이 결과를 쓰지 않게 하려면 `images[url]`에 저장한 다음 줄에서 `try Task.checkCancellation()`을 부른다. 이렇게 고쳐 돌리면 다운로드가 끝난 뒤 A는 `취소됨`, B는 `받음`이 나온다.
+
+이 검사는 처음 요청한 A에만 듣는다. 기다리던 B도 취소를 알아차리게 하려면 `running`의 Task를 기다린 다음에도 같은 검사를 넣는다.
+
+```swift
+if let task = running[url] {
+    let downloaded = try await task.value
+    try Task.checkCancellation()
+    return downloaded
+}
+```
+
+두 검사 모두 다운로드가 끝난 뒤에야 실행된다. 취소한 순간에 바로 멈추는 것은 아니다.
+
+기다리는 사람이 모두 취소했을 때 다운로드까지 멈추려면 기다리는 사람 수를 따로 세어야 한다. 위 코드에는 그 기능이 없다.
+
+전체 코드는 [main.swift](/assets/examples/swift/actor-reentrancy/main.swift)에 있다.
+
+```bash
+swiftc -swift-version 6 main.swift -o actor
+./actor
+```
 
 ## await 없는 작은 연산으로 묶기
 
@@ -199,6 +319,7 @@ print(manager.serviceName) // await 불필요
 - actor 밖에서 격리된 상태에 접근할 때는 보통 `await`가 필요하다.
 - actor는 스레드가 아니라 격리와 실행 순서를 보장하는 언어 모델이다.
 - actor 메서드도 `await`에서 재진입될 수 있으므로 이후의 상태를 다시 검증한다.
+- 같은 요청을 하나로 합치려면 끝난 데이터와 함께 진행 중인 `Task`도 저장한다.
 - 상태와 무관한 선언만 `nonisolated`로 격리 밖에 공개한다.
 
 ## 다음 편
