@@ -89,9 +89,17 @@ class NPlusOneTest {
         em.clear();
         int fetched = lazyTodos.findAllWithCategory().size();
         int graph = lazyTodos.findAllWithGraph().size();
-        System.out.println("[카테고리 없는 할 일] join fetch " + fetched + "건, @EntityGraph " + graph + "건");
+        int leftFetched = lazyTodos.findAllWithOptionalCategory().size();
+        int rows = lazyTodos.findRows().size();
+        var leftRows = lazyTodos.findRowsWithOptionalCategory();
+        System.out.println("[카테고리 없는 할 일] join fetch " + fetched + "건, @EntityGraph " + graph
+                + "건, left join fetch " + leftFetched + "건");
+        System.out.println("[카테고리 없는 할 일] DTO join " + rows + "건, DTO left join " + leftRows);
         assertThat(fetched).isZero();
         assertThat(graph).isEqualTo(1);
+        assertThat(leftFetched).isEqualTo(1);
+        assertThat(rows).isZero();
+        assertThat(leftRows).containsExactly(new TodoRow("분류 없음", null));
     }
 
     private void save(int todoCount, int categoryCount) {

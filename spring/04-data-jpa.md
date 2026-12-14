@@ -210,7 +210,9 @@ select lt1_0.title,c1_0.name
 from lazy_todo lt1_0 join category c1_0 on c1_0.id=lt1_0.category_id
 ```
 
-첫 번째와 두 번째는 `join`과 `left join`이 다르다. 카테고리가 없는 할 일을 하나 넣고 조회하니 `join fetch`는 0건, `@EntityGraph`는 1건이었다. 카테고리가 비어 있을 수 있다면 `left join fetch`로 적어야 목록에서 빠지지 않는다.
+첫 번째와 두 번째는 `join`과 `left join`이 다르다. 카테고리가 없는 할 일을 하나 넣고 조회하니 `join fetch`는 0건, `@EntityGraph`는 1건이었다. 카테고리가 비어 있을 수 있다면 `left join fetch`로 적어야 목록에서 빠지지 않는다(1건).
+
+DTO 조회도 `join`이라 카테고리가 없는 할 일이 빠진다(0건). `left join t.category c`로 적으면 1건이 나오고 `categoryName`은 `null`이다.
 
 **조회를 하나씩 고치기 어려울 때**
 
