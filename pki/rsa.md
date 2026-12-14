@@ -7,13 +7,13 @@ permalink: /pki/rsa/
 redirect_from:
   - /pki/pkcs1/
   - /pki/pkcs/pkcs1/
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2021-04-24
-description: "RSA-OAEP와 PSS, 메시지 길이 제한, 하이브리드 암호화와 인증서 기반 서명 검증을 분석합니다."
+description: "RSA-OAEP의 190바이트 제한과 PSS 검증 실패를 Python으로 실행해 확인하고, 하이브리드 암호화와 인증서 기반 서명 검증을 설명합니다."
 first_written: 2021-04-24
-last_modified_date: 2026-12-02
+last_modified_date: 2026-12-15
 tags: [PKI, RSA, OAEP, PSS, PKCS1]
 ---
 
@@ -74,6 +74,57 @@ mLen ≤ k - 2 × hLen - 2
 
 `k`는 RSA 모듈러스의 바이트 길이, `hLen`은 선택한 해시 출력의 바이트 길이다. 2048비트 RSA와 SHA-256을 사용하면 `k = 256`, `hLen = 32`이므로 최대 입력은 190바이트다. 이 제한 때문에 파일이나 긴 JSON을 RSA로 나눠 암호화하는 방식은 사용하지 않는다.
 
+### 190바이트와 191바이트를 넣어 보기
+
+계산한 값이 맞는지 2048비트 키로 확인했다. 이 글의 출력은 Python 3.9.6과 cryptography 50.0.2로 2026년 12월 15일에 실행한 결과다.
+
+```python
+def oaep(algorithm):
+    return padding.OAEP(mgf=padding.MGF1(algorithm), algorithm=algorithm, label=None)
+
+public_key.encrypt(b"a" * 190, oaep(hashes.SHA256()))
+public_key.encrypt(b"a" * 191, oaep(hashes.SHA256()))
+```
+
+```text
+[1] OAEP로 한 번에 넣을 수 있는 길이
+  SHA-256 190바이트: 암호문 256바이트
+  SHA-256 191바이트: ValueError Encryption failed
+  SHA-512 126바이트: 암호문 256바이트
+  SHA-512 127바이트: ValueError Encryption failed
+```
+
+한 바이트만 넘어도 실패한다. 오류에는 길이 이야기가 없으니, `Encryption failed`가 나오면 넣은 데이터의 길이부터 확인한다. 해시를 SHA-512로 바꾸면 넣을 수 있는 길이가 126바이트로 줄어든다.
+
+암호문의 길이는 넣은 길이와 상관없이 늘 256바이트다. 5바이트를 넣어도 그렇고, 같은 글을 두 번 암호화하면 결과도 다르다. OAEP가 매번 무작위 값을 섞기 때문이다.
+
+```text
+[2] 같은 글을 두 번 암호화
+  암호문이 같은가: False
+  5바이트를 넣은 암호문: 256바이트
+```
+
+그래서 암호문끼리 비교해 원문이 같은지 알아낼 수는 없다.
+
+### 1MB를 나눠 암호화하기
+
+앞의 하이브리드 순서대로 1MB를 처리해 보자.
+
+```python
+key = AESGCM.generate_key(bit_length=256)
+nonce = os.urandom(12)
+body = AESGCM(key).encrypt(nonce, data, None)
+wrapped = public_key.encrypt(key, oaep(hashes.SHA256()))
+```
+
+```text
+[6] 1MB를 AES-GCM과 RSA로 나눠 암호화
+  RSA로 감싼 키 256바이트, 본문 1000016바이트
+  원래 데이터와 같은가: True
+```
+
+RSA가 맡은 것은 32바이트짜리 키 하나뿐이다. 본문은 AES-GCM이 맡았고, 변조를 확인하는 값 16바이트만 늘었다. 받는 쪽에는 감싼 키, `nonce`, 본문을 함께 보낸다.
+
 ## 암호화와 서명의 차이
 
 - **암호화**는 수신자의 공개 키로 기밀성을 제공하고, 수신자가 개인 키로 복호화한다.
@@ -93,6 +144,48 @@ mLen ≤ k - 2 × hLen - 2
 
 JSON처럼 표현 방법이 여러 개인 데이터는 공백이나 키 순서만 달라도 해시가 달라진다. 서명 전 직렬화 규칙을 명확히 정의하거나, 규격이 제공하는 정규 형식(canonical form, 같은 데이터를 언제나 같은 바이트로 쓰도록 정한 규칙)을 사용해야 한다.
 
+## 검증이 실패할 때 확인할 것
+
+PSS는 서명한 쪽과 검증하는 쪽의 설정이 모두 같아야 한다. 같은 키와 같은 원문으로 설정만 하나씩 바꿔 검증했다.
+
+```python
+signature = private_key.sign(message, pss(32), hashes.SHA256())
+public_key.verify(signature, message, pss(20), hashes.SHA256())
+```
+
+```text
+[4] PSS 서명 검증
+  같은 설정: 통과
+  salt 길이만 다름(20): 실패
+  MGF1 해시만 다름(SHA-1): 실패
+  원문 한 글자 다름: 실패
+  salt 길이 자동: 통과
+```
+
+세 가지 실패는 모두 `InvalidSignature` 하나로 나온다. 원문이 바뀐 것인지 설정이 다른 것인지 오류만 보고는 알 수 없다. 다른 언어나 장비가 만든 서명이 통과하지 않으면 원문을 의심하기 전에 해시, MGF1 해시, salt 길이를 상대와 맞춰 본다.
+
+`salt 길이 자동`은 검증하면서 서명에 든 salt의 길이를 알아내는 설정이다. 원인을 찾을 때 쓸모가 있다. 이 설정에서만 통과한다면 salt 길이가 다른 것이다.
+
+OAEP도 같다. SHA-256으로 암호화한 것을 SHA-1 설정으로 복호화하면 `ValueError Decryption failed`가 나온다.
+
+### 서명이 매번 달라도 정상이다
+
+```text
+[5] 같은 글을 두 번 서명
+  PSS 서명이 같은가: False
+  PKCS#1 v1.5 서명이 같은가: True
+  서명 길이: PSS 256, v1.5 256바이트
+```
+
+PSS는 무작위 salt를 섞으므로 같은 글에 서명해도 값이 다르다. 저장해 둔 서명과 새 서명을 글자로 비교하면 안 되고, 늘 검증 함수로 확인한다.
+
+전체 코드는 [rsa_demo.py](/assets/examples/pki/rsa/rsa_demo.py)와 [requirements.txt](/assets/examples/pki/rsa/requirements.txt)에 있다. 키는 실행할 때마다 새로 만들고 저장하지 않는다.
+
+```bash
+pip install -r requirements.txt
+python3 rsa_demo.py
+```
+
 ## 구현 시 원칙
 
 - 직접 RSA 수식이나 패딩을 구현하지 않고 검증된 암호 API를 사용한다.
@@ -109,3 +202,4 @@ JSON처럼 표현 방법이 여러 개인 데이터는 공백이나 키 순서�
 ## 참고
 
 - [RFC 8017: PKCS #1 v2.2](https://www.rfc-editor.org/rfc/rfc8017.html)
+- [cryptography 문서: RSA](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/)
