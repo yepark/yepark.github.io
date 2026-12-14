@@ -41,6 +41,7 @@ body { color: $ink; -webkit-font-smoothing: antialiased; }
   .article-toc { ol { margin-bottom: 0.25rem; padding-left: 1.5rem; } li { font-size: 0.9375rem; line-height: 1.75; } a { display: inline-block; padding: 0.15rem 0; } }
 }
 .highlight .c, .highlight .c1, .highlight .cm, .highlight .cs, .highlight .cp { color: #586773 !important; }
+.highlight .err { color: inherit; background-color: transparent; }
 a:focus, button:focus, summary:focus, input:focus, [tabindex]:focus { outline: 2px solid $accent; outline-offset: 4px; }
 .site-title { color: $ink !important; font-weight: 750; letter-spacing: -0.04em; }
 .site-header { border-bottom-color: $rule; }
