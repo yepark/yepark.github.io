@@ -44,7 +44,7 @@ xcrun clang -fobjc-arc -framework Foundation KVCLab.m -o /tmp/KVCLab
 
 ## validateAge를 구현해도 setter가 자동으로 호출하지 않는다
 
-```objective-c
+```objc
 @implementation LabPerson
 - (void)writeNameIvar:(NSString *)name { _name = [name copy]; }
 - (BOOL)validateAge:(id *)value error:(NSError **)error {
@@ -59,7 +59,7 @@ xcrun clang -fobjc-arc -framework Foundation KVCLab.m -o /tmp/KVCLab
 
 `validateAge:error:`는 KVC의 명명 규칙을 따른 검사 메서드다. 여기서는 NSNumber와 나이 범위를 확인하는 단순 실습이다. 이것을 구현했다고 모든 프로퍼티 쓰기가 이 검사를 반드시 통과하는 것은 아니다.
 
-```objective-c
+```objc
 [person setValue:@(-1) forKey:@"age"];
 NSCAssert(person.age == -1, @"setter unexpectedly invoked KVC validation");
 id candidate = @(-1);
@@ -75,7 +75,7 @@ puts("setValue accepted -1; explicit validateValue rejected -1=ok");
 
 관찰자는 다음 순서로 초기화한다. 대상을 보관하고 해제 상태를 설정한 뒤 관찰을 등록한다.
 
-```objective-c
+```objc
 - (instancetype)initWithPerson:(LabPerson *)person {
     self = [super init];
     if (self) {
@@ -103,7 +103,7 @@ KVO는 값을 바꾸는 동작 자체를 유효한 업무 명령으로 승인하
 
 ## 등록 해제는 한 번만, 명시적인 소유자에게 둔다
 
-```objective-c
+```objc
 - (void)stop {
     if (!_observing) return;
     _observing = NO;
