@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 3
 permalink: /swift/concurrency/task-cancellation/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "Task 생성과 수명, 구조화된 동시성, 협력적 취소와 검색 작업의 최신 결과 보장 방법을 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-15
 tags: [Swift, Concurrency, Task, Cancellation]
 ---
 
@@ -113,6 +113,15 @@ func makeThumbnails(_ images: [Image]) async throws -> [Thumbnail] {
 
 매 반복마다 확인하는 비용이 부담되는 아주 작은 연산이라면 일정 횟수마다 검사할 수 있다. 핵심은 사용자가 화면을 떠났는데도 큰 계산이 끝까지 계속되지 않게 만드는 것이다.
 
+0.2초 남짓 걸리는 계산을 시작하고 0.05초 뒤에 취소해 보았다. 한쪽은 100만 번마다 `Task.checkCancellation()`을 부르고, 다른 쪽은 아무것도 확인하지 않는다.
+
+```text
+확인 없음: 끝까지 계산함, 0.22초
+확인 있음: 취소됨, 0.06초
+```
+
+확인하지 않은 쪽은 `cancel()`을 불러도 아무 일이 없었고, 필요 없는 계산을 끝까지 했다. 이 글의 출력은 macOS 27.2.1에서 Swift 6.4.2의 Swift 6 모드로 2026년 12월 15일에 실행한 결과다.
+
 ## 검색 입력 디바운스 예제
 
 사용자가 새 글자를 입력할 때 이전 검색을 취소하는 패턴이다. 디바운스(debounce)는 입력이 잠깐 멈출 때까지 기다렸다가 마지막 입력으로만 작업을 실행하는 기법이다. 글자 하나마다 서버에 요청하지 않게 해 준다.
@@ -190,6 +199,74 @@ final class SearchModel {
 
 `[weak self]`는 검색을 기다리는 동안 모델을 불필요하게 계속 살려 두지 않기 위해 사용했다. 화면 소유자는 종료 시점에 `cancelSearch()`도 호출한다. 모델이 화면 밖에서 계속 보관될 수 있으므로 `deinit`만을 화면 이탈의 신호로 삼지 않는다.
 
+### 취소만 하면 화면이 어떻게 되나
+
+실제로 그런지 돌려 보았다. 서버 대신 "스"에는 1.2초, 나머지에는 0.1초 뒤에 답하는 가짜 검색을 썼다. 취소를 알려도 멈추지 않고 답하는 서버다. "스"의 요청이 나간 다음에 "스위프트"를 검색한다.
+
+먼저 이전 Task를 취소하기만 하고, 응답이 온 뒤에는 아무것도 확인하지 않는 모델이다.
+
+```swift
+func search(text: String) {
+    searchTask?.cancel()
+    searchTask = Task {
+        do {
+            try await Task.sleep(for: .milliseconds(300))
+            results = try await server.search(text)
+        } catch is CancellationError {
+        } catch {
+            results = []
+        }
+    }
+}
+```
+
+```text
+[1] 취소만 함, A가 늦게 성공
+  B가 끝난 뒤: ["스위프트 결과"]
+  A까지 끝난 뒤: ["스 결과"]
+[2] 취소만 함, A가 늦게 실패
+  B가 끝난 뒤: ["스위프트 결과"]
+  A까지 끝난 뒤: []
+```
+
+검색창에는 "스위프트"가 있는데 목록은 "스"의 결과로 바뀌거나 비어 버렸다. `cancel()`을 불렀는데도 그렇다.
+
+같은 상황을 위의 `SearchModel`로 돌리면 B의 결과가 남는다.
+
+```text
+[3] SearchModel, A가 늦게 성공
+  B가 끝난 뒤: ["스위프트 결과"]
+  A까지 끝난 뒤: ["스위프트 결과"]
+[4] SearchModel, A가 늦게 실패
+  B가 끝난 뒤: ["스위프트 결과"]
+  A까지 끝난 뒤: ["스위프트 결과"]
+```
+
+### 기다릴 때 try?를 쓰지 않는다
+
+디바운스가 듣지 않는다면 `Task.sleep` 앞을 확인한다. `try?`로 적으면 취소 오류가 사라지고 다음 줄로 넘어간다.
+
+```swift
+try? await Task.sleep(for: .milliseconds(300)) // 취소돼도 아래로 내려간다
+_ = try? await server.search(text)
+```
+
+0.1초 간격으로 네 번 입력했을 때 서버가 받은 검색어다.
+
+```text
+try로 기다림: ["스위프트"]
+try?로 기다림: ["스", "스위", "스위프", "스위프트"]
+```
+
+`try?`를 쓴 쪽은 글자마다 요청이 나갔다. 게다가 취소되면 300ms를 다 기다리지도 않고 바로 나간다.
+
+전체 코드는 [main.swift](/assets/examples/swift/search-cancellation/main.swift)에 있다.
+
+```bash
+swiftc -O -swift-version 6 main.swift -o search
+./search
+```
+
 ## Task.detached는 언제 쓰나
 
 ```swift
@@ -230,6 +307,7 @@ detached Task는 생성한 곳의 actor 격리와 task-local 문맥을 이어받
 - `Task { }`는 현재 actor 문맥을 이어받지만 부모 범위에 묶인 자식 작업은 아니다.
 - 취소는 강제 종료가 아니라 협력적인 요청이다.
 - 긴 작업은 `Task.checkCancellation()` 또는 `Task.isCancelled`로 반응한다.
+- 이전 작업을 취소해도 늦은 응답은 올 수 있다. 결과를 넣기 전에 최신 요청인지 확인한다.
 - `Task.detached`는 문맥과 격리를 끊어야 할 때만 제한적으로 사용한다.
 
 ## 다음 편
