@@ -7,8 +7,8 @@ nav_order: 5
 permalink: /spring/data-jpa/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-15
+last_modified_date: 2026-12-15
 seo:
   type: BlogPosting
 tags: [Spring, JPA, Hibernate, Spring-Data-JPA]
@@ -153,11 +153,89 @@ JPA는 트랜잭션 동안 읽어 온 엔티티를 **영속성 컨텍스트**라
 
 JPA에서 `@ManyToOne`의 기본은 즉시 로딩(`EAGER`)이다. Hibernate는 목록 JPQL에 조인이 없으면 연관 객체를 별도 SELECT로 가져올 수 있다. `fetch = FetchType.LAZY`를 붙여 지연 로딩하더라도 반복문 안에서 각 연관 객체를 읽으면 추가 SELECT가 실행될 수 있다. 목록에 카테고리가 필요하다면 첫 쿼리에 함께 가져오도록 지정한다.
 
-할 일 두 건에 서로 다른 카테고리를 연결하고 실행했다. 기본 매핑으로 목록을 조회하자 SELECT가 세 번, `join fetch`를 붙이자 한 번 실행됐다.
+할 일 두 건에 서로 다른 카테고리를 연결하고 실행했다. Spring Boot 4.2.0, Hibernate 7.4.15, 메모리 DB인 H2 2.5.252로 2026년 12월 15일에 돌린 결과다.
 
-- JPQL의 `join fetch`: `select t from Todo t join fetch t.category`
-- `@EntityGraph(attributePaths = "category")`를 리포지토리 메서드에 붙이기
-- 목록 화면에 필요한 값만 DTO로 바로 조회하기
+```java
+@ManyToOne
+private Category category;
+```
+
+기본 매핑으로 `findAll()`을 부른 로그다. 이름을 읽지도 않았는데 SELECT가 세 번 나갔다.
+
+```sql
+select et1_0.id,et1_0.category_id,et1_0.title from eager_todo et1_0
+select c1_0.id,c1_0.name from category c1_0 where c1_0.id=?
+select c1_0.id,c1_0.name from category c1_0 where c1_0.id=?
+```
+
+첫 줄이 1이고, 카테고리마다 하나씩 더 나간 두 줄이 N이다. 할 일과 카테고리를 100개씩 넣으면 101번이 된다. 반면 할 일 100개가 카테고리 3개를 나눠 쓰면 4번이다. 한 번 읽은 카테고리는 영속성 컨텍스트에 남아 다시 읽지 않는다. 개발용 데이터에 카테고리가 몇 개뿐이면 문제가 잘 드러나지 않는 까닭이다.
+
+방법마다 실행된 SQL의 수를 세었다.
+
+| 방법 | 할 일 2건 | 설명 |
+| --- | --- | --- |
+| 기본 매핑(`EAGER`) | 3번 | 이름을 안 읽어도 나간다 |
+| `LAZY`, 이름을 안 읽음 | 1번 | 목록만 읽는다 |
+| `LAZY`, 이름을 읽음 | 3번 | 나가는 때만 늦춰진다 |
+| `join fetch` | 1번 | 조인으로 함께 읽는다 |
+| `@EntityGraph` | 1번 | 조인으로 함께 읽는다 |
+| DTO로 조회 | 1번 | 필요한 칸만 읽는다 |
+
+`LAZY`로 바꾸는 것만으로는 해결되지 않는다. 이름을 읽는 순간 같은 수의 SELECT가 나간다. 그래도 연관 객체가 필요 없는 화면까지 손해를 보지 않도록 `LAZY`를 기본으로 두고, 필요한 조회에만 함께 읽기를 지정한다.
+
+**한 번에 읽는 세 가지 방법**
+
+```java
+@Query("select t from LazyTodo t join fetch t.category")
+List<LazyTodo> findAllWithCategory();
+
+@EntityGraph(attributePaths = "category")
+@Query("select t from LazyTodo t")
+List<LazyTodo> findAllWithGraph();
+
+@Query("select new com.example.nplusone.TodoRow(t.title, c.name) from LazyTodo t join t.category c")
+List<TodoRow> findRows();
+```
+
+실행된 SQL은 차례로 이렇다.
+
+```sql
+select lt1_0.id,c1_0.id,c1_0.name,lt1_0.title
+from lazy_todo lt1_0 join category c1_0 on c1_0.id=lt1_0.category_id
+
+select lt1_0.id,c1_0.id,c1_0.name,lt1_0.title
+from lazy_todo lt1_0 left join category c1_0 on c1_0.id=lt1_0.category_id
+
+select lt1_0.title,c1_0.name
+from lazy_todo lt1_0 join category c1_0 on c1_0.id=lt1_0.category_id
+```
+
+첫 번째와 두 번째는 `join`과 `left join`이 다르다. 카테고리가 없는 할 일을 하나 넣고 조회하니 `join fetch`는 0건, `@EntityGraph`는 1건이었다. 카테고리가 비어 있을 수 있다면 `left join fetch`로 적어야 목록에서 빠지지 않는다.
+
+**조회를 하나씩 고치기 어려울 때**
+
+`default_batch_fetch_size`를 정하면 연관 객체를 하나씩 읽지 않고 묶어서 읽는다.
+
+```yaml
+spring:
+  jpa:
+    properties:
+      hibernate.default_batch_fetch_size: 100
+```
+
+`LAZY`로 둔 할 일 100개에서 이름을 모두 읽어도 SQL이 2번만 나갔다. 두 번째 SQL이 `where c1_0.id in (?,?,…)`로 카테고리 100개를 한꺼번에 읽는다.
+
+**LazyInitializationException**
+
+`LAZY`로 바꾼 뒤 이 오류를 만나기 쉽다. 영속성 컨텍스트를 비운 다음 카테고리 이름을 읽어 보았다.
+
+```text
+Could not initialize proxy [com.example.nplusone.Category#8] - no session
+```
+
+이름을 가져올 작업 공간이 이미 없다는 뜻이다. 트랜잭션이 끝난 뒤 컨트롤러에서 연관 객체를 읽을 때도 같은 일이 생긴다. 서비스 안에서 위의 방법으로 함께 읽어 DTO로 바꾸면 된다.
+
+[n-plus-one.zip](/assets/examples/spring/n-plus-one.zip)을 풀고 `mvn test`를 실행하면 SQL과 실행 횟수가 나온다. 검사하는 코드는 [NPlusOneTest.java](/assets/examples/spring/n-plus-one/src/test/java/com/example/nplusone/NPlusOneTest.java)와 [BatchFetchTest.java](/assets/examples/spring/n-plus-one/src/test/java/com/example/nplusone/BatchFetchTest.java)다.
 
 개발 중에는 이 예제처럼 SQL 로그를 켜 두고, 화면 하나를 열 때 쿼리가 몇 번 나가는지 확인하는 습관이 가장 효과적이다.
 
@@ -173,7 +251,8 @@ Spring Boot의 서블릿 JPA 웹 앱은 기본적으로 **open-in-view**를 켠�
 - 엔티티는 `@Entity`와 `@Id`로 선언하고, 상태 변경은 의미 있는 메서드로만 한다.
 - 리포지토리는 인터페이스만 선언하면 되고, 메서드 이름이 쿼리가 된다.
 - 트랜잭션 안에서 엔티티를 바꾸면 변경 감지로 UPDATE가 자동 실행된다.
-- 연관 객체를 반복문에서 읽을 때 N+1 쿼리가 생기지 않는지 SQL 로그로 확인하고, open-in-view는 끈다.
+- 연관 객체가 있는 목록은 N+1 쿼리가 생기지 않는지 SQL 로그로 확인한다. `LAZY`로 두고, 필요한 조회에서만 `join fetch`나 `@EntityGraph`로 함께 읽는다.
+- open-in-view는 끈다.
 
 ## 실습 소스
 

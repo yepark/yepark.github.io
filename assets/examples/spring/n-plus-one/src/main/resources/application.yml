@@ -1,0 +1,14 @@
+spring:
+  main:
+    banner-mode: "off"
+  jpa:
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate.generate_statistics: true
+logging:
+  level:
+    root: warn
+    org.hibernate.SQL: debug
+  pattern:
+    console: "%msg%n"
