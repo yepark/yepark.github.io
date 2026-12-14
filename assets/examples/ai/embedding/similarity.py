@@ -9,8 +9,8 @@ apple  = [0.9, 0.1]
 pear   = [0.8, 0.2]
 car    = [-0.3, 0.9]
 
-print(cosine_similarity(apple, pear))  # 0.98 — 가깝다
-print(cosine_similarity(apple, car))   # 0.04 — 멀다
+print(cosine_similarity(apple, pear))  # 0.99 — 가깝다
+print(cosine_similarity(apple, car))   # -0.21 — 멀다
 
 def dot_product(a: list[float], b: list[float]) -> float:
     return float(np.dot(np.array(a), np.array(b)))
