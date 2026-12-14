@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 6
 permalink: /swift/concurrency/main-actor/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2026-11-16
-description: "MainActor 격리와 UI 상태 소유권, Task의 문맥 상속과 무거운 연산 분리 원칙을 설명합니다."
+description: "MainActor 격리와 UI 상태 소유권을 설명하고, 무거운 계산이 메인을 얼마나 막는지 Task, nonisolated, @concurrent로 나눠 재 봅니다."
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-15
 tags: [Swift, Concurrency, MainActor, UI]
 ---
 
@@ -120,6 +120,56 @@ func makeThumbnail(from data: Data) async throws -> Image {
 
 무거운 계산은 UI 타입에서 분리한 서비스에 맡기고, 결과만 MainActor로 가져오는 구조가 좋다. Swift 6.2에서는 명시적으로 동시 실행기에서 실행할 비동기 함수에 `@concurrent`를 사용할 수 있다. 다만 이 문법은 프로젝트의 Swift 버전과 격리 설정을 확인한 뒤 도입해야 한다.
 
+## 메인이 얼마나 막히는지 재 보기
+
+0.5초 걸리는 계산을 네 가지로 실행하고, 그동안 메인 액터가 가장 길게 막힌 시간을 쟀다. 메인 액터에서 10ms마다 깨어나는 작업을 함께 돌려, 깨어난 간격 가운데 가장 긴 것을 적는다. macOS 27.2.1에서 Swift 6.4.2의 Swift 6 모드로 2026년 12월 15일에 실행한 결과다.
+
+```swift
+// 격리를 적지 않은 async 함수
+nonisolated func plainAsyncSum() async -> Int {
+    heavySum()
+}
+
+// 호출한 쪽과 상관없이 동시 실행기에서 돈다
+@concurrent
+nonisolated func concurrentSum() async -> Int {
+    heavySum()
+}
+```
+
+| 메인 액터의 Task에서 한 일 | 기본 설정 | 새 설정 |
+| --- | --- | --- |
+| `Task.sleep`으로 기다리기 | 19ms | 16ms |
+| `heavySum()`을 바로 부르기 | 510ms | 500ms |
+| `await plainAsyncSum()` | 16ms | 508ms |
+| `await concurrentSum()` | 18ms | 15ms |
+
+세 번씩 돌렸고 첫 번째 값을 적었다. 막힌 줄은 세 번 모두 500ms 안팎, 나머지는 모두 35ms 이하였다.
+
+기다리기만 하는 0.5초는 메인을 막지 않는다. 같은 0.5초라도 계산이면 그동안 터치와 화면 갱신이 멈춘다. `Task { }`로 감싸도 마찬가지다.
+
+눈여겨볼 것은 세 번째 줄이다. 코드는 같은데 설정에 따라 결과가 뒤집혔다.
+
+### 새 설정에서는 async 함수도 메인에서 돈다
+
+"새 설정"은 컴파일러 옵션 `NonisolatedNonsendingByDefault`를 켠 것이다. 이 옵션을 켜면 격리를 적지 않은 async 함수가 **부른 쪽의 actor에서** 실행된다. 메인 액터에서 부르면 메인에서 돈다([SE-0461](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0461-async-function-isolation.md)).
+
+Xcode 27.2가 새 Swift 프로젝트를 만들 때 쓰는 틀에는 Approachable Concurrency(`SWIFT_APPROACHABLE_CONCURRENCY`)가 `YES`로 들어 있고, 이 설정이 위 옵션을 함께 켠다. 오래된 프로젝트에서 잘 되던 코드를 새 프로젝트로 옮기면 화면이 끊길 수 있다는 뜻이다.
+
+그래서 무거운 계산을 서비스로 옮기는 것만으로는 부족하다. 계산하는 함수에 `@concurrent`를 붙이면 두 설정 모두에서 메인이 막히지 않았다.
+
+전체 코드는 [main.swift](/assets/examples/swift/main-actor-blocking/main.swift)에 있다. 두 설정은 이렇게 나눠 돌린다.
+
+```bash
+swiftc -swift-version 6 main.swift -o basic
+swiftc -swift-version 6 \
+    -enable-upcoming-feature NonisolatedNonsendingByDefault main.swift -o upcoming
+./basic
+./upcoming
+```
+
+명령줄 프로그램으로 잰 값이다. 실제 앱의 화면이 끊기는 정도는 재지 않았다.
+
 ## MainActor와 메인 스레드
 
 Apple 플랫폼에서 MainActor의 실행기는 메인 스레드와 연결된다. 그래도 애플리케이션 코드는 “현재 스레드가 무엇인가”보다 “이 선언이 어느 actor에 격리되어 있는가”를 기준으로 설계하는 편이 안전하다.
@@ -136,7 +186,7 @@ UI와 관계없는 네트워크 계층이나 저장소까지 MainActor에 넣으
 
 ### await가 곧 백그라운드 실행이라고 생각하기
 
-`await`는 중단 가능 지점이다. 호출한 함수가 어디서 실행되는지는 해당 함수의 격리 선언에 따라 결정된다.
+`await`는 중단 가능 지점이다. 호출한 함수가 어디서 실행되는지는 해당 함수의 격리 선언과 프로젝트 설정에 따라 결정된다.
 
 ### Task.detached로 UI 상태 바꾸기
 
@@ -151,6 +201,7 @@ detached task는 MainActor 문맥을 이어받지 않는다. UI 상태를 변경
 | `Task { @MainActor in }` | 메인 actor에서 시작하는 작업 |
 | `MainActor.assumeIsolated { }` | 이미 메인에서 실행 중임을 확인하고 동기적으로 접근 |
 | `nonisolated` | 메인 actor 타입 안에서 격리를 해제한 멤버 |
+| `@concurrent` | 부른 쪽의 actor를 떠나 동시 실행기에서 도는 async 함수 |
 | `DispatchQueue.main.async` | GCD 방식의 메인 큐 전달. 컴파일러 격리 검사는 받지 않는다 |
 
 ## 정리
@@ -159,7 +210,7 @@ detached task는 MainActor 문맥을 이어받지 않는다. UI 상태를 변경
 - ViewModel처럼 UI 상태를 소유한 타입 전체에 `@MainActor`를 붙이면 보호 범위가 선명해진다.
 - MainActor의 async 함수도 `await` 중에는 다른 UI 작업에 실행 기회를 준다.
 - MainActor에서 만든 `Task { }`는 actor 문맥을 이어받으므로 CPU 작업을 자동으로 백그라운드로 보내지 않는다.
-- 무거운 계산은 별도 서비스로 분리하고 결과만 UI 격리 영역으로 가져온다.
+- 무거운 계산은 별도 서비스로 분리하고 `@concurrent`를 붙인 뒤, 결과만 UI 격리 영역으로 가져온다.
 
 ## 다음 편
 
