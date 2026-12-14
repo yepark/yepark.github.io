@@ -5,12 +5,12 @@ parent: AI
 study_group: input-retrieval
 nav_order: 9
 permalink: /ai/using-ai/vector-db/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-15
 tags: [AI, Vector-DB, RAG, ChromaDB, Python]
 ---
 
@@ -137,7 +137,7 @@ for doc, distance in zip(results["documents"][0], results["distances"][0]):
 ```
 
 {: .note }
-ChromaDB의 `distances`는 코사인 거리(1 - 유사도)를 반환한다. 거리가 작을수록 가까운 문서다.
+ChromaDB의 `distances`는 컬렉션에 정해진 방식으로 잰 거리다. 이 예제처럼 따로 정하지 않으면 제곱 L2 거리(`l2`)를 쓴다. 코사인 거리(1 - 유사도)로 받으려면 컬렉션을 만들 때 `cosine`으로 정한다. 어느 쪽이든 거리가 작을수록 가까운 문서다. ([Chroma 설정 문서](https://docs.trychroma.com/docs/collections/configure))
 
 ### 메타데이터 필터와 함께 검색
 
@@ -209,7 +209,7 @@ RAG는 모델이 외부 문서를 검색해 답변 품질을 높이는 기법이
 저장할 때와 검색할 때 모델이 달라지면 벡터 공간 기준이 맞지 않아 유사도 계산이 의미 없어진다. 모델을 교체하면 전체 벡터를 다시 만들어야 한다.
 
 **인덱스를 필요할 때 만든다.**  
-HNSW 인덱스는 삽입 후에 구성된다. 문서를 먼저 모두 올리고 인덱스를 한 번에 만드는 편이 순서대로 올리며 계속 갱신하는 것보다 빠르다.
+pgvector처럼 인덱스를 직접 만드는 저장소에서는 처음 넣을 데이터를 먼저 모두 올리고 인덱스를 만드는 편이 빠르다. ([pgvector 문서](https://github.com/pgvector/pgvector#indexing)) Chroma는 문서를 넣으면 컬렉션의 인덱스를 스스로 관리한다.
 
 **검색 결과를 그대로 믿지 않는다.**  
 유사도 점수가 높아도 답변에 필요한 내용이 없을 수 있다. 검색 단계와 생성 단계를 각각 평가해야 한다. 검색이 맞았는지와 생성이 맞았는지는 별개의 문제다.

@@ -7,8 +7,8 @@ nav_order: 14
 permalink: /swiftui/scroll-control/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-15
+last_modified_date: 2026-12-15
 seo:
   type: BlogPosting
 tags: [SwiftUI, ScrollViewReader, LazyVStack]
@@ -80,6 +80,9 @@ struct NotesScrollView: View {
 ```
 
 앱을 실행하면 첫 노트부터 보인다. **80번 보기**를 누르면 80번 노트가 화면 가운데로 온다. **추가**를 누르면 노트 101이 목록 끝에 생기고 화면도 그 행으로 이동한다. 세 버튼은 스크롤 뷰 바깥에 있으므로 어느 행을 보는 중에도 누를 수 있다.
+
+{: .note }
+`.onChange(of:) { _ in }`처럼 인자를 하나 받는 형태는 iOS 14부터 쓸 수 있지만 iOS 17에서 사용 중단(deprecated)으로 표시됐다. 앱의 최소 버전이 iOS 17 이상이면 인자가 없는 `.onChange(of: notes.count) { … }`로 쓴다. ([Apple 문서](https://developer.apple.com/documentation/swiftui/view/onchange(of:perform:)))
 
 ## ScrollView와 LazyVStack이 맡는 일
 

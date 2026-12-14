@@ -7,8 +7,8 @@ nav_order: 2
 permalink: /ios/mdm/enrollment/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-15
+last_modified_date: 2026-12-15
 seo:
   type: BlogPosting
 tags: [iOS, MDM, ADE, DEP, ABM, User-Enrollment]
@@ -163,9 +163,16 @@ iOS 17부터는 초기화 명령(`EraseDevice`)에 Wi-Fi 정보와 등록 정보
 
 ## 3. 계정 기반 등록
 
-iOS 17·macOS 14부터는 설정 앱에서 관리형 Apple 계정으로 로그인해 등록을 시작할 수 있다. 사용자가 이메일 형식의 계정을 입력하면, 기기는 그 도메인의 `https://<도메인>/.well-known/com.apple.remotemanagement`에서 MDM 서버 정보를 찾아 등록을 진행한다. 프로파일을 직접 내려받는 단계가 없어 사용자 경험이 단순하다.
+설정 앱에서 관리형 Apple 계정으로 로그인해 등록을 시작하는 방식이다. 사용자가 이메일 형식의 계정을 입력하면, 기기는 그 도메인의 `https://<도메인>/.well-known/com.apple.remotemanagement`에서 MDM 서버 정보를 찾아 등록을 진행한다. 프로파일을 직접 내려받는 단계가 없어 사용자 경험이 단순하다.
 
-이 방식에는 기관 소유 기기용(**계정 기반 기기 등록**)과 개인 기기용(**사용자 등록**) 두 가지가 있다.
+이 방식에는 두 가지가 있고 시작된 버전이 다르다.
+
+| 방식 | 대상 | 시작된 버전 |
+| --- | --- | --- |
+| 계정 기반 **사용자 등록** | 개인 기기 | iOS 15, macOS 14 |
+| 계정 기반 **기기 등록** | 기관 소유 기기 | iOS 17, macOS 14 |
+
+서버는 등록 프로파일의 `EnrollmentMode`를 사용자 등록이면 `BYOD`, 기기 등록이면 `ADDE`로 적어 둘을 구분한다.
 
 ## 4. 사용자 등록: 개인 기기(BYOD)
 
@@ -188,11 +195,13 @@ iOS 17·macOS 14부터는 설정 앱에서 관리형 Apple 계정으로 로그�
 - 등록은 기기에 서버 주소·토픽·기기 ID 인증서를, 서버에 기기의 푸시 토큰을 남기는 과정이다.
 - 프로파일 수동 등록은 쉽지만 감독되지 않고 사용자가 해제할 수 있다.
 - ADE(DEP)는 ABM에 등록된 기관 소유 기기를 처음 켜는 순간 자동으로 등록하고 감독 모드로 만든다. MDM 서버는 서버 토큰과 DEP API로 기기 목록과 등록 설정을 관리한다.
-- iOS 17부터 관리형 Apple 계정으로 시작하는 계정 기반 등록이 있다.
+- 관리형 Apple 계정으로 시작하는 계정 기반 등록이 있다. iPhone에서는 사용자 등록이 iOS 15, 기기 등록이 iOS 17부터다.
 - 개인 기기는 사용자 등록으로 업무 영역만 관리하며, 운영체제가 사생활 정보를 서버로부터 가린다.
 
 ## 참고
 
 - [Apple Platform Deployment 가이드](https://support.apple.com/guide/deployment/welcome/web): 자동 기기 등록, 사용자 등록, Return to Service 항목
+- [Apple, device-management 저장소의 com.apple.mdm 정의](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.mdm.yaml): `EnrollmentMode`의 값과 지원 버전
+- [WWDC23: Do more with Managed Apple IDs](https://developer.apple.com/videos/play/wwdc2023/10254/): 계정 기반 기기 등록 소개
 - [Apple Developer: Device Assignment (DEP API)](https://developer.apple.com/documentation/devicemanagement/device-assignment)
 - [Apple Developer: MDM (com.apple.mdm payload)](https://developer.apple.com/documentation/devicemanagement/mdm)

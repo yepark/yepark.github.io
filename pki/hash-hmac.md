@@ -7,8 +7,8 @@ nav_order: 1
 permalink: /pki/hash-hmac/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-15
+last_modified_date: 2026-12-15
 seo:
   type: BlogPosting
 tags: [PKI, Hash, SHA-256, HMAC]
@@ -67,7 +67,7 @@ print(len(hashlib.sha256(b"a").digest()), len(hashlib.sha256(b"a" * 1_000_000).d
 
 서버가 클라이언트에 `{"to":"lee","amount":10000}`과 그 SHA-256 값을 함께 보낸다고 하자. 받는 쪽이 해시를 다시 계산해 비교하면 "전송 중에 우연히 깨졌는지"는 알 수 있다. 하지만 공격자가 중간에서 금액을 90000으로 바꾸고 **해시도 새로 계산해** 바꿔 끼우면 받는 쪽은 알아챌 수 없다. 해시 함수는 공개돼 있어 누구나 계산할 수 있기 때문이다.
 
-[PKCS #2]({{ '/pki/pkcs8/#rsa-legacy-formats' | relative_url }}) 글에서 본 "다운로드 페이지의 해시 값" 문제와 같다. 변조를 막으려면 **공격자는 모르고 보내는 쪽과 받는 쪽만 아는 것**이 계산에 들어가야 한다.
+다운로드 페이지에 파일과 해시 값을 나란히 적어 둔 경우도 마찬가지다. 페이지를 고칠 수 있는 공격자는 파일과 해시 값을 함께 바꾼다. 변조를 막으려면 **공격자는 모르고 보내는 쪽과 받는 쪽만 아는 것**이 계산에 들어가야 한다.
 
 | 방법 | 들어가는 비밀 | 누가 검증하나 |
 | --- | --- | --- |

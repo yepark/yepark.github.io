@@ -5,12 +5,12 @@ parent: AI
 study_group: input-retrieval
 nav_order: 8
 permalink: /ai/using-ai/embedding/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-15
 tags: [AI, Embedding, RAG, Vector, Python]
 ---
 
@@ -62,8 +62,8 @@ apple  = [0.9, 0.1]
 pear   = [0.8, 0.2]
 car    = [-0.3, 0.9]
 
-print(cosine_similarity(apple, pear))  # 0.98 — 가깝다
-print(cosine_similarity(apple, car))   # 0.04 — 멀다
+print(cosine_similarity(apple, pear))  # 0.99 — 가깝다
+print(cosine_similarity(apple, car))   # -0.21 — 멀다
 ```
 
 ### 내적 (Dot Product)

@@ -5,12 +5,12 @@ parent: RxSwift
 grand_parent: Swift
 nav_order: 4
 permalink: /swift/rxswift/subject/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-15
 tags: [Swift, RxSwift, Subject, BehaviorSubject, PublishSubject]
 ---
 
@@ -94,7 +94,7 @@ sub1: 2
 sub2: 2
 sub1: 3
 sub2: 3
-value():, 3
+value(): 3
 ```
 
 `sub1`은 구독하자마자 초깃값 `0`을, 늦게 온 `sub2`는 그때의 최신 값 `2`를 바로 받았다. 현재 상태를 항상 가져야 하는 UI — 로딩 여부, 현재 사용자 등에 자주 쓰인다.

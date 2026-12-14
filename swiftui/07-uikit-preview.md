@@ -7,8 +7,8 @@ nav_order: 16
 permalink: /swiftui/uikit-preview/
 date: 2026-11-26
 first_written: 2026-11-26
-last_modified_at: 2026-12-04
-last_modified_date: 2026-12-04
+last_modified_at: 2026-12-15
+last_modified_date: 2026-12-15
 seo:
   type: BlogPosting
 tags: [SwiftUI, iOS]
@@ -223,5 +223,5 @@ SwiftUI에서 UIKit으로 가는 값은 `updateUIView`가, UIKit에서 돌아오
 - [Apple, UIViewRepresentable](https://developer.apple.com/documentation/swiftui/uiviewrepresentable)
 - [Apple, UITextInput.markedTextRange](https://developer.apple.com/documentation/uikit/uitextinput/markedtextrange)
 - [Apple, UIHostingController](https://developer.apple.com/documentation/swiftui/uihostingcontroller)
-- [Apple, Implementing a container view controller](https://developer.apple.com/documentation/uikit/implementing-a-container-view-controller)
-- [Apple, Preview](https://developer.apple.com/documentation/swiftui/preview)
+- [Apple, Creating a custom container view controller](https://developer.apple.com/documentation/uikit/creating-a-custom-container-view-controller)
+- [Apple, Previews in Xcode](https://developer.apple.com/documentation/swiftui/previews-in-xcode)

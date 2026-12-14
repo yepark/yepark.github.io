@@ -5,12 +5,12 @@ parent: "보안"
 study_group: identity
 nav_order: 23
 permalink: /pki/did/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-15
 tags: [PKI, DID, SSI, Verifiable-Credential, W3C, 블록체인]
 ---
 
@@ -61,7 +61,7 @@ did:ion:EiAnKD8-jfdd0MDcZUjAbRgaThBrMxPTFOxcnfJhI7Idrw
 | --- | --- | --- |
 | `did:web` | 웹 서버 | 도메인에 JSON 파일 배포. 가장 단순 |
 | `did:key` | 없음 | 공개 키 자체가 DID. 등록 불필요 |
-| `did:ion` | Bitcoin 블록체인 | Microsoft 개발. 오프라인 생성 가능 |
+| `did:ion` | Bitcoin 블록체인 | Microsoft가 개발에 참여. 오프라인 생성 가능. Microsoft Entra Verified ID에서는 선택 항목에서 빠졌다 |
 | `did:ethr` | Ethereum | 스마트 컨트랙트로 관리 |
 | `did:peer` | 없음 | 두 주체 사이에서만 유효한 P2P DID |
 
@@ -237,7 +237,7 @@ ISO/IEC 18013-5 표준 기반. 엄밀히는 W3C DID·VC와 다른 표준이지�
 `did:web`은 서버 운영자를 신뢰해야 하고, 블록체인 기반 method는 체인의 가용성에 의존한다. 용도에 맞는 method를 선택한다.
 
 **폐기를 설계한다.**  
-VC가 유출됐거나 발급 조건이 바뀌었을 때 폐기할 방법이 있어야 한다. W3C는 StatusList2021 같은 상태 목록 표준을 정의한다. 폐기 엔드포인트를 Verifier가 반드시 확인하도록 명세를 잡는다.
+VC가 유출됐거나 발급 조건이 바뀌었을 때 폐기할 방법이 있어야 한다. W3C는 상태 목록 표준으로 [Bitstring Status List](https://www.w3.org/TR/vc-bitstring-status-list/)를 정의한다(2025년 5월 권고안). 폐기 엔드포인트를 Verifier가 반드시 확인하도록 명세를 잡는다.
 
 **상호 운용성을 먼저 확인한다.**  
 DID method와 VC 형식, 서명 알고리즘의 조합이 많다. 연동할 상대방이 지원하는 조합을 먼저 확인한다. DIF(Decentralized Identity Foundation)의 호환성 테스트 도구를 활용한다.
