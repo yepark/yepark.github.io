@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 2
 permalink: /swift/concurrency/async-await/
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "async throws, await, URLSession과 continuation을 호출 순서·오류 처리·취소 관점에서 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-15
 tags: [Swift, Concurrency, Async-Await, Continuation]
 ---
 
@@ -150,7 +150,24 @@ let profile = try await fetchProfile()
 let notices = try await fetchNotices()
 ```
 
-둘을 함께 시작하는 방법은 [구조화된 동시성과 TaskGroup]({{ '/swift/concurrency/parallel-work/' | relative_url }})의 `async let`에서 다룬다. 먼저 데이터 의존성이 있는지 확인한 뒤 병렬화를 선택해야 한다.
+1초씩 걸리는 두 작업으로 시간을 재 보았다. 실제 네트워크 대신 `Task.sleep`으로 기다리게 했다. 이 글의 출력은 macOS 27.2.1에서 Swift 6.4.2의 Swift 6 모드로 2026년 12월 15일에 실행한 결과다.
+
+```text
+차례로: 2.1초
+async let: 1.1초
+```
+
+차례로 부르면 두 시간을 더한 만큼, 함께 시작하면 긴 쪽 하나만큼 걸린다. 함께 시작하는 코드는 이렇다.
+
+```swift
+async let profile = fetchProfile()
+async let notices = fetchNotices()
+let result = try await (profile, notices)
+```
+
+전체 코드는 [timing.swift](/assets/examples/swift/continuation-checks/timing.swift)에 있다.
+
+오류와 취소까지 포함한 자세한 규칙은 [구조화된 동시성과 TaskGroup]({{ '/swift/concurrency/parallel-work/' | relative_url }})의 `async let`에서 다룬다. 먼저 데이터 의존성이 있는지 확인한 뒤 병렬화를 선택해야 한다.
 
 ## 콜백 API를 continuation으로 연결하기
 
@@ -173,7 +190,137 @@ continuation은 모든 경로에서 **정확히 한 번** `resume`해야 한다.
 
 continuation은 기존 콜백 API의 결과 하나를 현재 작업으로 전달한다. 값이 올 때마다 반복 호출되는 콜백은 [AsyncStream]({{ '/swift/async-stream/' | relative_url }})으로 연결할 수 있다.
 
-위 코드는 `legacyRequestToken`이 성공이나 실패로 정확히 한 번 완료된다는 계약을 가정한다. 기다리는 Task를 취소한다고 legacy 요청이 자동으로 취소되거나 continuation이 자동 재개되지는 않는다. 실제 어댑터에는 원래 API의 취소 수단을 연결하고, 취소와 완료 콜백이 거의 동시에 도착해도 한 경로만 `resume`하도록 동기화하는 설계가 필요하다. API가 지원하는 async 버전이 있다면 그 계약을 먼저 확인하는 편이 안전하다.
+### 두 번 재개하면 앱이 종료된다
+
+```swift
+func requestToken() async -> String {
+    await withCheckedContinuation { continuation in
+        continuation.resume(returning: "첫 번째")
+        continuation.resume(returning: "두 번째")
+    }
+}
+```
+
+```text
+Fatal error: SWIFT TASK CONTINUATION MISUSE: requestToken() tried to resume
+its continuation more than once, returning 두 번째!
+```
+
+오류를 처리하면서 `return`을 빠뜨리면 이런 일이 생기기 쉽다. 실패로 한 번 재개하고, 아래로 내려가 성공으로 또 재개한다. 메시지는 화면에 맞춰 줄을 나눴다. 함수 이름과 두 번째로 넘긴 값이 나오므로 그 값을 넘긴 줄부터 찾는다. 전체 코드는 [twice.swift](/assets/examples/swift/continuation-checks/twice.swift)에 있다.
+
+### 재개하지 않으면 끝나지 않는다
+
+```swift
+func requestToken(succeeds: Bool) async -> String {
+    await withCheckedContinuation { continuation in
+        guard succeeds else {
+            return
+        }
+        continuation.resume(returning: "토큰")
+    }
+}
+```
+
+`succeeds`가 `false`면 재개하지 않고 나간다. 앱은 종료되지 않고 콘솔에 경고만 남는다.
+
+```text
+SWIFT TASK CONTINUATION MISUSE: requestToken(succeeds:) leaked its continuation
+without resuming it. This may cause tasks waiting on it to remain suspended forever.
+```
+
+기다리던 Task는 1초 뒤에도, 취소하고 1초를 더 기다린 뒤에도 끝나지 않았다.
+
+```text
+성공: 토큰
+1초 뒤: 아직 끝나지 않음
+취소하고 1초 뒤: 아직 끝나지 않음
+```
+
+화면의 로딩 표시가 사라지지 않는데 오류도 없다면 콘솔에서 `leaked its continuation`을 찾아본다. 전체 코드는 [never.swift](/assets/examples/swift/continuation-checks/never.swift)에 있다.
+
+### 취소까지 연결하기
+
+맨 처음 예제는 `legacyRequestToken`이 성공이나 실패로 정확히 한 번 완료된다는 계약을 가정한다. 기다리는 Task를 취소한다고 legacy 요청이 자동으로 취소되거나 continuation이 자동 재개되지는 않는다. 실제 어댑터에는 원래 API의 취소 수단을 연결하고, 취소와 완료 콜백이 거의 동시에 도착해도 한 경로만 `resume`하도록 동기화하는 설계가 필요하다.
+
+아래 코드에서 `LegacyRequest`는 완료 콜백을 주는 옛 API를 흉내 낸 것이다. 완료와 취소는 모두 `OneShot`의 `finish`로 모이고, 먼저 온 쪽만 재개한다.
+
+```swift
+// 완료와 취소 가운데 먼저 온 쪽만 재개한다.
+final class OneShot: Sendable {
+    private enum State {
+        case waiting
+        case ready(CheckedContinuation<String, Error>)
+        case done(Result<String, Error>)
+        case finished
+    }
+
+    private let state = Mutex(State.waiting)
+
+    func set(_ continuation: CheckedContinuation<String, Error>) {
+        let result: Result<String, Error>? = state.withLock { state in
+            if case .done(let result) = state {
+                state = .finished
+                return result
+            }
+            state = .ready(continuation)
+            return nil
+        }
+        if let result {
+            continuation.resume(with: result)
+        }
+    }
+
+    func finish(_ result: Result<String, Error>) {
+        let continuation: CheckedContinuation<String, Error>? = state.withLock { state in
+            switch state {
+            case .waiting:
+                state = .done(result)
+                return nil
+            case .ready(let continuation):
+                state = .finished
+                return continuation
+            case .done, .finished:
+                return nil
+            }
+        }
+        continuation?.resume(with: result)
+    }
+}
+
+func requestToken(after seconds: Double) async throws -> String {
+    let request = LegacyRequest()
+    let once = OneShot()
+    return try await withTaskCancellationHandler {
+        try await withCheckedThrowingContinuation { continuation in
+            once.set(continuation)
+            request.start(after: seconds) { once.finish($0) }
+        }
+    } onCancel: {
+        request.cancel()
+        once.finish(.failure(CancellationError()))
+    }
+}
+```
+
+`onCancel`은 continuation이 만들어지기 전에도 불릴 수 있다. 그래서 결과가 먼저 오면 `.done`에 담아 두었다가 `set`에서 재개한다. `resume`은 락을 푼 뒤에 부른다. `Mutex`는 iOS 18과 macOS 15부터 쓸 수 있다.
+
+1초 걸리는 요청을 세 가지로 돌렸다.
+
+```text
+그대로 기다림: 토큰 받음, 1.1초
+0.2초 뒤 취소: 취소됨, 0.2초
+시작하자마자 취소: 취소됨, 0.0초
+```
+
+완료와 취소가 거의 동시에 오도록 2,000번 되풀이해도 두 번 재개해 종료되거나 끝나지 않는 경우는 없었다.
+
+```text
+거의 동시에 2000번: 받음 424, 취소됨 1576
+```
+
+받음과 취소됨의 개수는 돌릴 때마다 다르다. 전체 코드는 [cancellable.swift](/assets/examples/swift/continuation-checks/cancellable.swift)에 있다.
+
+API가 지원하는 async 버전이 있다면 그 계약을 먼저 확인하는 편이 안전하다.
 
 ## async가 필요 없는 함수
 
@@ -206,7 +353,7 @@ func displayName(first: String, last: String) -> String {
 - 호출 지점에는 `await`와 필요할 경우 `try`를 쓴다.
 - `await` 전후의 코드 순서는 유지되지만 같은 스레드에서 재개된다고 가정하지 않는다.
 - 의존하는 작업은 순서대로 기다리고, 독립 작업만 함께 실행한다.
-- 콜백 API는 checked continuation으로 연결하되 정확히 한 번 재개한다.
+- 콜백 API는 checked continuation으로 연결하되 정확히 한 번 재개한다. 두 번 재개하면 종료되고, 재개하지 않으면 취소해도 끝나지 않는다.
 
 ## 다음 편
 
@@ -219,4 +366,6 @@ func displayName(first: String, last: String) -> String {
 - [The Swift Programming Language: Concurrency](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/)
 - [Swift Evolution SE-0296: Async/await](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0296-async-await.md)
 - [Swift Evolution SE-0300: Continuations](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0300-continuation.md)
+- [Apple · withTaskCancellationHandler](https://developer.apple.com/documentation/swift/withtaskcancellationhandler(operation:oncancel:isolation:))
+- [Apple · Mutex](https://developer.apple.com/documentation/synchronization/mutex)
 - [Apple · withCheckedContinuation](https://developer.apple.com/documentation/swift/withcheckedcontinuation(function:_:))
