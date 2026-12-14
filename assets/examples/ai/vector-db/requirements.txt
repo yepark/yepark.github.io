@@ -1,2 +1,4 @@
-chromadb
-sentence-transformers
+chromadb==1.5.9
+sentence-transformers==6.3.0
+torch==2.15.0
+numpy==2.5.5

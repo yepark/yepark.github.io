@@ -4,7 +4,10 @@ from sentence_transformers import SentenceTransformer
 # 모델과 DB 준비
 embedding_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
 client = chromadb.Client()  # 메모리 저장. 파일 저장은 PersistentClient(path="./db")
-collection = client.create_collection("dev-notes")
+collection = client.create_collection(
+    "dev-notes",
+    configuration={"hnsw": {"space": "cosine"}},  # 코사인 거리로 잰다
+)
 
 # 저장할 문서
 documents = [
@@ -16,15 +19,15 @@ documents = [
 ]
 
 metadatas = [
-    {"category": "swift", "date": "2026-11-01"},
-    {"category": "swift", "date": "2026-11-02"},
-    {"category": "ios",   "date": "2026-11-03"},
-    {"category": "ai",    "date": "2026-11-04"},
-    {"category": "ai",    "date": "2026-11-05"},
+    {"category": "swift", "date": 20261101},
+    {"category": "swift", "date": 20261102},
+    {"category": "ios",   "date": 20261103},
+    {"category": "ai",    "date": 20261104},
+    {"category": "ai",    "date": 20261105},
 ]
 
 # 임베딩 생성
-vectors = embedding_model.encode(documents, normalize_embeddings=True).tolist()
+vectors = embedding_model.encode(documents, normalize_embeddings=True)
 
 collection.add(
     ids=[str(i) for i in range(len(documents))],
@@ -35,25 +38,16 @@ collection.add(
 
 print(f"저장된 문서 수: {collection.count()}")
 
-query = "비동기 프로그래밍 패턴"
-query_vector = embedding_model.encode([query], normalize_embeddings=True).tolist()
 
-results = collection.query(
-    query_embeddings=query_vector,
-    n_results=2,
-)
+def search(query, **options):
+    query_vector = embedding_model.encode([query], normalize_embeddings=True)
+    results = collection.query(query_embeddings=query_vector, n_results=2, **options)
+    print(f"\n질문: {query}  {options or ''}")
+    for doc, distance in zip(results["documents"][0], results["distances"][0]):
+        print(f"거리: {distance:.4f} | {doc}")
 
-for doc, distance in zip(results["documents"][0], results["distances"][0]):
-    print(f"거리: {distance:.4f} | {doc}")
 
-query = "AI 에이전트 도구"
-query_vector = embedding_model.encode([query], normalize_embeddings=True).tolist()
-
-results = collection.query(
-    query_embeddings=query_vector,
-    n_results=2,
-    where={"category": "ai"},  # ai 카테고리만
-)
-
-for doc in results["documents"][0]:
-    print(doc)
+search("비동기 프로그래밍 패턴")
+search("메모리 관리")
+search("메모리 관리", where={"category": "ai"})
+search("메모리 관리", where={"$and": [{"category": "ai"}, {"date": {"$gte": 20261105}}]})
