@@ -4,9 +4,10 @@ nav_order: 5
 has_children: true
 has_toc: false
 permalink: /swiftui/
+adsense_exclude: true
 redirect_from:
   - /ios/swiftui/
-last_modified_date: 2026-12-02
+last_modified_date: 2026-12-15
 study_groups:
   - id: foundations
     title: "뷰와 상태의 기본"
@@ -24,6 +25,20 @@ study_groups:
 
 # SwiftUI
 
-처음에는 뷰와 상태의 기본을 읽는다. 앱 기능을 만들고 있다면 이동·편집, 비동기·저장, 화면 표현 중 필요한 묶음으로 진행한다. 각 실습 글에 준비 코드와 실행 결과가 있다.
+SwiftUI에서는 "버튼을 누르면 글자를 바꿔라"라고 시키지 않는다. 상태가 이럴 때 화면은 이렇다고 적어 두면, 상태가 바뀔 때 SwiftUI가 화면을 맞춘다. 문제가 생기는 곳도 대부분 여기다. 상태를 누가 들고 있는지, 뷰가 언제 새로 만들어지는지 모르면 입력한 글자가 사라지고 취소한 작업의 결과가 나타난다.
+
+그래서 처음 네 글은 순서대로 읽는 것이 좋다.
+
+1. [선언형 UI와 View](/swiftui/declarative-view/): UIKit 카운터와 나란히 놓고 생각의 차이를 본다.
+2. [레이아웃](/swiftui/layout/): 부모가 크기를 제안하고 자식이 정하는 규칙을 잰다.
+3. [상태와 데이터 흐름](/swiftui/state/): 무엇이 바뀌면 어느 `body`가 다시 계산되는지 로그로 본다.
+4. [뷰의 정체성](/swiftui/identity-navigation/): `@State`가 초기화되는 순간을 찾는다.
+
+## 기능별로 고르기
+
+- **화면 사이를 오갈 때**: [경로 배열로 이동하기](/swiftui/navigation-path/), [시트에서 초안 편집하기](/swiftui/sheet-draft/), [입력 검증과 포커스](/swiftui/form-focus/)
+- **네트워크나 저장이 끼어들 때**: 화면이 사라지면 작업도 멈추게 하려면 [task(id:)](/swiftui/task-id/), 입력할 때마다 검색한다면 [Combine 검색 화면](/swiftui/combine-search/), 앱을 껐다 켜도 남겨야 한다면 [SwiftData](/swiftui/swiftdata/)
+- **기본 부품으로 모자랄 때**: [직접 만드는 Layout](/swiftui/custom-layout/), [UIKit 입력칸 연결](/swiftui/uikit-preview/)
+- **모두가 쓸 수 있게 할 때**: [글자 크기와 VoiceOver](/swiftui/dynamic-type-accessibility/)
 
 {% include series-list.html heading="학습 경로" %}

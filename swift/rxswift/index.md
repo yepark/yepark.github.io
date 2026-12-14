@@ -6,15 +6,22 @@ nav_order: 14
 has_children: true
 has_toc: false
 permalink: /swift/rxswift/
-last_modified_date: 2026-11-25
+adsense_exclude: true
+last_modified_date: 2026-12-15
 ---
 
 # RxSwift
 
-**RxSwift**는 ReactiveX(Rx)라는 리액티브 프로그래밍 라이브러리의 Swift 구현이다. 리액티브 프로그래밍은 버튼 탭, 입력, 네트워크 응답처럼 시간에 따라 들어오는 이벤트를 "값이 계속 흘러오는 스트림"으로 보고, 그 스트림을 변환·결합하는 방식으로 프로그램을 짜는 방법이다.
+버튼 탭, 글자 입력, 서버 응답은 모두 시간이 지나면서 하나씩 들어온다. RxSwift는 이것들을 **시간에 따라 흘러오는 값**으로 보고, 걸러 내고 합치는 코드를 이어 붙이게 해 준다. ReactiveX라는 방식을 Swift로 구현한 라이브러리다.
 
-이 연재에서는 비동기 이벤트를 값의 흐름으로 다루는 방법을 익힌다. Observable이 이벤트를 내보내고, Operator가 흐름을 변환하고, Scheduler가 실행 맥락을 결정하고, Subject가 외부에서 이벤트를 주입하는 네 축을 중심으로 살펴본다.
+새 앱이라면 Swift에 들어 있는 [Swift Concurrency](/swift/concurrency/)를 먼저 검토한다. 이 연재는 이미 RxSwift로 쓴 코드를 읽고 고쳐야 하는 사람, 여러 입력을 시간에 맞춰 조합하는 원리를 알고 싶은 사람에게 맞다. 여기서 익힌 구독과 연산자의 생각은 [Combine](/swiftui/combine/)에서도 그대로 쓰인다.
 
-Swift Concurrency(async/await)가 등장하면서 RxSwift의 역할이 줄었지만, 여전히 많은 프로덕션 코드베이스에서 쓰인다. Operator 조합으로 복잡한 비동기 흐름을 선언적으로 표현하는 방식은 Combine과 개념이 같아 함께 이해하면 도움이 된다.
+## 읽는 순서
+
+[Observable](/swift/rxswift/observable/)의 구독과 해제는 나머지 모든 글의 바탕이므로 먼저 읽는다. 그다음 흐름을 바꾸는 연산자와 합치는 연산자를 익힌다. `debounce`처럼 시간이 얽힌 연산자는 실제로 기다리지 않고 **가상 시계**(`TestScheduler`)로 몇 초에 무엇이 나왔는지 표로 견준다.
+
+이어서 값을 밖에서 넣는 [Subject](/swift/rxswift/subject/), 어느 스레드에서 실행할지 정하는 [Scheduler](/swift/rxswift/scheduler/), 오류가 구독을 끝내는 과정을 본다. 마지막 [MVVM](/swift/rxswift/mvvm/) 글에서 앞의 내용을 모아 검색 화면의 ViewModel을 만들고 테스트한다.
+
+검색창이 한 번 실패한 뒤로 아무 반응이 없는 버그를 찾고 있다면 [오류 처리](/swift/rxswift/error-handling/)부터 읽어도 된다.
 
 {% include series-list.html %}

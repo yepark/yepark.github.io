@@ -2,6 +2,7 @@
 title: 소개
 nav_order: 99
 permalink: /about/
+adsense_exclude: true
 description: "옙개발을 운영하는 iOS 개발자 yepark(yep)의 소개와 실행 예제입니다. Swift·SwiftUI·AI·Spring·보안을 공부합니다."
 last_modified_date: 2026-12-02
 ---

@@ -3,8 +3,9 @@ title: "보안"
 nav_order: 7
 has_children: true
 permalink: /pki/
+adsense_exclude: true
 has_toc: false
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-15
 study_groups:
   - id: crypto
     title: "암호의 기초와 선택"
@@ -28,7 +29,16 @@ study_groups:
 
 # 보안
 
-키를 만드는 것, 데이터를 보호하는 것, 상대를 검증하는 것을 차례로 익힌다. 규격 번호보다 구현하려는 기능을 먼저 고른 뒤 해당 형식과 검증 조건을 확인한다.
+키를 만드는 것, 데이터를 보호하는 것, 상대를 검증하는 것은 서로 다른 일이다. 암호화에 성공해도 상대가 가짜일 수 있고, 서명이 맞아도 믿을 수 없는 인증서일 수 있다. 이 묶음은 OpenSSL과 Python으로 파일을 직접 만들고, 한 바이트를 바꾸거나 다른 키를 넣어 **어디에서 거부되는지** 확인한다.
+
+## 처음 읽는 순서
+
+1. [해시와 HMAC](/pki/hash-hmac/), [AES-GCM](/pki/aes-gcm/)으로 "내용이 바뀌지 않았다"와 "남이 읽을 수 없다"를 구분한다.
+2. [RSA](/pki/rsa/)와 [키 합의](/pki/pkcs3/)에서 공개 키가 필요한 까닭과, 키만으로는 상대를 알 수 없다는 점을 본다.
+3. [X.509 인증서](/pki/x509/)와 [TLS 1.3](/pki/tls13/)에서 앞의 조각이 HTTPS 연결 하나로 모인다.
+4. 앱에 적용할 때는 [인증서 검증과 피닝](/pki/ssl-pinning/), 로그인을 만든다면 [Argon2id](/pki/argon2id-password-storage/)와 [OpenID Connect](/pki/openid-connect/)로 간다.
+
+파일 형식을 다루는 PKCS 글은 번호 순서대로 읽을 필요가 없다. 손에 든 파일이나 오류 메시지에 맞는 글을 아래 표에서 고른다.
 
 ## 파일과 검증 문제에서 시작하기
 

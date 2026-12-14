@@ -6,6 +6,7 @@ nav_order: 20
 has_children: true
 has_toc: false
 permalink: /ios/mdm/
+adsense_exclude: true
 last_modified_date: 2026-11-28
 ---
 

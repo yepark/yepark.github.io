@@ -3,6 +3,7 @@ title: "iOS"
 nav_order: 3
 has_children: true
 permalink: /ios/
+adsense_exclude: true
 has_toc: false
 last_modified_date: 2026-12-02
 study_groups:

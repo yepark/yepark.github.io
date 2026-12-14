@@ -10,7 +10,7 @@
         <p>{{ group.description | escape }}</p>
         <ul class="series-list">
           {% for chapter in group_chapters %}
-          <li><a href="{{ chapter.url | relative_url }}"><span class="series-list__title">{{ chapter.title | escape }}</span><span class="series-list__arrow" aria-hidden="true">→</span></a></li>
+          <li><a href="{{ chapter.url | relative_url }}"><span class="series-list__text"><span class="series-list__title">{{ chapter.title | escape }}</span>{% assign intro = site.data.article_intros[chapter.url] %}{% if intro %}<span class="series-list__intro">{{ intro | escape }}</span>{% endif %}</span><span class="series-list__arrow" aria-hidden="true">→</span></a></li>
           {% endfor %}
         </ul>
       </section>
@@ -20,7 +20,7 @@
   <h2>{{ include.heading | default: '시리즈 목차' | escape }}</h2>
   <ul class="series-list">
     {% for chapter in chapters %}
-    <li><a href="{{ chapter.url | relative_url }}"><span class="series-list__title">{{ chapter.title | escape }}</span><span class="series-list__arrow" aria-hidden="true">→</span></a></li>
+    <li><a href="{{ chapter.url | relative_url }}"><span class="series-list__text"><span class="series-list__title">{{ chapter.title | escape }}</span>{% assign intro = site.data.article_intros[chapter.url] %}{% if intro %}<span class="series-list__intro">{{ intro | escape }}</span>{% endif %}</span><span class="series-list__arrow" aria-hidden="true">→</span></a></li>
     {% endfor %}
   </ul>
   {% endif %}
