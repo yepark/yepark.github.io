@@ -84,11 +84,12 @@ final class Session {
 
 해결 방향은 상태의 성격에 따라 다르다.
 
-- 전달용 데이터라면 불변 `struct`로 바꾼다.
-- 공유 가변 상태라면 `actor`가 소유하게 한다.
-- UI 상태라면 `@MainActor`에 격리한다.
-- 클래스가 꼭 필요하고 완전히 불변이라면 `final` 클래스와 `let` 프로퍼티로 모델링한다.
-- lock 기반 구현이 필요하다면 모든 접근을 실제로 동기화한다.
+- **전달용 데이터** 불변 `struct`로 바꾼다.
+- **공유 가변 상태** `actor`가 소유하게 한다.
+- **UI 상태** `@MainActor`에 격리한다.
+- **불변 클래스** 클래스가 꼭 필요하고 완전히 불변이라면 `final` 클래스와 `let` 프로퍼티로 모델링한다.
+- **lock 기반 구현** lock 기반 구현이 필요하다면 모든 접근을 실제로 동기화한다.
+{: .card-grid}
 
 actor 타입은 자체 격리로 가변 상태를 보호하므로 암시적으로 Sendable이다.
 
@@ -153,6 +154,7 @@ Swift 6 컴파일러를 사용한다고 모든 타깃이 자동으로 Swift 6 �
 | 바깥 변수 변경 | 없음 / 경고 1 | 오류 1 |
 | 넘긴 뒤 다시 사용 | 없음 / 경고 1 | 오류 1 |
 | `Sendable` 구조체에 가변 참조 | 경고 1 / 경고 1 | 오류 1 |
+{: .compare}
 
 앞의 세 가지는 Swift 5 모드의 기본 설정에서 아무 말도 나오지 않는다. 그래서 Swift 6으로 바꾸는 순간 처음 보는 오류가 쏟아진다.
 
@@ -279,6 +281,14 @@ note: access can happen concurrently
 
 15번째 줄을 지우면 `Session`이 `Sendable`이 아니어도 컴파일된다. 컴파일러는 넘긴 뒤에 다시 쓰는지까지 따져 본다. 그러니 이 오류를 보고 곧바로 `@unchecked Sendable`을 붙일 필요는 없다.
 
+1. **준비** `session.token = "A"`로 값을 넣는다
+2. **전달** `await uploader.send(session)`으로 actor에 넘긴다. `Uploader`가 `session`을 보관하고 있을 수 있다
+3. **넘긴 뒤 다시 쓰나?**
+   - 예: `session.token = "B"` 때문에 Swift 6 모드에서 `sending 'session' risks causing data races` 오류가 난다
+   - 아니오: `Session`이 `Sendable`이 아니어도 컴파일된다
+4. **고치기** 넘긴 뒤 쓰는 코드를 옮기거나 지우고, 양쪽에서 써야 하면 `struct`, 함께 바꿔야 하면 `actor`로 만든다
+{: .logic-flow data-title="넘긴 객체를 다시 쓸 때 컴파일러가 따지는 흐름"}
+
 1. 넘긴 뒤에 쓰는 코드를 앞으로 옮기거나 지운다.
 2. 양쪽에서 계속 써야 하면 `struct`로 바꿔 값을 복사한다.
 3. 같은 상태를 함께 바꿔야 하면 `actor`로 만든다.
@@ -372,6 +382,7 @@ Swift Concurrency의 도구들은 서로 다른 문제를 해결한다.
 - `@unchecked Sendable`은 안전성을 개발자가 실제로 보장할 때만 사용한다.
 - Swift 6 컴파일러와 Swift 6 언어 모드는 별개이며 타깃별로 단계적으로 전환할 수 있다.
 - Swift 6.2의 기본 MainActor 격리는 선택 사항이고, 기존 프로젝트에 자동 적용되지 않는다.
+{: .summary}
 
 ## 참고
 

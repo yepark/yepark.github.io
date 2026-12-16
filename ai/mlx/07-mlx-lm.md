@@ -160,6 +160,17 @@ print(seq)
 
 토큰 5개가 새로 붙었다. 학습하지 않은 모델이라 94를 반복하다 58로 바뀌는 것에 뜻은 없다. 중요한 것은 구조다. 모델은 한 번에 한 토큰만 정하고, 그 토큰을 입력에 붙여 다시 부른다.
 
+위 반복이 따라가는 순서는 이렇다.
+
+1. **모델 호출** 지금까지의 토큰 `seq`를 모델에 넣는다
+2. **마지막 위치 점수** 출력에서 마지막 위치의 점수 `out[0, -1]`만 꺼낸다
+3. **토큰 고르기** `mx.argmax`로 점수가 가장 큰 번호를 고른다
+4. **붙이기** 고른 토큰을 `seq` 뒤에 붙인다
+5. **5개를 붙였나?**
+   - 아니오: 늘어난 `seq`로 1단계부터 다시 부른다
+   - 예: `[5, 17, 42, 94, 94, 94, 94, 58]`을 출력한다
+{: .logic-flow data-title="한 토큰씩 붙이며 생성하는 흐름"}
+
 `mlx-lm`에서 이 반복을 맡는 함수가 `generate_step`이다.
 
 ```python
@@ -284,6 +295,7 @@ True
 1. 경로가 로컬에 없으면 Hugging Face Hub에서 내려받는다.
 2. `load_model`로 모델을 만들고 가중치를 넣는다.
 3. `load_tokenizer`로 같은 폴더의 토크나이저를 불러온다.
+{: .steps}
 
 위 `tiny` 폴더에는 토크나이저 파일이 없다. 그래서 이 머신에서 `load("tiny")`를 실행하니 `load_tokenizer` 단계에서 `ValueError`가 났다. 1단계에서 Hub로부터 내려받을 때는 `*.json`, `tokenizer.model` 같은 토크나이저 파일 이름도 내려받기 목록(`DEFAULT_ALLOW_PATTERNS`)에 들어 있다.
 
@@ -316,6 +328,8 @@ QuantizedLinear(input_dims=64, output_dims=128, bias=False, group_size=64, bits=
 ```
 
 가중치가 차지하는 바이트가 380,160에서 60,480으로 줄었다. 약 6분의 1이다.
+
+{% include viz/bars.html title="가중치가 차지하는 바이트" data="양자화 전:380160|4비트 양자화 후:60480" unit="바이트" note="작은 Llama 설정에 nn.quantize group_size=64, bits=4 적용" %}
 
 - 전: 파라미터 95,040개가 모두 `float32`(4바이트)라서 `95,040 × 4 = 380,160`이다.
 - 후: `Linear`가 `QuantizedLinear`로 바뀌었다. 문서에 따르면 `nn.quantize`는 기본으로 `Linear`와 `Embedding` 층을 양자화한다.
@@ -410,6 +424,7 @@ Mac의 GPU에서 이 모델이 얼마나 빠른지, 메모리를 얼마나 쓰�
 - `make_sampler(temp=0)`은 greedy, `temp>0`은 확률에 따라 뽑는다.
 - `load`는 내려받기 → `load_model` → `load_tokenizer` 순서다. `load_model`은 `config.json`과 `model*.safetensors`를 읽는다.
 - `nn.quantize(..., bits=4)`로 이 모델의 가중치 바이트가 380,160에서 60,480으로 줄었다.
+{: .summary}
 
 ## 다음 편
 

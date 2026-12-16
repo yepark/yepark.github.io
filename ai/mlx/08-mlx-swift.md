@@ -30,6 +30,7 @@ tags: [MLX, Swift, mlx-swift, Apple-Silicon, Machine-Learning]
 3. 지연 평가와 `eval`
 4. `grad`로 기울기 구하기
 5. `Module`로 XOR 신경망 학습하기
+{: .steps}
 
 {: .warning }
 이 글을 쓴 환경에는 Swift 툴체인과 Apple 실리콘 Mac이 없어서 아래 Swift 코드를 직접 빌드하지 못했다. API 이름과 사용법은 [mlx-swift 저장소](https://github.com/ml-explore/mlx-swift)와 [문서](https://swiftpackageindex.com/ml-explore/mlx-swift/main/documentation/mlx)를 기준으로 썼다. 버전에 따라 이름이 다를 수 있으니 빌드 오류가 나면 사용 중인 버전의 문서를 확인한다. 주석과 본문에 적은 결과값은 같은 계산을 Python MLX 0.32.4로 실행해 확인한 값이다.
@@ -84,6 +85,7 @@ mlx-swift는 여러 모듈로 나뉘어 있다.
 | `MLXOptimizers` | SGD, Adam 등 | `mlx.optimizers` |
 | `MLXRandom` | 난수 | `mlx.core.random` |
 | `MLXFFT`, `MLXLinalg` | 푸리에 변환, 선형대수 | `mlx.core.fft`, `mlx.core.linalg` |
+{: .compare}
 
 ### 빌드는 Xcode로
 
@@ -242,6 +244,17 @@ for step in 1 ... 500 {
 print(round(model(x)))   // 기대값: [[0], [1], [1], [0]]
 ```
 
+학습 루프가 따라가는 순서는 이렇다.
+
+1. **초기화** `MLXRandom.seed(0)`로 난수를 고정하고 `MLP(hidden: 8)`을 만든 뒤 `eval(model)`로 지연된 파라미터 초기화를 미리 실행한다
+2. **손실과 기울기** `lossAndGrad(model, x, y)`가 손실과 기울기를 돌려준다
+3. **갱신** `optimizer.update(model: model, gradients: grads)`로 파라미터를 고친다
+4. **평가** `eval(model, optimizer)`로 모델과 옵티마이저를 평가한다
+5. **500 스텝을 채웠나?**
+   - 아니오: 2단계로 돌아간다
+   - 예: `round(model(x))`로 예측을 확인한다. 기대값은 `[[0], [1], [1], [0]]`
+{: .logic-flow data-title="Swift XOR 학습 흐름"}
+
 Python 코드와 줄 단위로 대응한다.
 
 | 역할 | Python | Swift |
@@ -252,6 +265,7 @@ Python 코드와 줄 단위로 대응한다.
 | 손실과 기울기 | `nn.value_and_grad(model, fn)` | `valueAndGrad(model: model, fn)` |
 | 갱신 | `optimizer.update(model, grads)` | `optimizer.update(model: model, gradients: grads)` |
 | 평가 | `mx.eval(model.parameters(), optimizer.state)` | `eval(model, optimizer)` |
+{: .compare}
 
 `@ModuleInfo`는 하위 층을 `Module`의 파라미터 트리에 등록하고, 나중에 양자화처럼 층을 다른 층으로 바꿔 끼울 수 있게 해 준다. 은닉 크기 8, 학습률 0.5는 Python 글과 다르다. 초기값에 따라 학습이 덜 될 수 있으니, 손실이 줄지 않으면 시드나 은닉 크기를 바꿔 본다.
 

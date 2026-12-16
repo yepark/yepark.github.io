@@ -107,6 +107,13 @@ func fetchUsers(ids: [Int]) async throws -> [User] {
 
 `withThrowingTaskGroup`의 자식이 오류를 던져도 그 오류는 그룹 결과를 꺼낼 때 관찰된다. `for try await`가 오류를 받으면 그룹 스코프를 빠져나가며 아직 끝나지 않은 자식은 취소된다. 그룹 함수는 모든 자식이 끝난 뒤에만 반환한다.
 
+1. **자식 오류** 자식이 던진 오류는 그룹 결과를 꺼낼 때 관찰된다
+2. **`for try await`가 오류를 받았나?**
+   - 아니오: 완료되는 순서대로 결과를 계속 받는다
+   - 예: 그룹 스코프를 빠져나가며 아직 끝나지 않은 자식은 취소된다
+3. **반환** 그룹 함수는 모든 자식이 끝난 뒤에만 반환한다
+{: .logic-flow data-title="TaskGroup에서 오류가 전파되는 흐름"}
+
 취소된 자식이 빨리 멈추려면 내부 작업도 취소 상태를 확인해야 한다.
 
 ```swift
@@ -172,6 +179,14 @@ func processLimited(
 
 이 구현은 한 결과를 소비할 때 하나만 추가하므로 대기 중인 자식 수를 `limit` 이하로 유지한다. `precondition`은 잘못된 프로그래머 입력을 즉시 중단한다. 사용자 입력으로 받은 limit이라면 API 경계에서 오류로 처리하는 편이 적합하다. 반환 배열은 완료 순서이며 입력 순서가 아니다.
 
+1. **처음 채우기** `min(limit, values.count)`개만 `addTask`로 추가한다
+2. **결과 받기** `group.next()`로 완료된 결과 하나를 `results`에 넣는다
+3. **아직 추가하지 않은 값이 남았나?**
+   - 있다: 다음 작업 하나를 추가하고 2단계로 돌아간다
+   - 없다: 더 추가하지 않고 `group.next()`가 `nil`이 될 때까지 남은 결과를 받는다
+4. **결과** 대기 중인 자식 수는 `limit` 이하로 유지되고, 반환 배열은 완료 순서다
+{: .logic-flow data-title="processLimited가 동시 실행 수를 제한하는 흐름"}
+
 본문의 `Output`과 `process`는 앱에서 정의할 타입·작업이다. 외부 서버 없이 실행할 수 있도록 `Int`를 두 배로 만드는 [전체 예제]({{ "/assets/examples/swift/limited-tasks.swift" | relative_url }})를 제공한다. Swift 6.0.3의 Swift 6 모드에서 양수 제한과 빈 입력을 실행했다.
 
 ```bash
@@ -195,6 +210,7 @@ empty input: []
 | 각 작업의 반환형이 서로 다름 | `async let` |
 | 같은 반환형을 완료 순서대로 처리 | TaskGroup |
 | 동시 실행 개수를 직접 제한 | TaskGroup |
+{: .compare}
 
 ## 주요 API
 
@@ -216,6 +232,7 @@ empty input: []
 - 동적 개수의 동일한 작업은 TaskGroup으로 관리한다.
 - 그룹 결과는 완료 순서로 나오므로 입력 순서가 필요하면 직접 보존한다.
 - 작업이 아주 많으면 동시 실행 수를 제한한다.
+{: .summary}
 
 ## 다음 편
 

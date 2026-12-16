@@ -346,6 +346,16 @@ button.action(for: "action")?()
 {: .note }
 Swift 렌더러의 `MessageProcessor`는 기본값이 `ValidationConfig.relaxed`다. 소스 주석에 따르면 이 설정은 카탈로그에 없는 부품을 메시지 단계에서 거절하지 않고 받아 둔다. 그 부품이 화면 트리에 걸리면 위처럼 `UNKNOWN_COMPONENT_TYPE` 오류를 보내고 빈칸으로 그린다. 받는 단계에서부터 엄격하게 막고 싶으면 `validationConfig: .strict`를 넘길 수 있다. `.strict`로는 실행해 보지 않았다.
 
+기본 설정에서 모르는 부품이 처리되는 순서는 이렇다.
+
+1. **메시지 수신** `updateComponents`로 `hello` 자리에 `RunScript` 부품이 들어온다
+2. **메시지 단계** `ValidationConfig.relaxed`는 카탈로그에 없는 부품을 거절하지 않고 받아 둔다
+3. **그 부품이 카탈로그에 있나?** 화면 트리에 걸릴 때 확인한다
+   - 있다: 앱의 SwiftUI 부품으로 그린다
+   - 아니오: 그 자리를 빈칸으로 그리고, 에이전트에게 `UNKNOWN_COMPONENT_TYPE` `error` 메시지를 보낸다
+4. **결과** `code`에 무엇을 적든 실행할 길이 없다. 무엇을 그릴 수 있는지는 앱이 등록한 카탈로그가 정한다
+{: .logic-flow data-title="카탈로그에 없는 부품을 받았을 때의 흐름"}
+
 ## 앱에 넣기
 
 ### 패키지 추가
@@ -381,6 +391,7 @@ targets: [
 | `BasicCatalog` | 기본 카탈로그의 스키마와 함수 |
 | `A2UISwiftUI` | `Surface` 뷰 같은 SwiftUI 연결부 |
 | `BasicCatalogSwiftUI` | 기본 카탈로그 부품의 SwiftUI 구현 |
+{: .compare}
 
 README에 따르면 SwiftUI를 쓰지 않는 타깃은 `A2UISwiftCore`와 `BasicCatalog`만 받아도 된다.
 
@@ -512,6 +523,7 @@ A2UI는 아직 빠르게 바뀌는 중이다. 2026-11-26 기준 저장소의 `sp
 - 카탈로그에 없는 부품은 그려지지 않고 `UNKNOWN_COMPONENT_TYPE` 오류가 에이전트로 간다.
 - SwiftUI에서는 `MessageProcessor`로 메시지를 처리하고 `Surface(viewModel:catalogs:)`로 그린다.
 - A2UI는 통로를 정하지 않는다. A2A, MCP, AG-UI, WebSocket 등 어디에든 실을 수 있다.
+{: .summary}
 
 ## 함께 읽기
 

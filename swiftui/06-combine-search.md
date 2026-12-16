@@ -87,6 +87,25 @@ final class SearchModel: ObservableObject {
 
 `catch`는 한 검색의 내부에 있다. 오류를 화면 상태 `.failed`로 바꾼 뒤에도 바깥 `$query` 구독은 다음 입력을 받을 수 있다. 같은 검색어로 다시 시도하는 버튼을 추가하려면 별도 재시도 입력을 연결한다. 현재 코드는 정리한 검색어가 같으면 요청을 건너뛴다.
 
+`SearchModel`의 파이프라인이 검색어 하나를 처리하는 순서는 이렇다.
+
+1. **정리** `$query`가 보낸 문자열의 앞뒤 공백을 제거한다
+2. **이전과 같은 검색어인가?**
+   - 같음: `removeDuplicates`가 건너뛰고 요청하지 않는다
+   - 다름: 다음 단계로
+3. **빈 검색어인가?**
+   - 예: `.idle`을 보낸다
+   - 아니오: 먼저 `.loading`을 보내고 다음 단계로
+4. **대기와 요청** 300ms를 기다린 뒤 `search(term)`을 호출하고 응답을 메인 큐로 받는다
+5. **그사이 새 검색어가 들어왔나?**
+   - 예: `switchToLatest`가 이전 대기와 요청을 취소한다
+   - 아니오: 다음 단계로
+6. **요청이 실패했나?**
+   - 예: `.failed("검색에 실패했습니다.")`로 바꾸고 바깥 구독은 유지된다
+   - 아니오: `.results`를 보낸다
+7. **화면 상태** `sink`가 `state`에 쓰고 `body`가 목록, 로딩 또는 오류 문구를 그린다
+{: .logic-flow data-title="검색어 하나가 화면 상태가 되는 흐름"}
+
 `AnyPublisher`는 내부 연산자 타입을 숨기되 보내는 값과 오류 타입을 유지한다. 모델에서 반환하는 내부 Publisher는 실패를 화면 상태로 바꿨으므로 `Failure == Never`다. 구독은 모델이 보관한다. `sink`가 모델을 강하게 잡으면 `모델 → 구독 → 클로저 → 모델`로 참조가 이어지므로 `[weak self]`를 사용한다.
 
 다음 가짜 서비스는 `sw`에 700ms, 나머지에 100ms 뒤에 응답한다. `error`를 입력하면 오류를 보낸다. 응답 준비는 백그라운드에서 실행한다. 시작과 취소를 기록해서 화면 출력이 바뀌지 않는 이유를 확인한다.
@@ -259,6 +278,7 @@ swiftc -swift-version 6 SearchModel.swift DemoSearch.swift main.swift -o search-
 | 검색어마다 잠시 기다렸다가 비동기 API 한 번 호출 | `.task(id:)`, `Task.sleep`, `async/await` |
 | 이미 Publisher를 받거나 여러 입력 스트림을 합침 | Combine으로 값의 흐름을 처리 |
 | iOS 16 이하 지원 또는 기존 Combine 모델을 화면에 연결 | `ObservableObject`와 `@StateObject` 또는 `@ObservedObject` |
+{: .compare}
 
 `.task(id: 정리한검색어)`에 작업을 달면 ID가 바뀌거나 화면이 사라질 때 SwiftUI가 이전 작업의 취소를 요청한다. 취소는 협력적이다. 서비스에서 결과를 받았더라도 상태를 쓰기 전에 `Task.checkCancellation()`으로 확인해야 한다. 사용자 입력 때문에 취소된 경우에는 실패 문구를 표시하지 않는다. Combine의 `switchToLatest`와 `.task(id:)` 모두 최신 입력만 화면에 반영하는 데 쓸 수 있다. [Apple · task(id:)](https://developer.apple.com/documentation/swiftui/view/task(id:name:priority:file:line:_:)) · [Apple · Task](https://developer.apple.com/documentation/swift/task)
 

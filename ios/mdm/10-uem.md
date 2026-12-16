@@ -147,6 +147,16 @@ Windows에도 관리 기능이 운영체제에 들어 있다. Microsoft 문서�
 
 관리 통신은 **OMA-DM**이라는 표준을 따른다. OMA-DM(Open Mobile Alliance Device Management)은 원래 휴대폰 관리를 위해 만든 업계 표준 프로토콜이고, Windows는 **OMA DM v1.2**를 쓴다. Microsoft 문서에 따르면 기기의 DMClient가 HTTPS로 서버와 통신하고, 메시지는 **SyncML**이라는 XML 형식이다. 세션은 기기가 시작한다. 정해진 일정에 따라 DMClient가 실행되어 서버에 접속하거나, 서버가 보낸 트리거 메시지를 받고 접속한다. 그 뒤 서버가 `Get`, `Replace`, `Add`, `Delete`, `Exec` 같은 명령을 보내고 기기가 결과를 돌려준다. "서버는 신호만 주고 기기가 접속해 할 일을 가져간다"는 큰 틀은 Apple MDM과 닮았다.
 
+OMA-DM 세션 하나가 지나가는 순서는 이렇다.
+
+1. **무엇이 세션을 여나?**
+   - 일정: 정해진 일정에 따라 DMClient가 실행된다
+   - 트리거: 서버가 보낸 트리거 메시지를 받는다
+2. **서버 접속** 기기의 DMClient가 HTTPS로 서버에 접속한다. 메시지는 SyncML XML이다
+3. **명령 수신** 서버가 `Get`, `Replace`, `Add`, `Delete`, `Exec` 같은 명령을 보낸다
+4. **결과 반환** 기기가 결과를 서버에 돌려준다
+{: .logic-flow data-title="Windows OMA-DM 세션 흐름"}
+
 명령이 무엇을 바꾸는지는 **CSP(Configuration Service Provider)**가 정한다. CSP는 Windows 설정을 나무 모양 주소로 열어 둔 창구다. 예를 들어 Microsoft 문서의 Policy CSP 주소는 이런 모양이다.
 
 - 기기 전체 정책 설정: `./Device/Vendor/MSFT/Policy/Config/AreaName/PolicyName`
@@ -306,6 +316,7 @@ Windows 쪽은 출발점이 공식으로 나와 있다. Microsoft는 BitLocker, 
 - 규정 준수 결과는 ID 서비스로 넘어가 **조건부 액세스**의 판단 근거가 된다. Intune에서 정책 미할당 기기의 기본값이 "준수"라는 점에 주의한다.
 - 기기 소유 모델(업무 전용, COPE, BYOD, CYOD)이 정책 설계의 큰 기준이고, 각 OS는 "개인 기기는 업무 영역만"을 각자의 방식(사용자 등록, 업무 프로필, Entra 등록과 MAM)으로 구현한다.
 - 한 기기에는 관리 주체를 하나만 둔다. Apple, Windows, NIST 문서가 모두 이 제약을 적고 있다.
+{: .summary}
 
 ## 다음 편 예고
 

@@ -175,6 +175,7 @@ ABM·ASM이 기기를 MDM 서버에 넘기려면, 먼저 그 서버를 등록해
 4. MDM 서버가 만든 **공개 키 인증서** 파일을 올린다.
 5. **서비스 토큰을 내려받는다(Download Service Token).**
 6. 그 토큰을 MDM 서버에 올린다.
+{: .steps}
 
 [기기 관리 서비스 소개](https://support.apple.com/guide/business/intro-to-device-management-services-axm659f6bd48/web) 문서에 따르면 공개 키 인증서는 `.pem` 또는 `.der`이고, 서버마다 따로 하나씩 필요하다. 서비스 토큰은 그 공개 키로 암호화돼 내려오므로 해당 서버만 열 수 있다. 토큰 안의 자격 증명으로 서버가 기기 목록을 받는 과정은 [2편의 DEP API]({{ '/ios/mdm/enrollment/' | relative_url }})에서 다뤘다.
 
@@ -415,6 +416,17 @@ ABM·ASM은 MDM 서버용 DEP API와 별도로, **기관이 직접 쓰는 API**�
 3. 어설션을 `https://account.apple.com/auth/oauth2/token`에 보내 **액세스 토큰**을 받는다.
 4. 액세스 토큰은 **1시간** 뒤 만료된다. 1시간마다, 그리고 `401` 응답을 받을 때마다 새로 받는다.
 
+토큰을 다시 받는 시점까지 넣어 흐름으로 보면 이렇다.
+
+1. **API 계정과 개인 키** 포털에서 API 계정을 만들고 개인 키(`.pem`)를 내려받는다. 키는 한 번만 만들어진다
+2. **클라이언트 어설션** 그 키로 ES256 서명한 JWT를 만든다. 만료 시각은 발급 시각부터 180일을 넘을 수 없다
+3. **액세스 토큰 받기** 어설션을 토큰 주소로 보내 액세스 토큰을 받는다
+4. **1시간이 지났거나 `401` 응답을 받았나?**
+   - 예: 3단계로 돌아가 액세스 토큰을 새로 받는다
+   - 아니오: 다음 단계로
+5. **API 호출** 액세스 토큰으로 `GET /v1/orgDevices` 같은 요청을 보낸다
+{: .logic-flow data-title="API 인증과 토큰 갱신 흐름"}
+
 {: .note }
 DEP API([2편]({{ '/ios/mdm/enrollment/' | relative_url }}))는 **MDM 서버**가 서버 토큰으로 "내게 배정된 기기"를 다루는 API다. Apple Business API·ASM API는 **기관**이 API 계정으로 "기관 전체의 기기와 배정"을 다루는 API다. 주체가 다르다.
 
@@ -450,6 +462,7 @@ DEP API([2편]({{ '/ios/mdm/enrollment/' | relative_url }}))는 **MDM 서버**�
 - 관리형 Apple 계정은 도메인 확인 → 페더레이션 → 디렉터리 동기화 순서로 회사 IdP와 연결한다.
 - ASM은 SIS·SFTP·OneRoster로 학생 명부를 가져와 계정과 수업을 만들고, Classroom·Schoolwork·공유 iPad를 지원한다.
 - 기관은 OAuth로 인증하는 Apple Business API·ASM API로 기기 목록과 배정을 자동화할 수 있다.
+{: .summary}
 
 ## 다음 편
 

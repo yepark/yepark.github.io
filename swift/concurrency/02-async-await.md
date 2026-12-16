@@ -98,6 +98,20 @@ func fetchUser(from url: URL) async throws -> User {
 }
 ```
 
+`fetchUser(from:)`는 세 가지를 차례로 확인한다.
+
+1. **응답을 받았나?**
+   - 실패: 네트워크 오류가 `throw`된다
+   - 성공: `data`와 `response`를 받는다
+2. **HTTP 상태가 정상인가?**
+   - 아니오: `HTTPURLResponse`가 아니거나 `200..<300` 밖이면 `APIError.invalidResponse`를 던진다
+   - 예: 다음 단계로
+3. **JSON이 모델과 맞는가?**
+   - 아니오: 디코딩 오류가 `throw`된다
+   - 예: `User`를 반환한다
+4. **호출자** 던져진 오류는 모두 호출자가 한곳에서 처리한다
+{: .logic-flow data-title="fetchUser가 응답을 검사하는 흐름"}
+
 네트워크 오류와 디코딩 오류는 모두 `throw`되어 호출자가 한곳에서 처리할 수 있다.
 
 ```swift
@@ -156,6 +170,8 @@ let notices = try await fetchNotices()
 차례로: 2.1초
 async let: 1.1초
 ```
+
+{% include viz/bars.html title="1초씩 걸리는 두 작업을 기다린 시간" data="차례로:2.1|async let:1.1" unit="초" note="Task.sleep으로 대기, macOS 27.2.1, Swift 6.4.2" %}
 
 차례로 부르면 두 시간을 더한 만큼, 함께 시작하면 긴 쪽 하나만큼 걸린다. 함께 시작하는 코드는 이렇다.
 
@@ -304,6 +320,14 @@ func requestToken(after seconds: Double) async throws -> String {
 
 `onCancel`은 continuation이 만들어지기 전에도 불릴 수 있다. 그래서 결과가 먼저 오면 `.done`에 담아 두었다가 `set`에서 재개한다. `resume`은 락을 푼 뒤에 부른다. `Mutex`는 iOS 18과 macOS 15부터 쓸 수 있다.
 
+1. **모이기** 완료 콜백과 `onCancel`이 모두 `once.finish`를 부른다
+2. **지금 상태가 무엇인가?**
+   - `.waiting`: continuation이 아직 없으므로 결과를 `.done`에 담아 둔다. 이후 `set`에서 재개한다
+   - `.ready`: `.finished`로 바꾸고 continuation을 꺼낸다
+   - `.done`·`.finished`: 이미 처리됐으므로 아무것도 하지 않는다
+3. **재개** 락을 푼 뒤 `resume`을 부른다. 완료와 취소 가운데 먼저 온 쪽만 재개한다
+{: .logic-flow data-title="OneShot이 한 번만 재개하는 흐름"}
+
 1초 걸리는 요청을 세 가지로 돌렸다.
 
 ```text
@@ -354,6 +378,7 @@ func displayName(first: String, last: String) -> String {
 - `await` 전후의 코드 순서는 유지되지만 같은 스레드에서 재개된다고 가정하지 않는다.
 - 의존하는 작업은 순서대로 기다리고, 독립 작업만 함께 실행한다.
 - 콜백 API는 checked continuation으로 연결하되 정확히 한 번 재개한다. 두 번 재개하면 종료되고, 재개하지 않으면 취소해도 끝나지 않는다.
+{: .summary}
 
 ## 다음 편
 

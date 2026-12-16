@@ -64,6 +64,7 @@ did:ion:EiAnKD8-jfdd0MDcZUjAbRgaThBrMxPTFOxcnfJhI7Idrw
 | `did:ion` | Bitcoin 블록체인 | Microsoft가 개발에 참여. 오프라인 생성 가능. Microsoft Entra Verified ID에서는 선택 항목에서 빠졌다 |
 | `did:ethr` | Ethereum | 스마트 컨트랙트로 관리 |
 | `did:peer` | 없음 | 두 주체 사이에서만 유효한 P2P DID |
+{: .compare}
 
 ## DID Document
 
@@ -193,6 +194,18 @@ Verifier:
 
 이 흐름은 Holder가 본인의 학위 증명서를 직접 제출하는 예다. 누가 누구를 대신해 제시할 수 있는지는 서비스의 정책이 정한다. 검증자는 서명 외에 발급자를 신뢰할 수 있는지, 필요한 경우 폐지 상태를 확인한다. DID Document 조회만으로는 폐지 여부를 알 수 없다.
 
+검증자가 VP를 받은 뒤 확인하는 순서는 이렇다.
+
+1. **VP 수신** Holder가 지갑에서 VC를 골라 VP를 만들고 서명해 제출한다
+2. **VP의 Holder 서명이 맞나?** Holder의 DID Document에서 공개 키를 조회해 검증한다
+   - 성공: 다음 단계로
+3. **VC의 Issuer 서명이 맞나?** Issuer의 DID Document에서 공개 키를 조회해 검증한다
+   - 성공: 다음 단계로
+4. **기간과 상태** 발급일, 만료일, 폐기 여부를 확인한다. DID Document 조회만으로는 폐지 여부를 알 수 없다
+5. **제출한 사람이 이 VC를 제시할 권한이 있나?** 누가 누구를 대신해 제시할 수 있는지는 서비스 정책이 정한다
+6. **발급자 신뢰** 서명 외에 발급자를 신뢰할 수 있는지 확인한다
+{: .logic-flow data-title="Verifier가 VP를 검증하는 흐름"}
+
 ## 선택적 공개
 
 나이 확인이 필요한 서비스에는 운전면허 VC 전체 대신 필요한 속성만 보낼 수 있다. **선택적 공개(Selective Disclosure)**는 발급자가 공개할 수 있게 만든 속성 중에서 제출할 항목을 고르는 방식이다. 예를 들어 발급자가 `age_over_19: true`라는 속성에 서명했다면 그 값만 공개할 수 있다.
@@ -200,6 +213,15 @@ Verifier:
 **SD-JWT(Selective Disclosure for JSON Web Tokens)**에서 발급자는 JSON 객체의 속성 하나마다 `[무작위 salt, 이름, 값]` 배열을 만든다. 이 배열의 UTF-8 바이트를 Base64url로 인코딩한 공개 자료를 **Disclosure**라고 한다. 발급자는 Disclosure를 해시한 값을 JWT에 담아 서명하고, 서명된 토큰과 각 Disclosure를 보유자에게 전달한다.
 
 보유자는 서명된 토큰과 공개할 속성의 Disclosure만 검증자에게 보낸다. 검증자는 서명을 확인하고, 받은 Disclosure의 해시가 서명된 목록에 포함되는지 확인한다. 감춘 속성의 salt는 보내지 않는다. 속성별로 독립적인 무작위 salt가 있어야 후보가 적은 나이나 참·거짓 값도 추측하기 어렵다.
+
+1. **Disclosure 생성** 발급자가 속성마다 `[무작위 salt, 이름, 값]` 배열을 만들고 Base64url로 인코딩한다
+2. **발급** Disclosure의 해시를 JWT에 담아 서명하고, 토큰과 각 Disclosure를 보유자에게 전달한다
+3. **제출** 보유자는 서명된 토큰과 공개할 속성의 Disclosure만 보낸다
+4. **서명이 맞나?** 검증자가 토큰의 서명을 확인한다
+5. **받은 Disclosure의 해시가 서명된 목록에 있나?**
+   - 있다: 공개한 속성이 발급자가 서명한 값으로 확인된다
+6. **결과** 감춘 속성은 salt가 없어 추측하기 어렵다
+{: .logic-flow data-title="SD-JWT 선택적 공개 흐름"}
 
 발급자가 정확한 생년월일만 넣었다면 SD-JWT의 선택적 공개만으로 나이 조건을 새로 증명할 수는 없다. 이 경우 발급자가 나이 조건 자체를 속성으로 넣거나, 별도로 조건을 증명할 수 있는 방식이 필요하다.
 
@@ -213,6 +235,7 @@ Verifier:
 | 선택적 공개 | 인증서의 일부 필드만 제시하는 표준 기능은 없음 | SD-JWT 등 선택적 공개를 지원하는 증명 방식 필요 |
 | 주요 용도 | TLS와 전자서명의 키·주체 연결 | 식별자 해석과 디지털 속성 증명 |
 | 표준 | IETF RFC 5280 | W3C DID Core, VC Data Model |
+{: .compare}
 
 TLS 인증서를 DID로 대체하는 것이 아니다. 서버 인증은 여전히 X.509가 적합하다. DID와 VC는 사람·조직·기기의 속성 증명에 맞는 도구다.
 

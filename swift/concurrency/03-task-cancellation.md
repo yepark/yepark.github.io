@@ -120,6 +120,8 @@ func makeThumbnails(_ images: [Image]) async throws -> [Thumbnail] {
 확인 있음: 취소됨, 0.06초
 ```
 
+{% include viz/bars.html title="0.05초 뒤 취소한 계산이 끝난 시간" data="확인 없음:0.22|확인 있음:0.06" unit="초" note="100만 번마다 Task.checkCancellation 호출, macOS 27.2.1, Swift 6.4.2" %}
+
 확인하지 않은 쪽은 `cancel()`을 불러도 아무 일이 없었고, 필요 없는 계산을 끝까지 했다. 이 글의 출력은 macOS 27.2.1에서 Swift 6.4.2의 Swift 6 모드로 2026년 12월 15일에 실행한 결과다.
 
 ## 검색 입력 디바운스 예제
@@ -182,6 +184,16 @@ final class SearchModel {
 
 새 입력이 오면 이전 Task를 취소한다. 300ms 안에 새 입력이 들어오면 `Task.sleep`이 `CancellationError`를 던져 네트워크 요청까지 가지 않는다. 요청 API가 취소를 지원하면 실행 중인 네트워크 작업에도 취소가 전달될 수 있다.
 
+1. **이전 검색 취소** `searchTask?.cancel()`을 부르고 새 `requestID`를 최신 식별자로 보관한다
+2. **300ms 안에 새 입력이 왔나?**
+   - 예: `Task.sleep`이 `CancellationError`를 던져 네트워크 요청까지 가지 않는다
+   - 아니오: `requestSearch(text)`로 검색한다
+3. **검색이 성공했나?**
+   - 성공: `Task.checkCancellation()`을 거쳐 최신 식별자와 같을 때만 `results`에 넣는다
+   - 실패: 취소되지 않았고 최신 요청일 때만 `results`를 비운다
+4. **결과** 이전 요청이 늦게 끝나도 최신 검색의 결과를 덮거나 지우지 않는다
+{: .logic-flow data-title="SearchModel의 검색 한 번이 지나가는 흐름"}
+
 `requestSearch`는 생성할 때 전달하는 검색 함수다. 예를 들어 `SearchModel(requestSearch: service.search)`처럼 실제 서비스와 연결한다. 이렇게 분리하면 화면 상태 관리와 서버 통신을 따로 시험할 수 있다.
 
 ### 취소와 최신 결과 보장은 다른 문제다
@@ -194,6 +206,7 @@ final class SearchModel {
 | 2 | “스위프트” 검색 B 시작 | A 취소 요청, 최신 식별자를 B로 교체 |
 | 3 | B 성공 | 화면에 B 결과 표시 |
 | 4 | A가 뒤늦게 성공하거나 실패 | B 결과를 덮거나 지우지 않음 |
+{: .compare}
 
 `cancel()`은 A가 즉시 멈췄다고 보장하지 않는다. 그래서 성공 경로에는 취소 검사와 식별자 확인을, 실패 경로에도 최신 요청 확인을 둔다. 네트워크 라이브러리는 취소를 `CancellationError`가 아닌 `URLError.cancelled` 같은 자체 오류로 알릴 수 있다. `catch is CancellationError`만 처리하고 나머지 오류에서 무조건 결과를 지우면 이전 요청의 실패가 최신 화면을 비울 수 있다.
 
@@ -309,6 +322,7 @@ detached Task는 생성한 곳의 actor 격리와 task-local 문맥을 이어받
 - 긴 작업은 `Task.checkCancellation()` 또는 `Task.isCancelled`로 반응한다.
 - 이전 작업을 취소해도 늦은 응답은 올 수 있다. 결과를 넣기 전에 최신 요청인지 확인한다.
 - `Task.detached`는 문맥과 격리를 끊어야 할 때만 제한적으로 사용한다.
+{: .summary}
 
 ## 다음 편
 

@@ -56,6 +56,15 @@ final class ProfileViewModel {
 
 `load()`가 네트워크 응답을 기다리는 동안 MainActor를 계속 붙잡는 것은 아니다. `await`에서 Task가 중단되고 MainActor는 다른 UI 작업을 실행할 수 있다. 응답 뒤의 `name` 변경은 다시 MainActor에 격리된 상태에서 실행된다.
 
+1. **로딩 시작** `isLoading = true`로 바꾸고 `defer`에 되돌리는 코드를 둔다
+2. **응답 기다리기** `await`에서 Task가 중단되고 MainActor는 다른 UI 작업을 실행할 수 있다
+3. **응답 결과는?**
+   - 성공: 다시 MainActor에 격리된 상태에서 `name`을 바꾼다
+   - 취소: `CancellationError`면 화면이 사라진 경우이므로 오류 문구를 띄우지 않는다
+   - 실패: `errorMessage`에 오류 설명을 넣는다
+4. **로딩 끝** `defer`가 `isLoading = false`로 되돌린다
+{: .logic-flow data-title="ProfileViewModel.load의 흐름"}
+
 ## 격리 밖에서 호출하면 await가 필요하다
 
 MainActor에 격리되지 않은 코드에서 ViewModel을 사용하면 actor 경계를 건너야 한다.
@@ -143,6 +152,7 @@ nonisolated func concurrentSum() async -> Int {
 | `heavySum()`을 바로 부르기 | 510ms | 500ms |
 | `await plainAsyncSum()` | 16ms | 508ms |
 | `await concurrentSum()` | 18ms | 15ms |
+{: .compare}
 
 세 번씩 돌렸고 첫 번째 값을 적었다. 막힌 줄은 세 번 모두 500ms 안팎, 나머지는 모두 35ms 이하였다.
 
@@ -157,6 +167,17 @@ nonisolated func concurrentSum() async -> Int {
 Xcode 27.2가 새 Swift 프로젝트를 만들 때 쓰는 틀에는 Approachable Concurrency(`SWIFT_APPROACHABLE_CONCURRENCY`)가 `YES`로 들어 있고, 이 설정이 위 옵션을 함께 켠다. 오래된 프로젝트에서 잘 되던 코드를 새 프로젝트로 옮기면 화면이 끊길 수 있다는 뜻이다.
 
 그래서 무거운 계산을 서비스로 옮기는 것만으로는 부족하다. 계산하는 함수에 `@concurrent`를 붙이면 두 설정 모두에서 메인이 막히지 않았다.
+
+메인 액터의 Task에서 부른 계산 함수가 메인을 막는지는 이렇게 갈린다.
+
+1. **함수에 `@concurrent`가 있나?**
+   - 예: 호출한 쪽과 상관없이 동시 실행기에서 돈다. 두 설정 모두 메인이 막히지 않았다
+   - 아니오: 다음 단계로
+2. **`NonisolatedNonsendingByDefault`가 켜져 있나?**
+   - 예: 격리를 적지 않은 async 함수가 부른 쪽의 actor에서 실행된다. 메인에서 돌아 508ms 막혔다
+   - 아니오: 기본 설정에서는 16ms로 메인이 막히지 않았다
+3. **결론** 무거운 계산을 서비스로 옮기는 것만으로는 부족하고, 계산하는 함수에 `@concurrent`를 붙인다
+{: .logic-flow data-title="async 계산 함수가 실행되는 곳"}
 
 전체 코드는 [main.swift](/assets/examples/swift/main-actor-blocking/main.swift)에 있다. 두 설정은 이렇게 나눠 돌린다.
 
@@ -211,6 +232,7 @@ detached task는 MainActor 문맥을 이어받지 않는다. UI 상태를 변경
 - MainActor의 async 함수도 `await` 중에는 다른 UI 작업에 실행 기회를 준다.
 - MainActor에서 만든 `Task { }`는 actor 문맥을 이어받으므로 CPU 작업을 자동으로 백그라운드로 보내지 않는다.
 - 무거운 계산은 별도 서비스로 분리하고 `@concurrent`를 붙인 뒤, 결과만 UI 격리 영역으로 가져온다.
+{: .summary}
 
 ## 다음 편
 

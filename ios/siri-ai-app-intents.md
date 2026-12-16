@@ -169,6 +169,7 @@ struct MemoEntity: AppEntity {
 | `entities(matching:)` | 사용자가 표현한 검색 문자열 | 일치하는 후보들 |
 | `entities(for:)` | 이미 선택되거나 저장된 ID들 | 지금 존재하는 해당 항목들 |
 | `suggestedEntities()` | 선택 화면의 초기 후보 요청 | 앱이 제안할 항목들 |
+{: .compare}
 
 이 예제의 Query는 `EntityStringQuery`를 채택한다. `EntityQuery`가 ID 기반 조회를 담당하고, `EntityStringQuery`가 문자열 검색을 더한다. 직접 작성한 문자열 검색이 자동으로 의미 검색 모델이 되는 것은 아니다. 예제는 제목에 문자열이 포함됐는지 검사한다. 두 프로토콜은 [EntityQuery](https://developer.apple.com/documentation/appintents/entityquery), [EntityStringQuery](https://developer.apple.com/documentation/appintents/entitystringquery) 문서에서 구분할 수 있다.
 
@@ -219,6 +220,20 @@ struct ReadMemoIntent: AppIntent {
 ```
 
 `MemoStore.read(id:)`는 같은 actor 호출 안에서 존재 여부와 현재 접근 규칙을 검사하고 본문을 반환한다. Query에도 같은 접근 규칙을 적용해 볼 수 없는 메모를 후보로 노출하지 않는다. 후보 검색과 실제 실행 사이에는 시간이 있으므로 두 검사 모두 필요하다. 예제의 `deniedIDs`는 이 차이를 보여 주는 메모리상의 규칙이며 실제 계정 인증을 구현한 코드는 아니다.
+
+위 실행 결과를 `ReadMemoIntent`가 따라가는 순서로 보면 이렇다.
+
+1. **후보 검색** ‘여행’으로 찾으면 `memo-001`, `memo-002` 두 후보가 나온다
+2. **선택** 사용자가 고른 `memo-002`의 ID가 `MemoEntity`에 담긴다
+3. **실행 시 재조회** `perform()`이 `MemoStore.shared.read(id: memo.id)`로 현재 레코드를 다시 읽는다
+4. **그 ID의 메모가 아직 있나?**
+   - 아니오: 존재하지 않는 항목 오류로 끝난다. 제목이 같은 `memo-001`로 대체하지 않는다
+   - 예: 다음 단계로
+5. **지금 접근할 수 있나?**
+   - 아니오: 접근이 철회됐으면 저장 서비스가 거부한다
+   - 예: 다음 단계로
+6. **결과** `ReturnsValue<String>`으로 본문을 반환한다
+{: .logic-flow data-title="ReadMemoIntent가 선택한 메모를 읽는 흐름"}
 
 `ReturnsValue<String>`은 본문을 후속 단축어가 사용할 값으로 반환한다. 앞의 `ProvidesDialog`처럼 말할 문장을 제공하는 것과 반환 데이터는 역할이 다르다. 본문 전체를 음성으로 읽을지, 미리보기만 표시할지는 기능 요구에 맞춰 정한다.
 
@@ -288,6 +303,7 @@ Intent: 어떤 메모를 요약할지 입력 받음
 | 삭제한 메모가 계속 후보에 보임 | 인덱스 갱신과 실행 시 재조회 |
 | 화면 버튼은 되는데 Intent는 실패 | UI 객체에 대한 의존, 인증·저장소 초기화 차이 |
 | 기본 단축어는 되는데 최신 Siri 연동은 안 됨 | 해당 기능의 OS·SDK·언어·제공 조건 |
+{: .compare}
 
 한 번에 ‘Siri가 안 된다’고 묶으면 원인을 좁힐 수 없다. Query를 코드로 직접 시험하고, 단축어 실행을 확인하고, 그다음 Siri 호출과 최신 기능을 확인하는 순서가 각 경계를 분리하는 데 도움이 된다.
 

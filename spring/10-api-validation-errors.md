@@ -161,8 +161,21 @@ ProblemDetail missing() {
 | 깨진 JSON, 빈 본문, JSON `null` | 400 | `unreadable-body` |
 | `GET /notes/999999` | 404 | `note-not-found` |
 | 잘못된 페이지 번호나 크기 | 400 | `invalid-page` |
+{: .compare}
 
 이 네 가지는 소스 테스트와 실제 HTTP 요청에서 확인했다. `GET /notes/abc`처럼 경로의 숫자 변환이 실패하는 요청은 이 글의 사용자 정의 오류 계약 범위 밖이다. 모든 Spring MVC 오류를 같은 형태로 만들려면 `ResponseEntityExceptionHandler`까지 확장해야 한다.
+
+노트 생성 요청 하나가 어느 응답으로 갈리는지 순서대로 보면 이렇다.
+
+1. **요청 도착** `POST /notes`가 JSON 본문을 보낸다
+2. **JSON을 DTO로 읽을 수 있나?**
+   - 아니오: 깨진 JSON, 빈 본문, JSON `null`이면 `HttpMessageNotReadableException`이 나고 400 `unreadable-body`
+   - 예: 다음 단계로
+3. **`@Valid` 제약 조건을 통과했나?**
+   - 아니오: `MethodArgumentNotValidException`이 나고 400 `invalid-fields`와 `errors` 배열
+   - 예: 다음 단계로
+4. **저장** 노트를 저장하고 `201`과 `Location`을 돌려준다
+{: .logic-flow data-title="노트 생성 요청이 응답으로 갈리는 흐름"}
 
 {: .warning }
 `IllegalArgumentException` 전체를 `400`으로 바꾸지 않는다. 내부 코드의 잘못된 인수도 이 예외를 쓴다. 페이지 입력에는 다음 글의 `InvalidPage`처럼 뜻이 좁은 예외를 둔다. 예외의 `getMessage()`를 그대로 외부에 내보내지 않는다.

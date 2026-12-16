@@ -39,6 +39,7 @@ DivKit은 **서버 주도 UI**를 구현하는 오픈소스 프레임워크다. 
 2. 앱 타깃의 최소 배포 버전을 **iOS 15.0**으로 설정한다. 이 값은 아래 예제를 실행할 때 사용한 설정이다.
 3. **File → Add Package Dependencies**에서 주소로 `https://github.com/divkit/divkit-ios.git`을 넣는다.
 4. 버전 규칙을 **Exact Version**으로 바꾸고 `33.14.0`을 지정한다. 패키지 제품 목록에서 `DivKit`을 앱 타깃에 추가한다.
+{: .steps}
 
 {: .note }
 DivKit 패키지 버전과 최소 iOS 버전은 따로 확인한다. `27.2.0`의 패키지 설정에는 iOS 10.0, 다음 릴리스인 `27.3.0`에는 iOS 11.0이 적혀 있다. 이 글에 쓰는 `33.14.0`의 최소 버전은 iOS 13.0이다. iOS 10.0에서의 실행은 확인하지 않았다. [27.2.0 설정](https://github.com/divkit/divkit-ios/blob/27.2.0/Package.swift) · [27.3.0 설정](https://github.com/divkit/divkit-ios/blob/27.3.0/Package.swift) · [33.14.0 설정](https://github.com/divkit/divkit-ios/blob/33.14.0/Package.swift)
@@ -150,6 +151,17 @@ final class DivCardViewController: UIViewController {
 
 `setSource`가 JSON을 읽어 카드의 레이아웃을 갱신한다. `33.14.0`에서 공개된 Swift API는 `async`이므로 `await`를 붙인다. 예제는 갱신 중 버튼을 잠시 비활성화한다. [33.14.0의 DivView 소스](https://github.com/divkit/divkit-ios/blob/33.14.0/DivKit/Views/DivView.swift)
 
+버튼을 누른 뒤 카드가 바뀌기까지의 순서는 이렇다.
+
+1. **버튼 탭** `showNextCard`가 `showCard(named: "card-next")`를 부른다
+2. **버튼 잠그기** 갱신 중에는 `updateButton.isEnabled = false`
+3. **번들에 JSON 파일이 있나?** `Bundle.main.url(forResource:withExtension:)`
+   - 아니오: `CocoaError(.fileNoSuchFile)`을 던지고 경고창을 띄운다
+   - 예: `Data(contentsOf:)`로 읽는다
+4. **카드 갱신** `await divView.setSource(DivViewSource(kind: .data(data), cardId: "daily-note"))`
+5. **끝** `defer`가 버튼을 다시 활성화한다
+{: .logic-flow data-title="다음 카드 불러오기 버튼의 흐름"}
+
 {: .note }
 예제의 카드 높이는 132포인트로 고정했다. 내용에 맞춰 높이를 정하려면 실제로 카드가 들어갈 너비를 기준으로 `cardSize?.sizeFor(parentViewSize:)`를 사용한다. [DivKit iOS 문서](https://divkit.tech/docs/en/quickstart/ios)
 
@@ -194,6 +206,7 @@ DivKit과 A2UI는 모두 앱이 화면 설명을 데이터로 받는다. 이 예
 - Swift Package Manager에서 `DivKit` 제품을 추가한다.
 - `DivKitComponents`를 만들고 `DivView`가 들어갈 자리를 Swift에서 정한다.
 - DivKit JSON을 `DivViewSource`에 담아 `await divView.setSource(...)`에 넘긴다. 다른 JSON을 같은 뷰에 주면 카드가 갱신된다.
+{: .summary}
 
 다음 단계는 카드의 JSON에 `actions`를 넣어 카드 안의 텍스트나 이미지를 눌렀을 때 동작하게 만드는 것이다. [DivKit 액션 문서](https://divkit.tech/docs/en/concepts/interaction)
 

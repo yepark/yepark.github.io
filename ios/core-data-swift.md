@@ -72,6 +72,7 @@ NSPersistentContainer ← 위 구성 요소를 편리하게 만들어 주는 상
 | `NSFetchRequest` | 조회 요청서 | 필터, 정렬, 개수, 가져올 범위 정의 |
 | `NSFetchedResultsController` | 목록 변경 관찰자 | 조회 결과와 UIKit 목록 연결 |
 | `NSManagedObjectID` | 객체의 안전한 식별자 | 컨텍스트·큐 사이에서 객체 식별 |
+{: .compare}
 
 ## 데이터 모델 만들기
 
@@ -310,6 +311,17 @@ reader count after save: 1
 ```
 
 이 시험은 영구 ID의 배정과 저장 완료가 다름을 확인한다. SQLite 파일의 디스크 지속성이나 마이그레이션을 시험한 것은 아니다.
+
+큐 사이로 객체를 넘기는 순서를 위 결과와 함께 보면 이렇다.
+
+1. **객체 만들기** 새 객체는 임시 object ID를 가질 수 있다
+2. **영구 ID 배정** `obtainPermanentIDs(for:)`는 영구 ID를 배정하지만 객체를 저장하지는 않는다
+3. **원래 컨텍스트를 저장했나?** 부모·자식 구성이면 최종 저장소까지 전달됐는지도 본다
+   - 아니오: 독립된 컨텍스트에서 읽으면 `reader count before save: 0`이다
+   - 예: `reader count after save: 1`로 읽힌다
+4. **ID 전달** 객체 대신 `NSManagedObjectID`를 다른 큐로 넘긴다
+5. **대상 큐에서 다시 가져오기** 대상 `viewContext`의 큐에서 `existingObject(with:)`를 호출한다
+{: .logic-flow data-title="NSManagedObjectID로 객체를 넘기는 흐름"}
 
 ## 백그라운드에서 대량 작업하기
 
@@ -677,6 +689,7 @@ batch request는 context를 우회하므로 변경 병합이나 history 처리�
 8. 대량 작업이 필요할 때 background context를 추가한다.
 9. 큐 사이에는 object ID만 전달한다.
 10. 출시 전 마이그레이션과 오류 복구를 테스트한다.
+{: .steps}
 
 ## 정리
 
@@ -687,6 +700,7 @@ batch request는 context를 우회하므로 변경 병합이나 history 처리�
 - `NSFetchRequest`는 조회 조건과 정렬을 표현한다.
 - 객체를 다른 큐로 직접 넘기지 말고 `NSManagedObjectID`를 사용한다.
 - batch 작업, history, migration은 기본 CRUD를 이해한 뒤 추가한다.
+{: .summary}
 
 
 ## 참고

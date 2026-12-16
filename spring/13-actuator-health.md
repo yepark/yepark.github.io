@@ -31,6 +31,7 @@ Actuator는 앱 상태를 HTTP로 보여 준다. 이 예제에서는 의존 서�
 | --- | --- | --- |
 | 새 요청을 보내도 되는가 | `/actuator/health/readiness` | 503 DOWN |
 | 앱 자체가 살아 있는가 | `/actuator/health/liveness` | 200 UP |
+{: .compare}
 
 외부 의존 서비스 장애를 liveness에 넣으면 외부 장애를 이유로 앱을 다시 시작하게 만들 수 있다. 이 예제는 의존 서비스 상태를 readiness에만 포함한다.
 
@@ -147,6 +148,18 @@ curl -i http://127.0.0.1:8082/actuator/env
 `DOWN`과 `OUT_OF_SERVICE`의 기본 HTTP 매핑은 `503`이다. readiness는 `dependency`의 DOWN을 포함하므로 실패한다. liveness는 외부 의존 상태를 포함하지 않아 UP을 유지한다.
 
 이 설정에서 전체 `/actuator/health`도 장애 시 `503`이다. 전체 상태와 readiness 그룹은 주소와 구성 목적이 다르다. 트래픽 유입 판단에 쓸 그룹 주소를 명시한다.
+
+두 그룹 주소가 다른 응답을 낸 과정을 순서대로 보면 이렇다.
+
+1. **의존 상태 검사** `DependencyHealthIndicator`가 `demo.dependency-up` 값에 따라 `Health.up()` 또는 `Health.down()`을 반환한다
+2. **어느 그룹 주소인가?**
+   - readiness: `readinessState`와 `dependency`를 함께 본다. 다음 단계로
+   - liveness: `livenessState`만 본다. 외부 의존 상태와 관계없이 200 UP
+3. **`dependency`가 DOWN인가?**
+   - 예: readiness는 503 DOWN
+   - 아니오: readiness도 200 UP
+4. **응답 본문** 세부 정보와 구성 요소를 숨겨 최상위 `status`만 보낸다
+{: .logic-flow data-title="readiness와 liveness가 갈리는 흐름"}
 
 ## MockMvc로 공개 범위를 고정한다
 

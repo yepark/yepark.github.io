@@ -546,6 +546,7 @@ for u in app.stream({"docs": docs},
 | `custom` | 노드가 스트림에 직접 보낸 진행 상황 |
 | `messages` | 모델 응답 조각과 호출을 식별하는 메타데이터 |
 | `debug` | 작업 시작과 결과 등 실행 디버깅 정보 |
+{: .compare}
 
 아래 `ex09_stream.py`는 같은 그래프에 모드를 바꿔 적용한다. 여러 모드를 함께 요청했을 때 기본 v1 형식은 모드와 데이터의 튜플을 반환한다. `version="v2"`의 스트림 항목은 `type`, `ns`, `data` 키를 갖는다. [스트리밍 문서](https://docs.langchain.com/oss/python/langgraph/streaming)
 
@@ -735,6 +736,18 @@ GraphRecursionError: Recursion limit of 5 reached without hitting a stop conditi
 ```
 
 첫 실행은 `target=3`에서 정상 종료한다. 두 번째 실행은 남은 단계 수 `RemainingSteps`를 보고 포기 경로로 간다. `Ctx`의 기본값을 쓰려면 이 예제처럼 `context=Ctx()`를 전달한다. 컨텍스트를 아예 주지 않은 실행은 `runtime.context.target`에서 오류가 났다. 마지막 그래프는 반복에서 빠져나갈 길이 없어 `GraphRecursionError`로 끝났다.
+
+`attempt`가 끝날 때마다 `route`가 고르는 순서는 이렇다.
+
+1. **시도** `attempt`가 `tries`를 1 늘린다
+2. **`tries`가 `context.target`에 닿았나?**
+   - 예: `done`으로 가서 정상 종료한다
+   - 아니오: 다음 검사로
+3. **남은 단계 `left`가 2 이하인가?**
+   - 예: `give_up`으로 가서 `tries`를 -1로 두고 끝낸다
+   - 아니오: `again`으로 1단계에 돌아간다
+4. **안전망** 이 분기 밖에서 계속 돌면 `recursion_limit`에 닿아 `GraphRecursionError`가 난다
+{: .logic-flow data-title="route가 반복을 끝내는 흐름"}
 
 {: .tip }
 실무에서는 상태에 성공 여부와 시도 횟수를 두고 정상 종료, 처리 포기, 사람 확인을 분기한다. 그래프 실행 상한은 그 분기 밖에서 실행이 계속되는 경우를 막는다. 모델 호출 시간과 외부 요청 수는 별도로 제한한다.
@@ -955,6 +968,17 @@ RuntimeError: Cannot use Command(resume=...) without checkpointer
 ```
 
 `"(approve 노드 시작)"`이 두 번 찍혔다. 재개할 때 현재 노드의 시작부터 코드가 다시 실행됐기 때문이다. 노드 안에서 승인 전에 데이터를 쓰면 재개 때 그 쓰기가 반복될 수 있다. 승인을 받은 뒤에 외부 작업을 수행하고, 네트워크 재시도에도 같은 요청이 중복 처리되지 않도록 요청 ID를 사용한다. 중단 ID는 실행마다 다를 수 있다. [LangGraph 중단과 재개](https://docs.langchain.com/oss/python/langgraph/interrupts)
+
+1. **첫 실행** `draft`가 초안을 쓰고 `approve` 노드가 시작된다
+2. **멈춤** `interrupt`가 질문과 초안을 `__interrupt__`로 돌려주고, 상태의 `next`는 `approve`로 남는다
+3. **체크포인터가 있나?**
+   - 아니오: 멈춤 표시는 나오지만 `Command(resume=...)`로 재개하면 `RuntimeError`가 난다
+   - 예: 같은 `thread_id`로 `Command(resume={"ok": True})`를 보낸다
+4. **재개** `approve` 노드가 처음부터 다시 실행되고, `interrupt`가 사람의 답을 돌려준다
+5. **`ok`가 참인가?**
+   - 예: `status`를 `sent`로 둔다
+   - 아니오: `status`를 `rejected`로 둔다
+{: .logic-flow data-title="interrupt로 멈췄다가 재개하는 흐름"}
 
 개발 중 특정 노드 앞뒤의 상태를 확인할 때는 `compile(interrupt_before=...)` 또는 `interrupt_after`로 중단점을 지정할 수 있다. 다음 `ex16_breakpoint.py`는 `b` 앞에서 멈춘 뒤 `x`를 바꾸고 `invoke(None, cfg)`로 이어 간다.
 
@@ -1627,6 +1651,7 @@ python -m pytest -q test_first_graph.py
 - 노드는 바뀐 상태 키를 반환한다. 병렬 노드가 같은 키에 쓰면 결과를 합치는 규칙을 선언한다.
 - `updates`로 실행 순서를 확인하고, 체크포인터로 남긴 `thread_id`의 상태를 조회한다.
 - 승인 대기에서 재개하면 중단된 노드가 다시 시작된다. 부수 효과의 중복을 막는 키와 종료 조건을 둔다.
+{: .summary}
 
 ## 다음 편
 

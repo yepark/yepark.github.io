@@ -23,6 +23,14 @@ tags: [iOS, Swift, SwiftUI, Universal-Links]
 
 웹사이트에는 연결을 허락할 앱과 URL 경로를 적는다. 앱에는 연결할 도메인을 등록하고, 받은 URL을 어느 화면으로 보낼지 정한다. 먼저 Swift에서 주소를 확인하는 코드를 실행해 보자.
 
+1. **링크 누르기** 메모 앱에서 `https://notes.example.com/articles/42`를 누른다
+2. **연결된 앱이 설치되어 있나?**
+   - 예: 시스템이 링크를 앱에 넘긴다
+   - 아니오: 기본 브라우저에서 같은 링크를 연다
+3. **앱이 URL 확인** 받은 URL을 어느 화면으로 보낼지 정한다
+4. **글 열기** 앱이 42번 글을 연다
+{: .logic-flow data-title="Universal Link를 눌렀을 때의 흐름"}
+
 ## Swift에서 글 번호를 읽기
 
 예제 앱은 `notes.example.com`의 `/articles/숫자` 경로만 처리한다. `URLComponents`는 전체 주소를 호스트, 경로, 쿼리 같은 부분으로 나눠 준다. 예제의 규칙은 HTTPS, 지정한 호스트, 양의 정수 ID다. 쿼리와 프래그먼트는 이 화면에서 쓰지 않으므로 거절한다.
@@ -56,6 +64,21 @@ enum ArticleLink {
 ```
 
 `percentEncodedPath`는 `%2F`처럼 인코딩된 문자를 원래 문자열에 가깝게 유지한다. 이 예제는 경로에서 ID에 해당하는 부분을 꺼내 숫자 바이트만 있는지 본다. 그래서 `42%2F7`은 한 글의 ID로 들어오지 않는다. 숫자가 너무 커서 `Int`로 바꿀 수 없어도 `nil`을 돌려준다.
+
+`id(from:)`이 주소를 확인하는 순서는 이렇다.
+
+1. **주소 나누기** `URLComponents`가 주소를 호스트, 경로, 쿼리 같은 부분으로 나눈다
+2. **HTTPS이고 호스트가 `notes.example.com`인가?** 사용자, 암호, 포트, 쿼리, 프래그먼트도 없어야 한다
+   - 아니오: `nil`을 돌려준다
+   - 예: 다음 단계로
+3. **경로가 `/articles/`로 시작하나?**
+   - 아니오: `nil`을 돌려준다
+   - 예: 뒷부분을 ID로 꺼낸다
+4. **숫자 바이트만 있고 양의 `Int`로 바뀌나?**
+   - 아니오: `42%2F7`, `0`, 너무 큰 숫자는 `nil`이 된다
+   - 예: 다음 단계로
+5. **결과** 글 번호를 돌려준다
+{: .logic-flow data-title="ArticleLink.id(from:)이 글 번호를 읽는 흐름"}
 
 옆에 `main.swift`를 만든다.
 
@@ -102,6 +125,7 @@ https://other.example.com/articles/42 → 거절
 1. Xcode에서 앱 타깃의 **Signing & Capabilities**에 **Associated Domains**를 추가한다.
 2. **Associated Domains** 목록에 `applinks:notes.example.com`을 넣는다. 값에 `https://`나 경로를 붙이지 않는다.
 3. 서버의 `https://notes.example.com/.well-known/apple-app-site-association`에서 아래 JSON을 제공한다. 파일 이름 끝에 `.json`을 붙이지 않는다. 이 주소는 리디렉션 없이 HTTPS로 응답하도록 설정한다.
+{: .steps}
 
 ```json
 {

@@ -80,6 +80,21 @@ function release() external {
 
 `transfer` 대신 `call`을 쓰며 반환된 성공 여부를 검사했다. 지급이 실패하면 `TransferFailed`로 전체 호출을 되돌린다. 반대로 실패를 무시한 채 성공으로 응답하면 예치금이 남았는데 `released`만 참이 되는 상태를 만들 수 있다.
 
+`release()`가 따라가는 순서는 이렇다.
+
+1. **호출자가 구매자인가?** `msg.sender`로 확인한다
+   - 아니오: `Unauthorized`로 되돌린다
+   - 예: 다음 단계로
+2. **아직 지급하지 않았나?**
+   - 아니오: `AlreadyReleased`로 되돌린다
+   - 예: 다음 단계로
+3. **상태 변경** 외부 호출 전에 `released`를 참으로 바꾼다
+4. **판매자에게 지급이 성공했나?** `call`이 반환한 성공 여부를 검사한다
+   - 실패: `TransferFailed`로 전체 호출을 되돌린다
+   - 성공: 다음 단계로
+5. **완료** 예치금이 판매자에게 전달된다
+{: .logic-flow data-title="Escrow.release가 지급을 처리하는 흐름"}
+
 ## 소스·ABI·실행 바이트코드를 연결한다
 
 `study.mjs`는 로컬 Solidity 컴파일러에 소스를 넘기고 ABI와 배포 바이트코드를 얻는다. ABI는 함수 이름·인수·반환값·오류를 인코딩하거나 디코딩하는 인터페이스 정보다. ABI 자체가 코드의 안전성이나 배포 주소의 정체를 보증하지 않는다.
@@ -123,6 +138,7 @@ assert.equal(await provider.getBalance(address), 0n);
 | 권한 없음 | 다른 로컬 계정이 호출 | `Unauthorized`, 예치금·상태 유지 |
 | 중복 지급 | 정상 지급 뒤 구매자가 재호출 | `AlreadyReleased` |
 | 수신자 거부 | 값을 받으면 revert하는 판매자 컨트랙트 | `TransferFailed`, 예치금·상태 복구 |
+{: .compare}
 
 처음에는 `staticCall()`로 실행을 시뮬레이션하고 ABI로 사용자 정의 오류를 해석한다. 그 후 수신자 거부 사례는 실제 로컬 트랜잭션으로도 보냈다. 명시적인 gas limit을 넣어 사전 가스 추정 단계에서 중단되지 않게 하고, 채굴된 실패 영수증의 `status=0`을 확인했다.
 
@@ -157,6 +173,7 @@ ALL LOCAL EVM CHECKS PASSED
 | NFT | 토큰 소유권과 외부 파일·메타데이터·이용 권리의 구분 |
 | DApp | UI·RPC·인덱서·외부 저장소와 체인 상태의 동기화 |
 | 레이어 2 | 실행·데이터 가용성·증명·출금과 최종 확정의 조건 |
+{: .compare}
 
 NFT의 `ownerOf`로 확인한 토큰 소유와 연결된 이미지 파일의 영속성은 별개다. 토큰 기록만으로 저작권이나 파일 보존이 자동으로 생기지 않는다.
 

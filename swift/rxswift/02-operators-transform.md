@@ -196,6 +196,7 @@ let flat: Observable<String>               = users.flatMap { fetchPosts(userId: 
 | `flatMapLatest` | 취소 | 검색, 자동완성 |
 | `flatMapFirst` | 새 것을 무시 | 버튼 탭 중복 방지 |
 | `concatMap` | 끝날 때까지 기다렸다가 다음 | 순서 보장 직렬 요청 |
+{: .compare}
 
 말로만 보면 헷갈린다. 버튼을 100, 110, 120 시점에 A, B, C로 세 번 누르고, 누를 때마다 **15만큼 걸리는 요청**을 보내는 상황을 실제로 돌려 봤다.
 
@@ -417,6 +418,7 @@ throttle(50,latest:false)   100:s  300:swif  600:|
 | 검색창: 다 칠 때까지 기다렸다가 한 번 | `debounce` |
 | 버튼 연타: 첫 탭만, 일정 시간 무시 | `throttle(_, latest: false)` |
 | 스크롤 위치: 일정 간격으로 최신 값 | `throttle` (기본값) |
+{: .compare}
 
 ```swift
 // 실행하지 않음 (UIKit 코드)
@@ -470,6 +472,21 @@ extension P2Tests {
 2. `distinctUntilChanged`: 250에 debounce를 통과한 "sw"는 직전 값과 같아서 버려졌다. 요청 목록에 "sw"가 한 번만 있다.
 3. `flatMapLatest`: 350에 "co" 요청이 나갔다(응답 예정 430). 410에 "rx"가 오자 "co" 요청은 취소됐다. 그래서 `["Combine"]`은 화면에 그려지지 않았다.
 
+입력 하나가 세 연산자를 지나는 순서를 한 번에 보면 이렇다.
+
+1. **입력** 검색창에 새 값이 들어온다
+2. **50틱 동안 조용했나?**
+   - 아니오: 다음 입력이 와서 이 값은 버려진다
+   - 예: `debounce`가 마지막 값을 내보낸다
+3. **직전 값과 같은가?**
+   - 같음: `distinctUntilChanged`가 버린다
+   - 다름: 다음 단계로
+4. **검색 요청** `flatMapLatest`가 요청을 보낸다. 서버는 80틱 뒤 응답한다
+5. **응답 전에 새 검색어가 왔나?**
+   - 예: 이전 요청은 취소되고 결과는 그려지지 않는다
+   - 아니오: 결과를 화면에 그린다
+{: .logic-flow data-title="검색어가 화면 결과가 되기까지"}
+
 {: .tip }
 `flatMapLatest` 대신 `flatMap`을 쓰면 "co" 응답이 늦게 도착해서 "rx" 결과를 덮어쓸 수 있다. 사용자는 "rx"를 쳤는데 화면에는 Combine이 보이는, 찾기 어려운 버그가 된다.
 
@@ -509,6 +526,7 @@ searchField.rx.text.orEmpty
 | `distinctUntilChanged` | 직전 값과 같으면 버리기 |
 | `debounce` | 조용해지면 마지막 값 |
 | `throttle` | 일정 간격으로 제한 (`latest` 기본값 `true`) |
+{: .compare}
 
 다음에는 여러 Observable을 하나로 합치는 [Operator — 결합]({{ "/swift/rxswift/operators-combine/" | relative_url }})을 살펴본다.
 

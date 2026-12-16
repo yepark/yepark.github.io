@@ -44,6 +44,7 @@ Xcode에서 `StateFlowDemo` 스킴과 iPhone 시뮬레이터를 선택해 실행
 | SwiftUI 상태 반영 | `updateUIView` | 현재 래퍼를 Coordinator에 전달, 필요한 텍스트만 변경 |
 | 이벤트 전달 객체 생성 | `makeCoordinator` | UIKit 콜백을 받을 참조 타입 생성 |
 | UIKit 뷰 제거 | `dismantleUIView` | target와 delegate 연결 해제 |
+{: .compare}
 
 `makeUIView`가 `body` 평가마다 반드시 실행되는 것은 아니다. SwiftUI 뷰 값이 다시 만들어지는 것과 UIKit 객체를 교체하는 것을 구분한다. 정확한 호출 횟수를 앱의 업무 규칙으로 사용하지 않는다.
 
@@ -136,6 +137,21 @@ struct BoundTextField: UIViewRepresentable {
 
 양쪽 비교는 불필요한 재대입을 줄인다. 같을 때도 매번 텍스트를 다시 쓰면 현재 선택 범위나 입력 상태에 영향을 줄 수 있으므로, 원하는 값과 다를 때만 적용한다. 선택 범위 보존과 형식 변환까지 필요한 편집기는 추가 정책이 필요하다.
 
+예제 코드의 두 방향을 판단 순서로 정리하면 이렇다.
+
+1. **입력 이벤트** `.editingChanged`가 `Coordinator.changed`를 호출한다
+2. **조합 중인 입력인가?** `markedTextRange`를 확인한다
+   - 예: 미확정 문자를 원본에 쓰지 않는다
+   - 아니오: 다음 단계로
+3. **바인딩 값과 같은가?**
+   - 같음: 대입하지 않는다
+   - 다름: `parent.text`에 필드 값을 쓴다
+4. **SwiftUI 반영** 상태 변경이 반영되면 `updateUIView`가 먼저 `context.coordinator.parent = self`로 최신 래퍼를 넘긴다
+5. **조합 중이거나 필드 값이 이미 같은가?**
+   - 예: 필드를 그대로 둔다
+   - 아니오: `field.text = text`로 새 문자열을 쓴다
+{: .logic-flow data-title="UITextField와 Binding이 값을 주고받는 흐름"}
+
 SwiftUI가 관리하는 필드의 `frame`, `bounds`, `center`, `transform`은 래퍼 안에서 직접 바꾸지 않는다. 바깥 SwiftUI 뷰가 `.frame(height: 44)`처럼 배치 의도를 제공한다. Apple의 representable 문서도 이 레이아웃 경계를 명시한다.
 
 ## Coordinator에는 최신 Binding을 전달한다
@@ -193,6 +209,12 @@ final class ProfileHostController: UIViewController {
     }
 }
 ```
+
+1. **addChild** 컨트롤러의 부모·자식 관계를 만든다
+2. **addSubview** 자식의 뷰를 추가한다
+3. **제약** 네 방향 제약을 붙인다
+4. **didMove(toParent:)** 포함이 끝났음을 알린다
+{: .steps}
 
 `addChild`로 컨트롤러 관계를 만들고, 자식의 뷰를 추가한 뒤 제약을 붙이고 `didMove(toParent:)`를 호출한다. 뷰만 추가하면 컨트롤러의 부모·자식 관계까지 생기지는 않는다. 이미 내비게이션 컨트롤러가 있다면 hosting controller 자체를 push하는 방식도 선택할 수 있다.
 

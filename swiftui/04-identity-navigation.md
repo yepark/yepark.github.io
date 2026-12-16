@@ -118,6 +118,16 @@ Child.body serial=1
 
 보기에는 둘 다 "여백이 생긴다"로 같다. 하지만 방법 1은 상태가 초기화됐고(`serial=2`), 방법 2는 유지됐다(`serial=1`).
 
+두 실험에서 `@State`가 이어지거나 새로 만들어진 순서를 모으면 이렇다.
+
+1. **부모 다시 계산** 부모의 `body`가 다시 계산되며 `Child()` struct도 새로 만들어진다
+2. **기본값 생성** `@State`의 기본값이 새로 만들어진다(`nextSerial()`)
+3. **정체성이 같은가?** `.id`에 쓴 값과 코드 구조 속 위치가 이름표다
+   - 같음: SwiftUI가 기존 상태를 이어 주고 새로 만든 값은 버린다
+   - 다름: `.id` 값이 바뀌었거나 `if/else`의 다른 쪽이면 상태를 새로 만든다
+4. **화면** 이어 받은 값 또는 새 값으로 `body`를 그린다
+{: .logic-flow data-title="@State가 유지되는지 정해지는 흐름"}
+
 {: .question }
 토글 스위치를 켤 때마다 화면 안의 입력값이 지워지는 버그가 있다. 위 두 방법 중 어느 쪽으로 코드가 짜여 있을 가능성이 높을까?
 
@@ -168,6 +178,12 @@ struct MailListView: View {
 ```
 
 `NavigationLink`는 "어디로 갈지(뷰)"가 아니라 **"무슨 값을 보여 줄지(`mail`)"** 만 넘긴다. 그 값을 받아 어떤 화면을 띄울지는 `.navigationDestination(for:)`이 정한다. Apple 문서의 설명대로, 링크를 누르면 상세 화면이 스택 위에 올라가고 뒤로 가면 빠진다.
+
+1. **링크 탭** `NavigationLink`가 보여 줄 값 `mail`을 넘긴다
+2. **목적지 결정** `.navigationDestination(for: Mail.self)`가 그 값으로 띄울 화면을 정한다
+3. **스택에 추가** 상세 화면이 스택 위에 올라간다
+4. **뒤로 가기** 상세 화면이 스택에서 빠진다
+{: .flow}
 
 {: .warning }
 이 코드는 iOS 16 배포 대상으로 컴파일만 확인했고 실제로 화면을 눌러 보지는 않았다. iOS 15 대상으로 컴파일하면 `'NavigationStack' is only available in iOS 16.0 or newer` 오류가 난다. iOS 15 이하는 예전 `NavigationView`를 써야 한다.

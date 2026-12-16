@@ -166,6 +166,7 @@ func create(title: String) async throws -> Todo {
 | --- | --- | --- | --- |
 | 목록 GET | `TodoQuery` | `URLEncodedFormParameterEncoder` | URL 쿼리 |
 | 생성 POST | `CreateTodo` | `JSONParameterEncoder` | JSON 본문 |
+{: .compare}
 
 쿼리의 `&`는 매개변수를 나누는 기호다. 검색어에 들어 있는 `&`까지 문자열로 이어 붙이면 서버가 다른 매개변수로 해석할 수 있다. 인코더에 검색어 원문을 넘기면 필요한 이스케이프를 처리한다. 이미 퍼센트 인코딩한 문자열을 다시 넘기지 않는다.
 
@@ -257,6 +258,24 @@ private func send<T: Decodable & Sendable>(
 4. URLSession 전송 실패를 `transport`로 바꾼다. 응답 상태 코드 검증 실패는 원본 본문으로 `Problem`을 읽어서 `http`에 담는다.
 5. 성공 상태의 본문을 타입으로 읽지 못하면 `serialization`이다. 요청 생성이나 인코딩 같은 나머지 Alamofire 오류는 `request`로 보존한다.
 
+`send`가 결과를 나누는 분기만 모으면 이렇다.
+
+1. **응답 받기** `.validate(statusCode: 200..<300)`과 `.serializingDecodable(...)`의 `.response`를 기다린다
+2. **Task가 취소됐나?**
+   - 예: `CancellationError`를 던진다
+   - 아니오: 다음 단계로
+3. **디코딩에 성공했나?**
+   - 성공: 값을 돌려준다
+   - 실패: 다음 단계에서 오류를 나눈다
+4. **어떤 실패인가?**
+   - 명시적 취소나 `URLError.cancelled`: `CancellationError`
+   - URLSession 전송 실패: `APIError.transport`
+   - 2xx가 아닌 상태의 검증 실패: 원본 본문으로 `Problem`을 읽어 `APIError.http`
+   - 성공 상태의 본문을 읽지 못함: `APIError.serialization`
+   - 나머지 Alamofire 오류: `APIError.request`
+5. **화면** 호출하는 화면이 오류 종류에 따라 처리를 고른다
+{: .logic-flow data-title="send가 응답과 오류를 나누는 흐름"}
+
 매개변수 없는 `.validate()`는 2xx 상태와 요청 `Accept`에 따른 응답 Content-Type을 함께 검사한다. 이 예제는 허용할 상태 범위를 드러내기 위해 상태 검사만 지정했다. 성공 본문이 HTML이면 JSON 디코딩 단계에서 실패한다. [5.12.2 응답 검증 구현](https://github.com/Alamofire/Alamofire/blob/5.12.2/Source/Features/Validation.swift)
 
 {: .tip }
@@ -280,6 +299,7 @@ Connection closed without response: transport
 | `serialization` | 실제 JSON과 모델의 필드·타입 | 일반 오류 표시와 개발 로그 |
 | `request` | URL·인코더·Alamofire 내부 오류 | 요청 구성 확인 |
 | `CancellationError` | 사용자가 화면을 떠났는지 | 오류 알림 생략 |
+{: .compare}
 
 원본 본문을 오류에 보존하는 것과 로그에 그대로 출력하는 것은 다르다. 인증 토큰과 개인정보를 로그에 남기지 않도록 필요한 필드만 기록한다.
 
@@ -331,6 +351,19 @@ let retryAPI = TodoAPI(baseURL: baseURL.appendingPathComponent("flaky"), session
 ```
 
 `interceptor:`로 세션에 재시도 정책을 연결한다. `send`의 상태 검증에서 503을 실패로 만들었기 때문에 정책이 해당 요청의 재시도를 결정할 수 있다. 위 설정의 대기 시간은 0.1초, 0.2초로 늘어난다. 실제 앱에서는 서버의 제한과 요청 목적에 맞게 횟수와 간격을 정한다. [5.12.2 RetryPolicy 구현](https://github.com/Alamofire/Alamofire/blob/5.12.2/Source/Features/RetryPolicy.swift)
+
+1. **요청 실패** `send`의 상태 검증이 503을 실패로 만든다
+2. **GET 요청인가?**
+   - 아니오: POST는 자동으로 다시 보내지 않는다
+   - 예: 다음 단계로
+3. **503 응답이나 타임아웃인가?**
+   - 아니오: 400, 401, 모델 불일치는 다시 시도하지 않는다
+   - 예: 다음 단계로
+4. **최대 두 번의 재시도가 남았나?**
+   - 예: 0.1초, 0.2초로 늘어나는 간격을 두고 다시 보낸다
+   - 아니오: 실패를 호출자에게 돌려준다
+5. **결과** 예제 서버에서 GET은 503 → 503 → 200으로 세 번, POST는 한 번 시도했다
+{: .logic-flow data-title="RetryPolicy가 재시도를 정하는 흐름"}
 
 서버가 GET에 처음 두 번은 503, 세 번째는 200을 주도록 만들었다. 같은 세션의 POST에는 계속 503을 준다. 서버가 받은 요청 수도 확인했다.
 

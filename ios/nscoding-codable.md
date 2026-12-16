@@ -23,6 +23,10 @@ tags: [iOS, Swift, Objective-C, NSCoding, Codable]
 
 `Codable`과 `NSSecureCoding`은 모두 바이트를 객체나 값으로 복원하지만 복원하는 계약이 다르다. Codable은 외부 표현의 키와 Swift 값을 연결하고, keyed archive는 클래스와 객체 참조 관계를 복원한다. 이 글은 두 형식을 비교한 뒤 오래된 JSON을 읽는 마이그레이션과 공유 객체의 복원을 직접 실행한다.
 
+- **Codable** 외부 표현의 키와 Swift 값을 연결한다. 클래스 두 개를 JSON으로 직렬화해도 `===` 관계는 자동 보존되지 않는다
+- **NSSecureCoding** keyed archive가 클래스와 객체 참조 관계를 복원한다. 디코더에서 읽는 클래스도 제한해야 한다
+{: .card-grid}
+
 ## 실행할 수 있는 독립 예제
 
 [전체 소스 다운로드](/assets/examples/ios/serialization.zip)를 풀고 실행한다. Swift 6.4.2, macOS에서 검증했다. JSON 예제와 아카이브 예제의 타입 이름을 다르게 정했으므로 한 파일로 실행할 수 있다. `unarchivedObject(ofClasses:from:)`는 iOS 11 이상 API다. iOS 시뮬레이터와 실제 기기에서는 실행하지 않았다.
@@ -53,6 +57,7 @@ struct DefaultDoesNotMigrate: Decodable {
 | `nickname: 3` | 계약에 없는 숫자 | 거부 |
 | 모르는 추가 키 | 현재 모델이 사용하지 않는 필드 | JSONDecoder의 keyed decoding에서 무시 |
 | 지원하지 않는 버전 | 해석 규칙을 알 수 없는 파일 | 거부 |
+{: .compare}
 
 알 수 없는 필드를 무시하는 것과 알 수 없는 **버전 전체**를 받아들이는 것은 다르다. 미래 버전에서 기존 필드의 의미가 바뀔 수 있으므로 버전별 해석을 명시했다.
 
@@ -91,6 +96,21 @@ struct Profile: Codable, Equatable {
 ```
 
 `decodeIfPresent`는 키가 없거나 값이 `null`이면 `nil`을 반환한다. 위 코드는 버전 필드에서는 둘 다 레거시 버전 1로 해석한다. `nickname`에서는 더 엄격하게 `contains`로 누락을 구분하고, 키가 있으면 `decode(String.self, ...)`로 읽어 null과 타입 오류를 거부한다. 서로 다른 정책을 의도적으로 코드에 드러냈다.
+
+`init(from:)`이 한 파일을 읽는 순서는 이렇다.
+
+1. **버전 읽기** `version`이 없거나 `null`이면 버전 1로 본다
+2. **버전이 1이나 2인가?**
+   - 아니오: `Unsupported profile version`으로 거부한다
+   - 예: 버전 1은 `name`, 버전 2는 `displayName` 키에서 이름을 읽는다
+3. **`nickname` 키가 있나?**
+   - 아니오: 예전 버전의 데이터로 보고 빈 문자열로 보완한다
+   - 예: `decode(String.self, ...)`로 읽는다. null과 타입 오류는 거부한다
+4. **이름에 공백 말고 글자가 있나?**
+   - 아니오: `Empty profile name`으로 거부한다
+   - 예: 프로필을 만든다
+5. **다시 저장** `encode(to:)`는 항상 `version: 2`, `displayName`, `nickname`으로 쓴다
+{: .logic-flow data-title="Profile이 이전 형식을 읽고 현재 형식으로 쓰는 흐름"}
 
 `try?`로 디코딩 실패 전체를 기본값으로 바꾸면 타입 오류까지 정상 데이터처럼 저장할 수 있다. 이 예제는 오류를 호출자에게 돌려준다. 디스크 파일이라면 기존 파일을 보존하고 사용자에게 복구 선택지를 제공할 수 있다. 서버 응답이라면 데이터 계약 위반으로 기록하되 응답 본문에 포함된 민감정보를 그대로 로그에 남기지 않는다.
 

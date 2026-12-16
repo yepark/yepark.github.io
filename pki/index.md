@@ -37,6 +37,7 @@ study_groups:
 2. [RSA](/pki/rsa/)와 [키 합의](/pki/pkcs3/)에서 공개 키가 필요한 까닭과, 키만으로는 상대를 알 수 없다는 점을 본다.
 3. [X.509 인증서](/pki/x509/)와 [TLS 1.3](/pki/tls13/)에서 앞의 조각이 HTTPS 연결 하나로 모인다.
 4. 앱에 적용할 때는 [인증서 검증과 피닝](/pki/ssl-pinning/), 로그인을 만든다면 [Argon2id](/pki/argon2id-password-storage/)와 [OpenID Connect](/pki/openid-connect/)로 간다.
+{: .steps}
 
 파일 형식을 다루는 PKCS 글은 번호 순서대로 읽을 필요가 없다. 손에 든 파일이나 오류 메시지에 맞는 글을 아래 표에서 고른다.
 

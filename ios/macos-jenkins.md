@@ -29,6 +29,14 @@ Jenkins는 코드를 가져와 명령을 실행하고 결과를 기록하는 서
 
 먼저 같은 Mac의 터미널에서 `xcodebuild`가 성공하는지 확인한다. 그다음 Jenkins 실행 계정의 Xcode 경로, Keychain, 인증서, 파일 접근 권한을 맞춘다. 수동 빌드가 실패하는 상태에서 Jenkins 설정만 바꾸면 원인을 분리하기 어렵다.
 
+1. **수동 빌드 확인** 같은 Mac의 터미널에서 `xcodebuild`를 실행한다
+2. **수동 빌드가 성공하나?**
+   - 아니오: Jenkins 설정만 바꾸면 원인을 분리하기 어렵다. 수동 빌드부터 맞춘다
+   - 예: 다음 단계로
+3. **실행 계정 맞추기** Jenkins 실행 계정의 Xcode 경로, Keychain, 인증서, 파일 접근 권한을 맞춘다
+4. **자동화** Jenkins가 코드를 가져와 같은 빌드·테스트 명령을 일정한 조건에서 반복하고 결과를 기록한다
+{: .logic-flow data-title="Jenkins 자동 빌드를 붙이는 순서"}
+
 ## 설치 전 확인
 
 Jenkins를 실행하려면 지원되는 Java 런타임이 필요하다. 지원 버전은 Jenkins 릴리스에 따라 달라지므로 [Java 지원 정책](https://www.jenkins.io/doc/book/platform-information/support-policy-java/)을 먼저 확인한다. 2026년 11월 기준 최신 Jenkins 계열은 Java 21 또는 Java 25를 사용한다.
@@ -91,6 +99,7 @@ xcodebuild \
 2. 새 Job을 만들고 소스 저장소를 연결한다.
 3. 빌드 단계에서 Workspace/Project, Scheme, Configuration을 지정한다.
 4. 빌드 에이전트에 Xcode와 필요한 Simulator 런타임이 설치되어 있는지 확인한다.
+{: .steps}
 
 ![저장소 설정](/assets/images/jenkins9.png)
 {: .full}
@@ -109,6 +118,7 @@ Fortify Jenkins Plugin은 Static Code Analyzer(SCA) 분석, ScanCentral SAST 연
 2. Jenkins Credentials에 Fortify 인증 정보를 등록한다.
 3. Job 또는 Pipeline에 분석 단계를 추가한다.
 4. 분석 결과 업로드와 실패 기준을 프로젝트 정책에 맞게 설정한다.
+{: .steps}
 
 ![Fortify 플러그인](/assets/images/jenkins_fortify.png)
 {: .full}

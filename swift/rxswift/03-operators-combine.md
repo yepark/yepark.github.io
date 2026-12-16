@@ -389,6 +389,7 @@ ERR concat(b, a)    150:b1  200:error
 | `zip` | n번째 짝이 모두 모였을 때 | 비교표에서는 a가 끝난 500 | 하나라도 나면 즉시 |
 | `withLatestFrom` | 왼쪽이 값을 낼 때만 | 왼쪽이 끝나면 | 어느 쪽이든 나면 즉시 |
 | `concat` | 앞 순서대로 | 마지막까지 끝나면 | 하나라도 나면 즉시 |
+{: .compare}
 
 ## 실습: 로그인 버튼 활성화 + 탭 처리
 
@@ -425,6 +426,18 @@ loginButton.rx.tap
 
 `flatMapFirst`는 요청이 진행 중일 때 들어온 탭을 버린다. `catch`를 `flatMapFirst` **안쪽**에 둔 것도 중요하다. 바깥에 두면 한 번 실패한 뒤로 버튼이 더 이상 반응하지 않는다. 이유는 [Error Handling]({{ "/swift/rxswift/error-handling/" | relative_url }})에서 실행해 본다.
 
+탭 한 번이 처리되는 순서는 이렇다.
+
+1. **탭** 로그인 버튼을 누른다
+2. **값 가져오기** `withLatestFrom`이 탭 순간의 아이디와 비밀번호를 가져간다
+3. **요청이 진행 중인가?**
+   - 예: `flatMapFirst`가 이 탭을 버린다
+   - 아니오: `viewModel.login` 요청을 보낸다
+4. **요청이 성공했나?**
+   - 성공: "로그인 성공"을 출력한다
+   - 실패: 안쪽 `catch`가 에러를 출력하고 `.empty()`로 바꾼다. 버튼은 계속 동작한다
+{: .logic-flow data-title="로그인 버튼 탭이 처리되는 흐름"}
+
 ## 정리
 
 | Operator | 동작 | 적합한 상황 |
@@ -435,6 +448,7 @@ loginButton.rx.tap
 | `withLatestFrom` | 트리거 시 상대방 최신값 | 버튼 탭 + 입력값 |
 | `concat` | 완료 후 다음으로 | 캐시 → 네트워크 |
 | `startWith` | 초깃값 삽입 | 초기 상태 보장 |
+{: .compare}
 
 다음에는 외부에서 이벤트를 주입할 수 있는 [Subject]({{ "/swift/rxswift/subject/" | relative_url }})와, 구독을 나눠 쓰는 `share`를 살펴본다.
 

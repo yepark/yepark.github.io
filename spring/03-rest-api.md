@@ -28,6 +28,7 @@ tags: [Spring, Spring-MVC, REST, Validation, ProblemDetail]
 | `POST /api/todos` | 만들기 | 201 + `Location` 헤더 |
 | `PATCH /api/todos/{id}/complete` | 완료 처리 | 200 |
 | `DELETE /api/todos/{id}` | 삭제 | 204 |
+{: .compare}
 
 ## 요청이 처리되는 흐름
 
@@ -200,6 +201,18 @@ HTTP/1.1 400
 {"detail":"입력값을 확인하세요","status":400,"title":"Bad Request","errors":{"title":"제목은 비어 있을 수 없습니다"}}
 ```
 
+앞의 요청 흐름에 이 오류 처리까지 더하면 이렇다.
+
+1. **HTTP 요청** DispatcherServlet이 받아 주소와 메서드에 맞는 컨트롤러 메서드를 찾는다
+2. **`@Valid` 검증을 통과했나?** JSON 본문을 Java 객체로 바꾼 뒤 메서드 호출 전에 검사한다
+   - 실패: `MethodArgumentNotValidException`을 `ApiExceptionHandler`가 받아 필드별 오류를 담은 400으로 응답한다
+   - 통과: 컨트롤러 → 서비스 → 리포지토리
+3. **대상이 있나?**
+   - 아니오: 서비스가 `TodoNotFoundException`을 던지고, `ApiExceptionHandler`가 404 ProblemDetail로 바꾼다
+   - 예: 다음 단계로
+4. **HTTP 응답** 반환한 객체를 JSON으로 바꿔 응답한다
+{: .logic-flow data-title="할 일 API 요청이 응답이 되기까지"}
+
 ### 함정: 내 처리기가 동작하지 않을 때
 
 처음에는 `ResponseEntityExceptionHandler`를 상속하지 않고, 404 처리 메서드 옆에 `@ExceptionHandler(MethodArgumentNotValidException.class)` 메서드를 그냥 추가했다. 테스트를 돌리자 400 응답이 이렇게 나왔다.
@@ -224,6 +237,7 @@ HTTP/1.1 400
 | 대상 없음 | 404 Not Found |
 | 현재 상태와 충돌(이미 완료됨 등) | 409 Conflict |
 | 서버 오류 | 500 (내부 정보는 응답에 넣지 않는다) |
+{: .compare}
 
 ## 정리
 
@@ -232,6 +246,7 @@ HTTP/1.1 400
 - `@Valid`와 Bean Validation 어노테이션으로 입력을 검증한다.
 - `@RestControllerAdvice`와 ProblemDetail로 오류 응답 형식을 통일한다.
 - 표준 예외 처리를 바꾸려면 `ResponseEntityExceptionHandler`를 상속해 재정의한다. 같은 예외를 따로 잡으면 Boot의 기본 처리기가 먼저 응답할 수 있다.
+{: .summary}
 
 ## 실습 소스
 

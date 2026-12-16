@@ -204,6 +204,7 @@ subject.subscribe(onNext: { print("next:", $0) },
 | `BehaviorSubject` | 필요 | 최근 값 1개 즉시 | 현재 상태 (로딩, 사용자) |
 | `ReplaySubject` | 없음 | 최근 N개 즉시 | 최근 로그, 채팅 |
 | `AsyncSubject` | 없음 | 완료 시 마지막 1개 | 최종 결과만 필요 |
+{: .compare}
 
 ## Relay: 끝나지 않는 Subject
 
@@ -279,6 +280,7 @@ RxSwift 공식 문서는 ReactiveX의 정의를 인용해 이렇게 설명한다
 | 늦게 온 구독자 | 중간부터 본다 | 처음부터 본다 |
 | 자원 | 구독자들이 함께 쓴다 | 구독자마다 따로 만든다 |
 | 예 | Subject, UI 이벤트, 현재 시각 | 네트워크 요청, `create`, `just` |
+{: .compare}
 
 {: .tip }
 Hot은 "라디오 생방송"이다. 늦게 켜면 앞부분은 못 듣는다. Cold는 "주문형 영상"이다. 누를 때마다 처음부터 나오고, 사람마다 따로 재생된다.
@@ -436,6 +438,18 @@ do(onNext:) 실행 횟수: 2
 | `share()` | 이후 값만 | 연결 끊음. 다음 구독 때 새로 시작 |
 | `share(replay: 1)` | 마지막 1개 먼저 | 연결 끊고 저장한 값도 버림 |
 | `share(replay: 1, scope: .forever)` | 마지막 1개 먼저 | 저장한 값을 계속 기억 |
+{: .compare}
+
+새 구독자가 `share`된 Observable을 구독할 때 위 실행 결과가 갈린 지점을 흐름으로 보면 이렇다.
+
+1. **구독** 공유된 Observable을 새로 구독한다
+2. **지금 다른 구독자가 있나?**
+   - 예: 원본을 다시 구독하지 않는다. `replay` 개수만큼 저장된 값을 먼저 받고 이후 값을 함께 받는다
+   - 아니오: 구독자가 0명이 된 적이 있다. 다음 단계로
+3. **scope가 `.forever`인가?**
+   - 예: 저장해 둔 마지막 값을 받는다. 요청은 다시 가지 않는다
+   - 아니오: `.whileConnected`라서 저장한 값은 이미 버렸다. 원본을 새로 구독해 요청이 다시 시작된다
+{: .logic-flow data-title="share된 Observable에 새 구독자가 붙을 때"}
 
 {: .warning }
 `share`는 **같은 Observable 인스턴스**를 여러 번 구독할 때만 효과가 있다. `func load() -> Observable<User> { api.user().share() }`처럼 함수 안에서 share를 붙이고 `load()`를 두 번 부르면, 서로 다른 Observable 두 개가 만들어져 요청이 여전히 두 번 간다. share한 결과를 변수에 담아 두고 그 변수를 구독해야 한다.

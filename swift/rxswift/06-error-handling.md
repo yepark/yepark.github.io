@@ -95,6 +95,14 @@ catch(server) error: server
 
 이때 `catchAndReturn(.anonymous)`은 익명 사용자와 완료를 내보냈다. 값이 하나인 대체 소스라서 그렇다. `catch`에서 `.error(error)`를 반환한 경우에는 구독자가 그대로 오류를 받는다.
 
+세 번째 예제의 `catch`가 오류를 가르는 순서는 이렇다.
+
+1. **오류 도착** `fetchUser`가 error를 보낸다
+2. **`notFound`인가?**
+   - 예: `.just(.anonymous)`로 바꾼다. 구독자는 익명 사용자와 완료를 받는다
+   - 아니오: `.error(error)`를 반환한다. 구독자는 그대로 오류를 받는다
+{: .logic-flow data-title="catch가 고칠 오류만 고치는 흐름"}
+
 ## retry의 숫자는 전체 시도 횟수
 
 `retry(3)`을 쓰면 첫 구독을 포함해 최대 세 번 구독한다. 실패가 두 번까지 이어져도 세 번째 시도에서 성공할 수 있다.
@@ -218,6 +226,15 @@ final class P6Tests: XCTestCase {
 ```
 
 첫 시도는 0에 시작해 5에 끝난다. 10틱을 기다려 15에 두 번째 시도를 한다. 같은 계산을 반복하면 세 번째는 40, 네 번째는 85에 시작한다. 네 번째 응답이 오는 90틱에 결과가 결정된다.
+
+1. **시도** `deferred`가 요청을 새로 시작한다. 응답은 5틱 뒤에 온다
+2. **요청이 성공했나?**
+   - 성공: 값과 완료를 전달하고 끝난다
+   - 실패: 오류가 `retry(when:)`에 넘긴 오류 Observable로 간다
+3. **`index`가 3보다 작은가?**
+   - 예: `timer`가 10, 20, 40틱 뒤 값을 내면 원본을 다시 구독한다. 1단계로 돌아간다
+   - 아니오: `.error(error)`를 반환해 오류를 전달하고 끝난다
+{: .logic-flow data-title="지수 백오프 재시도 흐름"}
 
 ## 검색 요청 안에서 오류 처리하기
 
@@ -365,6 +382,7 @@ Unhandled error happened: server
 | 조건이나 대기 시간에 따라 다시 구독하기 | `retry(when:)` |
 | 값이나 실패 정보를 모두 화면에 전달하기 | `Result`를 `next`로 보내기 |
 | 종료 이벤트까지 값으로 관찰하기 | `materialize()` |
+{: .compare}
 
 다음에는 [MVVM + RxSwift]({{ "/swift/rxswift/mvvm/" | relative_url }})에서 검색 화면을 만들고 실패한 뒤 다음 검색이 동작하는지 테스트한다.
 

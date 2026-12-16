@@ -33,6 +33,7 @@ CMS는 원문과 알고리즘·서명·인증서 같은 보호 정보를 담는 
 | 구조 해석 | contentType과 해당 내부 구조 | 이 바이트가 변조되지 않았는가 |
 | 콘텐츠·서명 검증 | 원문 해시, signed attributes와 서명 | 이 서명 키를 믿는가 |
 | 인증서 검증 | 발급 경로·신뢰 앵커·기간·용도 등 | 상위 프로토콜의 업무 권한과 정책 |
+{: .compare}
 
 `ContentInfo`는 OID로 내용 종류를 표시한다. `SignedData`는 서명과 관련 정보를, `EnvelopedData`는 수신자가 열 수 있도록 보호한 콘텐츠 키와 암호문을 담는다. 후자는 큰 콘텐츠를 수신자 수만큼 반복 암호화하기보다 콘텐츠 키를 각 수신자에게 맞게 보호하는 구조다. 이번 실행 실험은 SignedData에 한정한다.
 
@@ -88,6 +89,7 @@ AttributeValue ::= ANY
 | extensionRequest | .14 | Extensions | CSR에서 요청하는 X.509 확장 |
 | friendlyName | .20 | BMPString | PKCS #12의 표시 이름 |
 | localKeyId | .21 | OCTET STRING | PKCS #12 안에서 항목 연결을 돕는 식별값 |
+{: .compare}
 
 예를 들어 이 CMS SignedData의 signed attributes에서 contentType과 messageDigest는 각각 속성 하나·값 하나여야 한다. SET OF라는 바깥 문법만 보고 값이 없거나 여러 개인 경우를 허용하면 안 된다. 같은 OID가 중복됐을 때 임의의 첫 값을 고르는 정책으로 규격 검사를 대신하지 않는다. 다른 PKCS #9 속성에도 모두 같은 개수 규칙을 적용하는 것은 아니다.
 
@@ -137,6 +139,18 @@ noverify: signature/content checked, certificate trust skipped=ok
 ```
 
 파일 해석이 실패하면 ASN.1·contentType부터 본다. 원문이나 속성이 맞지 않으면 바이트 보존과 서명 입력을 확인한다. 서명이 맞고 인증서에서 실패하면 신뢰 경로와 목적을 확인한다. 이 순서를 나누면 `-noverify`로 오류를 숨기는 대신 실패한 경계를 설명할 수 있다.
+
+1. **파일 해석이 되나?**
+   - 실패: ASN.1·contentType부터 본다
+   - 성공: 다음 단계로
+2. **원문과 속성이 서명과 맞나?**
+   - 불일치: 바이트 보존과 서명 입력을 확인한다
+   - 일치: 다음 단계로
+3. **인증서 검증을 통과하나?**
+   - 실패: 신뢰 경로와 목적을 확인한다
+   - 통과: 다음 단계로
+4. **결과** `-noverify`로 숨기지 않고 실패한 경계를 설명할 수 있다
+{: .logic-flow data-title="CMS 검증 실패를 좁혀 가는 순서"}
 
 CMS 메시지 형식의 PKCS #7과 블록 길이를 맞추는 [PKCS #7 패딩](/pki/padding/)은 구분한다. 메시지 컨테이너를 사용했다는 사실만으로 모든 콘텐츠가 인증 암호로 보호되는 것도 아니다.
 
