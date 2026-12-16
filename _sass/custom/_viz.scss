@@ -472,3 +472,210 @@ $code-fg: #d6deeb;
   .reading-progress { display: none; }
   .main-content div.highlighter-rouge { box-shadow: none; }
 }
+
+// ---------------------------------------------------------------------------
+// Logic flow: an ordered list that plays like a debugger stepping through code.
+//   1. **요청 받음** 서버 인증서 확인 요청인지 본다
+//   2. **기본 검사** `SecTrustEvaluateWithError`
+//      - 통과: 다음 단계
+//      - 실패: 연결 취소
+//   {: .logic-flow data-title="피닝 검사 흐름"}
+// A nested list turns a step into a branch. Without JavaScript every step is
+// shown at once; with it, a play bar walks through the steps in order.
+// ---------------------------------------------------------------------------
+$lf-line: #d3dbec;
+$lf-yes: #1f8a5b;
+$lf-no: #c2413b;
+$lf-branch: #b7791f;
+
+.main-content .logic-flow-wrap {
+  margin: 1.8rem 0;
+  border: 1px solid #e0e6f2;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8faff 0%, #f3f6fc 100%);
+  overflow: hidden;
+}
+.main-content .lf-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem 0.55rem 1rem;
+  border-bottom: 1px solid #e0e6f2;
+  background: rgba(255, 255, 255, 0.7);
+}
+.main-content .lf-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: #2b3a5c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.main-content .lf-count {
+  font: 600 0.74rem/1 $mono-font-family;
+  color: #6a7896;
+  min-width: 3.2em;
+  text-align: right;
+}
+.main-content .lf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.9rem;
+  min-width: 1.9rem;
+  padding: 0 0.6rem;
+  border: 1px solid #ccd5e8;
+  border-radius: 999px;
+  background: #fff;
+  color: $viz-accent;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  &:hover { background: $viz-soft; border-color: #aebce0; }
+  &:focus-visible { outline: 2px solid $viz-accent; outline-offset: 2px; }
+  &.lf-play { background: $viz-accent; border-color: $viz-accent; color: #fff; }
+  &.lf-play:hover { background: darken($viz-accent, 6%); }
+}
+
+.main-content ol.logic-flow {
+  list-style: none;
+  counter-reset: lf;
+  margin: 0;
+  padding: 1.1rem 1rem 0.4rem 1rem;
+}
+.main-content ol.logic-flow:not(.lf-ready) {
+  margin: 1.8rem 0;
+  border: 1px solid #e0e6f2;
+  border-radius: 14px;
+  background: #f6f8fd;
+}
+.main-content ol.logic-flow > li {
+  counter-increment: lf;
+  position: relative;
+  margin: 0 0 1.5rem 2.7rem;
+  padding: 0.65rem 0.9rem;
+  background: #fff;
+  border: 1px solid #dbe2f0;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  line-height: 1.65;
+  transition: border-color 0.35s $viz-ease, box-shadow 0.35s $viz-ease, opacity 0.35s $viz-ease, transform 0.35s $viz-ease;
+
+  > strong:first-child { display: block; color: #1f2a44; font-size: 0.95em; margin-bottom: 0.1rem; }
+
+  // Step number in a circle on the rail.
+  &::before {
+    content: counter(lf);
+    position: absolute;
+    top: 0.6rem;
+    left: -2.7rem;
+    width: 1.85rem;
+    height: 1.85rem;
+    border: 2px solid #b8c4e0;
+    border-radius: 50%;
+    background: #fff;
+    color: #5a6c94;
+    font: 700 0.78rem/1.6rem $mono-font-family !important;
+    text-align: center;
+    transition: background 0.35s, border-color 0.35s, color 0.35s, box-shadow 0.35s;
+  }
+  // Rail down to the next step. It fills with colour once the step is done.
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 2.45rem;
+    left: calc(-2.7rem + 0.925rem - 1px);
+    width: 2px;
+    height: calc(100% - 0.35rem);
+    background: linear-gradient($viz-accent, $viz-accent-2) top left / 2px 0% no-repeat, $lf-line;
+    transition: background-size 0.6s $viz-ease;
+  }
+
+  // Branches: each nested item is a chip.
+  > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0.1rem;
+    padding: 0;
+    list-style: none;
+    > li {
+      margin: 0;
+      padding: 0.15rem 0.65rem;
+      border: 1px solid #e2e7f1;
+      border-radius: 999px;
+      background: #f5f7fb;
+      color: #3c4a68;
+      font-size: 0.86em;
+      &::before { content: none; }
+      &.lf-yes { border-color: rgba($lf-yes, 0.3); background: rgba($lf-yes, 0.08); color: darken($lf-yes, 8%); }
+      &.lf-no { border-color: rgba($lf-no, 0.3); background: rgba($lf-no, 0.07); color: darken($lf-no, 6%); }
+    }
+  }
+  &.lf-decision { border-left: 3px solid $lf-branch; }
+  &.lf-decision::before { border-color: $lf-branch; color: darken($lf-branch, 8%); border-radius: 7px; }
+  &.lf-end::before { border-color: $lf-yes; color: $lf-yes; }
+}
+
+// Played state (set by post-enhance.js).
+.main-content ol.logic-flow.lf-ready {
+  > li.lf-pending { opacity: 0.5; }
+  > li.lf-done::before { background: $viz-accent; border-color: $viz-accent; color: #fff; }
+  > li.lf-done:not(:last-child)::after { background-size: 2px 100%; }
+  > li.lf-active {
+    border-color: rgba($viz-accent, 0.55);
+    box-shadow: 0 0 0 4px rgba($viz-accent, 0.12), 0 8px 20px -10px rgba($viz-accent, 0.45);
+    transform: translateX(3px);
+    &::before { background: $viz-accent; border-color: $viz-accent; color: #fff; animation: lf-pulse 1.4s ease-out infinite; }
+  }
+  > li.lf-decision.lf-active::before, > li.lf-decision.lf-done::before { background: $lf-branch; border-color: $lf-branch; }
+  > li.lf-decision.lf-active { border-color: rgba($lf-branch, 0.6); box-shadow: 0 0 0 4px rgba($lf-branch, 0.12), 0 8px 20px -10px rgba($lf-branch, 0.45); }
+  > li.lf-active > ul > li { animation: viz-pop 0.45s $viz-ease both; }
+  > li.lf-active > ul > li:nth-child(2) { animation-delay: 0.12s; }
+  > li.lf-active > ul > li:nth-child(3) { animation-delay: 0.24s; }
+}
+.main-content ol.logic-flow.lf-ready > li.lf-decision.lf-active::before { animation-name: lf-pulse-branch; }
+
+@keyframes lf-pulse { 0% { box-shadow: 0 0 0 0 rgba($viz-accent, 0.45); } 100% { box-shadow: 0 0 0 10px rgba($viz-accent, 0); } }
+@keyframes lf-pulse-branch { 0% { box-shadow: 0 0 0 0 rgba($lf-branch, 0.45); } 100% { box-shadow: 0 0 0 10px rgba($lf-branch, 0); } }
+
+@media (max-width: 31.24rem) {
+  .main-content ol.logic-flow { padding: 0.9rem 0.6rem 0.2rem 0.6rem; }
+  .main-content ol.logic-flow > li { margin-left: 2.4rem; padding: 0.55rem 0.7rem; }
+  .main-content ol.logic-flow > li::before { left: -2.4rem; }
+  .main-content ol.logic-flow > li:not(:last-child)::after { left: calc(-2.4rem + 0.925rem - 1px); }
+  .main-content .lf-bar .lf-step-label { display: none; }
+}
+
+// Mermaid flowcharts: edges carry a moving dash so the direction reads at a
+// glance, and nodes appear in order once the diagram is drawn.
+.js-motion .main-content pre.mermaid-figure svg .flowchart-link.edge-pattern-solid {
+  stroke-dasharray: 7 5;
+  animation: lf-dash 1.1s linear infinite;
+}
+// Opacity only: a CSS transform would replace the SVG transform that places each node.
+.js-motion .main-content pre.mermaid-figure.is-drawn svg g.node {
+  animation: lf-fade 0.5s ease-out both;
+  animation-delay: calc(var(--lf-i, 0) * 110ms);
+}
+.js-motion .main-content pre.mermaid-figure.is-drawn svg .lf-seq {
+  animation: lf-fade 0.45s ease-out both;
+  animation-delay: calc(var(--lf-i, 0) * 180ms + 150ms);
+}
+@keyframes lf-dash { to { stroke-dashoffset: -12; } }
+@keyframes lf-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .main-content ol.logic-flow > li, .main-content ol.logic-flow > li::before, .main-content ol.logic-flow > li::after { transition: none; }
+  .main-content ol.logic-flow.lf-ready > li.lf-active::before { animation: none; }
+  .main-content ol.logic-flow.lf-ready > li.lf-active { transform: none; }
+}
+@media print {
+  .main-content .lf-bar { display: none; }
+  .main-content ol.logic-flow.lf-ready > li.lf-pending { opacity: 1; }
+}

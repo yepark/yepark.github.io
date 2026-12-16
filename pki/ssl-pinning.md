@@ -204,11 +204,22 @@ Apple이 공식으로 제공하는 방법이다. `Info.plist`에 아래처럼 �
 
 ## 방법 2: URLSessionDelegate로 직접 검사
 
-서버마다 다르게 처리하거나, 실패했을 때 로그를 남기고 싶다면 코드로 직접 검사한다. 흐름은 세 단계다.
+서버마다 다르게 처리하거나, 실패했을 때 로그를 남기고 싶다면 코드로 직접 검사한다. 핵심은 세 가지다. 서버 인증서 확인 요청인지 보고, **iOS 기본 검사를 먼저 통과**시킨 뒤(피닝은 기본 검사를 대신하지 않는다), 체인에 있는 인증서 중 **하나라도 핀과 맞으면** 통과, 아니면 연결을 끊는다. 아래 코드가 따라가는 순서는 이렇다.
 
-1. 서버 인증서 확인 요청인지 본다.
-2. **iOS 기본 검사를 먼저 통과**시킨다. (피닝은 기본 검사를 대신하지 않는다.)
-3. 체인에 있는 인증서 중 **하나라도 핀과 맞으면** 통과, 아니면 연결을 끊는다.
+1. **인증 요청 도착** `urlSession(_:didReceive:completionHandler:)`가 불린다
+2. **서버 인증서 확인 요청인가?** `authenticationMethod`가 `NSURLAuthenticationMethodServerTrust`인지 본다
+   - 아니오: `.performDefaultHandling`으로 원래대로 처리
+   - 예: 다음 단계로
+3. **예상한 호스트인가?** 이 예제 세션은 github.com 전용이다
+   - 아니오: `.cancelAuthenticationChallenge`로 거부
+   - 예: 다음 단계로
+4. **iOS 기본 검사를 통과했나?** `SecTrustEvaluateWithError`가 체인, 도메인 이름, 유효 기간을 본다
+   - 실패: `.cancelAuthenticationChallenge`로 취소
+   - 통과: 다음 단계로
+5. **체인 중 하나라도 핀과 맞나?** 체인의 각 인증서에서 SPKI 해시를 구해 핀 목록과 비교한다
+   - 예: `.useCredential`로 연결 진행
+   - 아니오: `.cancelAuthenticationChallenge`로 연결을 끊는다
+{: .logic-flow data-title="PinningDelegate가 인증서를 검사하는 흐름"}
 
 ```swift
 import Foundation
