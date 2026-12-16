@@ -34,6 +34,13 @@ App Attest는 한 번의 API 호출로 끝나지 않는다. 앱과 서버가 각
 | 1. 키 생성 | `generateKey()` | 없음 |
 | 2. 키 증명 | `attestKey(_:clientDataHash:)` | attestation 검증, 공개 키와 카운터 저장 |
 | 3. 요청 서명 | `generateAssertion(_:clientDataHash:)` | assertion 서명과 카운터 검증 |
+{: .compare}
+
+1. **0. challenge** 서버가 일회용 값 발급
+2. **1. generateKey** Secure Enclave에 키 생성
+3. **2. attestKey** Apple 증명, 서버가 검증·저장
+4. **3. generateAssertion** 보호할 요청마다 서명
+{: .flow}
 
 1·2단계는 키 하나에 한 번 한다. 3단계는 포인트 지급이나 결제처럼 보호하려는 요청마다 한다. `attestKey`는 Apple 서버와 통신하므로 요청마다 호출하면 안 된다.
 
@@ -155,6 +162,19 @@ final class AppAttestClient {
     }
 }
 ```
+
+1. **`isSupported` 확인**
+   - 아니오: `AppAttestError.unsupported`를 던진다
+   - 예: 다음 단계로
+2. **저장한 `keyID`가 있나?**
+   - 있다: 그 `keyID`를 바로 돌려준다
+   - 없다: 다음 단계로
+3. **`generateKey()`** 새 키를 만든다
+4. **challenge 받기** 서버가 준 challenge의 SHA256을 `clientDataHash`로 쓴다
+5. **`attestKey`** 키 증명을 받는다
+6. **`registerAttestation`** 서버에 등록한다
+7. **`store.save(keyID)`** 서버 등록이 성공한 뒤에만 저장한다
+{: .logic-flow data-title="attestedKeyID()가 키를 준비하는 흐름"}
 
 Apple 문서는 `attestKey`가 `serverUnavailable`을 던지면 **같은 키로** 나중에 다시 시도하고, 그 밖의 오류면 `keyID`를 버리고 새 키를 만들라고 안내한다. 위 코드는 단순하게 실패한 키를 저장하지 않고 다음 시도에서 새로 만든다. 키를 자주 새로 만들면 아래에서 설명할 위험 지표(기기당 키 개수)가 커지므로, `serverUnavailable`만은 같은 키로 재시도하도록 바꾸는 편이 Apple 안내에 더 가깝다.
 
@@ -305,6 +325,8 @@ fmt: apple-appattest | x5c: 2 | receipt: 3977 bytes | authData: 226 bytes
 | 87 | 77 | COSE 형식 공개 키 |
 | 164 | 가변 | extensions (CBOR 맵) |
 
+{% include viz/bars.html title="authData 고정 필드 길이" data="RP ID 해시:32|플래그:1|카운터:4|aaguid:16|credential ID 길이:2|credential ID:32|COSE 공개 키:77" unit="바이트" note="위 표의 값이다. 길이가 가변인 extensions는 뺐다." %}
+
 ```python
 def parse_auth_data(data: bytes) -> AuthData:
     ad = AuthData(
@@ -347,6 +369,7 @@ Apple 문서 [Validating apps that connect to your server](https://developer.app
 9. `credentialId`가 keyID와 같은지 본다.
 10. extensions의 `apple_validation_category_01`을 확인한다.
 11. extensions의 `apple_bundle_version_01`을 확인한다.
+{: .steps}
 
 (macOS 앱은 4단계 뒤에 `aclBlob` 확인이 하나 더 있다. 이 글은 iOS만 다룬다.)
 
@@ -694,6 +717,19 @@ def verify_assertion(assertion, client_data,
     return VerifiedAssertion(counter=ad.counter, ...)
 ```
 
+1. **해시 계산** `clientDataHash = SHA256(clientData)`, `nonce = SHA256(authenticatorData ‖ clientDataHash)`
+2. **서명이 nonce에 대해 유효한가?** 등록 때 저장한 공개 키로 확인한다
+   - 실패: `bad_signature`
+   - 통과: 다음 단계로
+3. **RP ID 해시가 `SHA256(App ID)`와 같은가?**
+   - 다름: `rp_id_mismatch`
+   - 같음: 다음 단계로
+4. **counter가 지난번 값보다 큰가?**
+   - 아니오: `replayed_counter`
+   - 예: 다음 단계로
+5. **통과** 새 counter를 담은 `VerifiedAssertion`을 돌려준다. counter 저장은 6단계와 한 트랜잭션으로 한다
+{: .logic-flow data-title="verify_assertion() 1~5단계 흐름"}
+
 서명은 **도장**에 비유할 수 있다. 개인 키(도장)는 기기 안에만 있고, 서버는 등록 때 받아 둔 공개 키(인감 증명)로 "이 도장으로 찍은 게 맞는지"만 확인한다. 본문이 한 글자라도 바뀌면 `clientDataHash`가 달라지고, nonce가 달라져서 서명 확인이 실패한다.
 
 `signature`는 DER로 인코딩된 ECDSA 서명이고, `cryptography`의 `verify`는 DER 서명을 그대로 받는다.
@@ -985,6 +1021,7 @@ WWDC21 세션 "Mitigate fraud with App Attest and DeviceCheck"는 검증 실패�
 - assertion 본문을 파싱 전 원본 바이트로 검증하는가
 - challenge 소비와 counter 갱신을 한 트랜잭션으로 묶었는가
 - 지원하지 않는 기기와 검증 실패에 대한 정책이 있는가
+{: .summary}
 
 ## 정리
 
