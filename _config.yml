@@ -26,6 +26,11 @@ sponsor:
   github: ""
 
 defaults:
+  # 네이버 소유 확인 파일은 사이트맵에서 뺀다. 파일 내용은 그대로 둔다.
+  - scope:
+      path: "naver28764db0fc00a7e783b7d8c38a09af67.html"
+    values:
+      sitemap: false
   - scope:
       path: "assets/examples"
     values:
@@ -95,7 +100,7 @@ aux_links_new_tab: true
 last_edit_timestamp: true
 last_edit_time_format: "%Y-%m-%d"
 
-footer_content: "<a href=\"/about/\">yep · 옙개발</a> · 개발 기록 · <a href=\"/privacy/\">개인정보처리방침</a>"
+footer_content: "<a href=\"/about/\">yep · 옙개발</a> · 개발 기록 · <a href=\"/contact/\">문의</a> · <a href=\"/privacy/\">개인정보처리방침</a>"
 
 # 글 안에서 쓰는 강조 상자
 callouts_level: quiet
