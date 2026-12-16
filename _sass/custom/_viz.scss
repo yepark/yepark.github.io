@@ -1,0 +1,474 @@
+// Visual building blocks for posts: code panels, key numbers, cards, steps,
+// flows, bar charts, comparison tables and diagrams.
+// Every block is written in plain Markdown with a kramdown class, e.g.
+//   - **32바이트** 공유 비밀 길이
+//   {: .stat-grid}
+// Motion is added by assets/js/post-enhance.js and is skipped when the
+// reader asks for reduced motion.
+
+$viz-accent: #3d5fb0;
+$viz-accent-2: #6b4fbb;
+$viz-soft: #eef2fb;
+$viz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+// ---------------------------------------------------------------------------
+// Code panels: dark surface, language label, always-visible copy button.
+// ---------------------------------------------------------------------------
+$code-bg: #1d2433;
+$code-bar: #161c28;
+$code-fg: #d6deeb;
+
+.main-content {
+  div.highlighter-rouge, figure.highlight {
+    position: relative;
+    margin: 1.6rem 0;
+    border: 1px solid #111722;
+    border-radius: 10px;
+    background: $code-bg;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -12px rgba(16, 24, 40, 0.25);
+    overflow: hidden;
+
+    &::before {
+      content: attr(data-lang);
+      display: block;
+      height: 2.25rem;
+      padding: 0 3rem 0 1rem;
+      color: #8b97ad;
+      background: $code-bar;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font: 600 0.72rem/2.25rem $mono-font-family;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    div.highlight, pre.highlight, pre, code { background: transparent !important; }
+    div.highlight { padding: 1rem 1.15rem 1.1rem !important; }
+    pre, code { color: $code-fg; }
+    pre { font-size: 0.875rem; line-height: 1.75; }
+    pre code { font-size: inherit; }
+
+    > button {
+      top: 0.3rem;
+      right: 0.45rem;
+      width: 1.1rem;
+      opacity: 0.75;
+      border: 0.35rem solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: #c6d0e0;
+      svg { fill: #c6d0e0; }
+      &:hover, &:focus { opacity: 1; background: rgba(255, 255, 255, 0.08); }
+    }
+    &:hover > button { opacity: 1; }
+  }
+
+  // Output and plain text blocks read as a terminal.
+  div.language-text, div.language-plaintext, div.language-console {
+    &::before { color: #7fbf9a; }
+  }
+
+  // Inline code
+  :not(pre) > code {
+    padding: 0.14em 0.38em;
+    color: #4a3f86;
+    background: #f1f0fa;
+    border: 1px solid #e4e1f3;
+    border-radius: 5px;
+    font-size: 0.84em;
+  }
+}
+
+// Rouge tokens for the dark panel. Scoped so the light theme stays untouched.
+.main-content .highlighter-rouge .highlight, .main-content figure.highlight {
+  .c, .c1, .cm, .cs, .cd, .ch, .cpf { color: #7f8ea3 !important; font-style: italic; }
+  .cp { color: #c792ea !important; }
+  .k, .kd, .kn, .kp, .kr, .kv { color: #c792ea; }
+  .kc { color: #f78c6c; }
+  .kt, .nc, .nn, .ne { color: #ffcb6b; }
+  .s, .s1, .s2, .sa, .sb, .sc, .sd, .sh, .sx, .dl, .ss { color: #b5d98a; }
+  .se, .si, .sr { color: #89ddff; }
+  .m, .mi, .mf, .mh, .mo, .mb, .mx, .il { color: #f78c6c; }
+  .nf, .fm, .nd { color: #82aaff; }
+  .nb, .bp, .vc, .vg { color: #7fdbca; }
+  .na, .nl, .nt { color: #ffcb6b; }
+  .nv, .vi, .vm { color: #f07178; }
+  .n, .nx, .py { color: $code-fg; }
+  .o, .ow { color: #89ddff; }
+  .p, .pi { color: #aab6cc; }
+  .gd { color: #ff8a80; background: rgba(255, 82, 82, 0.12); }
+  .gi { color: #b5d98a; background: rgba(105, 240, 174, 0.1); }
+  .gh, .gu { color: #82aaff; font-weight: 600; }
+  .gp { color: #7fdbca; user-select: none; }
+  .go { color: #aab6cc; }
+  .err { color: inherit; background: transparent; }
+  .w { color: inherit; }
+}
+
+// ---------------------------------------------------------------------------
+// Headings and tables
+// ---------------------------------------------------------------------------
+.main-content .journal-article--post {
+  h2 {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 2.75rem;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background: linear-gradient(90deg, $viz-accent, $viz-accent-2);
+    }
+  }
+}
+
+.main-content {
+  .table-wrapper {
+    margin: 1.6rem 0;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  th {
+    background: #f3f5fa;
+    border-bottom: 2px solid #d5dcea !important;
+    font-size: 0.875rem;
+    letter-spacing: -0.005em;
+  }
+  tbody tr:nth-child(even) td { background: #fafbfd; }
+  tbody tr { transition: background-color 0.2s; }
+  tbody tr:hover td { background: $viz-soft; }
+
+  // {: .compare} — first column names the row; other columns are compared.
+  table.compare {
+    td:first-child { color: $ink; font-weight: 650; background: #f7f8fc; white-space: nowrap; }
+    td:first-child, th:first-child { border-right: 2px solid #dfe5f1; }
+  }
+
+  // Callouts get a tinted surface per kind.
+  .note { background: #f1f5fd !important; border-left-color: #5b7fd1 !important; }
+  .tip { background: #f0f8f3 !important; border-left-color: #4b9a6c !important; &::before { color: #2f7a50 !important; } }
+  .warning { background: #fcf2f4 !important; border-left-color: #c0566f !important; }
+  .question { background: #f5f2fc !important; border-left-color: #8a6bd1 !important; &::before { color: #6b4fbb !important; } }
+  .note, .tip, .warning, .question { border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; }
+}
+
+// ---------------------------------------------------------------------------
+// Key numbers: {: .stat-grid}
+//   - **8160바이트** SHA-256 HKDF 출력 상한
+// ---------------------------------------------------------------------------
+.main-content ul.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    position: relative;
+    margin: 0;
+    padding: 1.1rem 1.15rem 1.05rem;
+    border: 1px solid $rule;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fff, #f8faff);
+    color: $muted;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    &::before { content: none; }
+
+    > strong:first-child {
+      display: block;
+      margin-bottom: 0.35rem;
+      background: linear-gradient(90deg, $viz-accent, $viz-accent-2);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cards: {: .card-grid}
+//   - **제목** 설명
+// ---------------------------------------------------------------------------
+.main-content ul.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.85rem;
+  margin: 1.75rem 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    margin: 0;
+    padding: 1.15rem 1.2rem;
+    border: 1px solid $rule;
+    border-top: 3px solid $viz-accent;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    transition: transform 0.25s $viz-ease, box-shadow 0.25s $viz-ease;
+    &::before { content: none; }
+    &:nth-child(3n+2) { border-top-color: $viz-accent-2; }
+    &:nth-child(3n+3) { border-top-color: #2f8f83; }
+    &:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(32, 43, 59, 0.35); }
+    > strong:first-child { display: block; margin-bottom: 0.35rem; color: $ink; font-size: 1rem; }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Steps: {: .steps} on an ordered list — numbered timeline.
+// ---------------------------------------------------------------------------
+.main-content ol.steps {
+  position: relative;
+  margin: 1.75rem 0;
+  padding: 0 0 0 0.25rem;
+  list-style: none;
+  counter-reset: viz-step;
+
+  > li {
+    position: relative;
+    margin: 0;
+    padding: 0 0 1.4rem 3rem;
+    counter-increment: viz-step;
+
+    &::before {
+      content: counter(viz-step);
+      position: absolute;
+      top: 0.05rem;
+      left: 0;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, $viz-accent, $viz-accent-2);
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 2rem;
+      text-align: center;
+      box-shadow: 0 0 0 4px #fff, 0 0 0 5px #dbe2f2;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      top: 2.4rem;
+      bottom: 0.35rem;
+      left: calc(1rem - 1px);
+      width: 2px;
+      background: linear-gradient(180deg, #c9d3ea, rgba(201, 211, 234, 0));
+    }
+    &:last-child { padding-bottom: 0.25rem; &::after { content: none; } }
+    > strong:first-child { display: block; color: $ink; }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Flow: {: .flow} — boxes joined by arrows; stacks on narrow screens.
+//   1. **IKM** 입력 키 재료
+// ---------------------------------------------------------------------------
+.main-content .flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  margin: 1.9rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+
+  > li {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 7.5rem;
+    margin: 0 1.7rem 0.75rem 0;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid #d7deee;
+    border-radius: 10px;
+    background: #fff;
+    color: $muted;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    text-align: center;
+    &::before { content: none; }
+
+    > strong:first-child, > code:first-child {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: $ink;
+      font-size: 0.9375rem;
+    }
+    > code:first-child { background: transparent; border: 0; padding: 0; }
+
+    // Arrow to the next box.
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -1.45rem;
+      width: 1.2rem;
+      height: 2px;
+      background: #9fb0d6;
+    }
+    &:last-child { margin-right: 0; }
+
+    &:nth-child(odd) { border-color: #c6d2ef; background: #f5f8ff; }
+  }
+
+  // Arrow heads: drawn on a pseudo element of the next item.
+  > li + li::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 5px);
+    left: -0.55rem;
+    border: 6px solid transparent;
+    border-left: 7px solid #9fb0d6;
+    border-right: 0;
+  }
+}
+@media (max-width: 49.99rem) {
+  .main-content .flow {
+    flex-direction: column;
+    > li {
+      margin: 0 0 1.6rem;
+      &:last-child { margin-bottom: 0; }
+      &:not(:last-child)::after { top: auto; right: auto; bottom: -1.3rem; left: calc(50% - 1px); width: 2px; height: 1rem; }
+    }
+    > li + li::before {
+      top: -0.6rem;
+      left: calc(50% - 6px);
+      border: 6px solid transparent;
+      border-top: 7px solid #9fb0d6;
+      border-bottom: 0;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Bar chart: {% include viz/bars.html ... %}
+// ---------------------------------------------------------------------------
+.main-content .viz-bars {
+  margin: 1.75rem 0;
+  padding: 1.15rem 1.25rem 1rem;
+  border: 1px solid $rule;
+  border-radius: 12px;
+  background: #fff;
+
+  .viz-bars__title { margin: 0 0 0.9rem; color: $ink; font-size: 0.9375rem; font-weight: 650; }
+  .viz-bars__row { display: grid; grid-template-columns: 9rem 1fr auto; align-items: center; gap: 0.75rem; margin: 0.45rem 0; font-size: 0.875rem; }
+  .viz-bars__label { color: $ink; line-height: 1.4; }
+  .viz-bars__track { height: 0.7rem; border-radius: 999px; background: #edf0f6; overflow: hidden; }
+  .viz-bars__fill {
+    display: block;
+    width: var(--viz-value, 0%);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, $viz-accent, $viz-accent-2);
+    transform-origin: left center;
+  }
+  .viz-bars__value { color: $muted; font-variant-numeric: tabular-nums; font-size: 0.8125rem; white-space: nowrap; }
+  .viz-bars__note { margin: 0.75rem 0 0; color: $muted; font-size: 0.75rem; }
+}
+@media (max-width: 49.99rem) {
+  .main-content .viz-bars .viz-bars__row { grid-template-columns: 1fr auto; .viz-bars__track { grid-column: 1 / -1; grid-row: 2; } }
+}
+
+// ---------------------------------------------------------------------------
+// Summary checklist: {: .summary} on the closing list.
+// ---------------------------------------------------------------------------
+.main-content ul.summary {
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid #d9e1f2;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f6f8ff, #fff);
+  list-style: none;
+  > li {
+    position: relative;
+    margin: 0.35rem 0;
+    padding-left: 1.85rem;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.42em;
+      left: 0;
+      width: 1.15rem;
+      height: 1.15rem;
+      border-radius: 50%;
+      background: $viz-accent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M4 8.5l2.6 2.5L12 5.5'/%3E%3C/svg%3E") center / 80% no-repeat;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Mermaid diagrams sit on a card and fade in once drawn.
+// ---------------------------------------------------------------------------
+.main-content pre.mermaid-figure {
+  margin: 1.75rem 0;
+  padding: 1.25rem 1rem;
+  border: 1px solid $rule;
+  border-radius: 12px;
+  background: #fbfcfe;
+  text-align: center;
+  overflow-x: auto;
+  code.language-mermaid { padding: 0; color: $muted; background: transparent; border: 0; font-size: 0.8125rem; white-space: pre; }
+  code.language-mermaid[data-processed] { white-space: normal; }
+  svg { max-width: 100%; height: auto; }
+}
+
+// ---------------------------------------------------------------------------
+// Reading progress and reveal motion (classes added by post-enhance.js).
+// ---------------------------------------------------------------------------
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, $viz-accent, $viz-accent-2);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.js-motion .main-content .viz-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s $viz-ease, transform 0.6s $viz-ease;
+  &.is-visible { opacity: 1; transform: none; }
+}
+.js-motion .main-content .viz-bars .viz-bars__fill { transform: scaleX(0); transition: transform 1s $viz-ease; }
+.js-motion .main-content .viz-bars.is-visible .viz-bars__fill { transform: scaleX(1); }
+.js-motion .main-content .viz-bars.is-visible .viz-bars__row:nth-child(3) .viz-bars__fill { transition-delay: 0.08s; }
+.js-motion .main-content .viz-bars.is-visible .viz-bars__row:nth-child(4) .viz-bars__fill { transition-delay: 0.16s; }
+.js-motion .main-content .viz-bars.is-visible .viz-bars__row:nth-child(5) .viz-bars__fill { transition-delay: 0.24s; }
+.js-motion .main-content .viz-bars.is-visible .viz-bars__row:nth-child(6) .viz-bars__fill { transition-delay: 0.32s; }
+.js-motion .main-content .flow.is-visible > li { animation: viz-pop 0.5s $viz-ease both; }
+.js-motion .main-content .flow.is-visible > li:nth-child(2) { animation-delay: 0.1s; }
+.js-motion .main-content .flow.is-visible > li:nth-child(3) { animation-delay: 0.2s; }
+.js-motion .main-content .flow.is-visible > li:nth-child(4) { animation-delay: 0.3s; }
+.js-motion .main-content .flow.is-visible > li:nth-child(5) { animation-delay: 0.4s; }
+.js-motion .main-content .flow.is-visible > li:nth-child(n+6) { animation-delay: 0.5s; }
+.js-motion .main-content ol.steps.is-visible > li { animation: viz-slide 0.5s $viz-ease both; }
+.js-motion .main-content ol.steps.is-visible > li:nth-child(2) { animation-delay: 0.08s; }
+.js-motion .main-content ol.steps.is-visible > li:nth-child(3) { animation-delay: 0.16s; }
+.js-motion .main-content ol.steps.is-visible > li:nth-child(4) { animation-delay: 0.24s; }
+.js-motion .main-content ol.steps.is-visible > li:nth-child(n+5) { animation-delay: 0.32s; }
+
+@keyframes viz-pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes viz-slide { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .main-content ul.card-grid > li { transition: none; &:hover { transform: none; } }
+}
+@media print {
+  .reading-progress { display: none; }
+  .main-content div.highlighter-rouge { box-shadow: none; }
+}

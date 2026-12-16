@@ -1,0 +1,23 @@
+{%- comment -%}
+Horizontal bar chart drawn with CSS.
+  {% include viz/bars.html title="제목" data="라벨:값|라벨:값" unit="ms" note="출처나 조건" %}
+Values must be numbers. Bars are scaled to the largest value.
+{%- endcomment -%}
+{%- assign viz_rows = include.data | split: "|" -%}
+{%- assign viz_max = 0 -%}
+{%- for row in viz_rows -%}
+  {%- assign viz_parts = row | split: ":" -%}
+  {%- assign viz_v = viz_parts.last | strip | plus: 0 -%}
+  {%- if viz_v > viz_max -%}{%- assign viz_max = viz_v -%}{%- endif -%}
+{%- endfor -%}
+<figure class="viz-bars" role="figure"{% if include.title %} aria-label="{{ include.title | escape }}"{% endif %}>
+{%- if include.title %}<figcaption class="viz-bars__title">{{ include.title | escape }}</figcaption>{% endif -%}
+{%- for row in viz_rows -%}
+  {%- assign viz_parts = row | split: ":" -%}
+  {%- assign viz_label = viz_parts.first | strip -%}
+  {%- assign viz_v = viz_parts.last | strip | plus: 0 -%}
+  {%- if viz_max > 0 -%}{%- assign viz_pct = viz_v | times: 100.0 | divided_by: viz_max | round: 2 -%}{%- else -%}{%- assign viz_pct = 0 -%}{%- endif %}
+<div class="viz-bars__row"><span class="viz-bars__label">{{ viz_label | escape }}</span><span class="viz-bars__track"><span class="viz-bars__fill" style="--viz-value: {{ viz_pct }}%"></span></span><span class="viz-bars__value">{{ viz_parts.last | strip | escape }}{% if include.unit %} {{ include.unit | escape }}{% endif %}</span></div>
+{%- endfor -%}
+{%- if include.note %}<p class="viz-bars__note">{{ include.note | escape }}</p>{% endif %}
+</figure>

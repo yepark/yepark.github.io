@@ -1,0 +1,32 @@
+{
+  "startOnLoad": false,
+  "theme": "base",
+  "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+  "themeVariables": {
+    "fontSize": "15px",
+    "primaryColor": "#eef2fb",
+    "primaryBorderColor": "#8fa3d6",
+    "primaryTextColor": "#202b3b",
+    "secondaryColor": "#f3effb",
+    "secondaryBorderColor": "#b3a2df",
+    "tertiaryColor": "#f6f8fa",
+    "tertiaryBorderColor": "#d5dcea",
+    "lineColor": "#7d8fb8",
+    "textColor": "#202b3b",
+    "noteBkgColor": "#fff8e6",
+    "noteBorderColor": "#e5c77a",
+    "noteTextColor": "#4a3f1f",
+    "actorBkg": "#eef2fb",
+    "actorBorder": "#8fa3d6",
+    "actorTextColor": "#202b3b",
+    "signalColor": "#4a5a7f",
+    "signalTextColor": "#202b3b",
+    "labelBoxBkgColor": "#eef2fb",
+    "labelBoxBorderColor": "#8fa3d6",
+    "edgeLabelBackground": "#ffffff",
+    "clusterBkg": "#f8faff",
+    "clusterBorder": "#d5dcea"
+  },
+  "flowchart": { "curve": "basis", "padding": 14, "htmlLabels": true },
+  "sequence": { "mirrorActors": false, "boxMargin": 8 }
+}
