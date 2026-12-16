@@ -30,9 +30,8 @@ body { color: $ink; -webkit-font-smoothing: antialiased; }
   th, td { padding: 0.8rem 1rem; border-color: $rule; min-width: 7rem; }
   th { color: $ink; background: $paper; font-weight: 650; }
   code { font-size: 0.86em; }
-  :not(pre) > code { padding: 0.12em 0.3em; color: #4d426d; background: #f0f2f6; border: 0; border-radius: 3px; word-break: break-word; }
-  div.highlighter-rouge, figure.highlight { max-width: 100%; margin: 1.5rem 0; border: 1px solid $rule; border-radius: 5px; }
-  div.highlighter-rouge div.highlight { padding: 1.1rem; }
+  :not(pre) > code { word-break: break-word; }
+  div.highlighter-rouge, figure.highlight { max-width: 100%; }
   pre { max-width: 100%; line-height: 1.7; tab-size: 4; }
   pre code { overflow-wrap: normal; word-break: normal; }
   .note, .tip, .warning, .question { color: $ink; background: $paper !important; border-left: 3px solid #889ab9; border-radius: 0 4px 4px 0; box-shadow: none !important; &::before { color: $accent !important; } }
@@ -40,8 +39,6 @@ body { color: $ink; -webkit-font-smoothing: antialiased; }
   details { margin: 1.5rem 0 2rem; padding: 0.8rem 1rem; border: 1px solid $rule; border-radius: 4px; background: $paper; summary { cursor: pointer; color: $ink; font-size: 0.9375rem; font-weight: 600; } }
   .article-toc { ol { margin-bottom: 0.25rem; padding-left: 1.5rem; } li { font-size: 0.9375rem; line-height: 1.75; } a { display: inline-block; padding: 0.15rem 0; } }
 }
-.highlight .c, .highlight .c1, .highlight .cm, .highlight .cs, .highlight .cp { color: #586773 !important; }
-.highlight .err { color: inherit; background-color: transparent; }
 a:focus, button:focus, summary:focus, input:focus, [tabindex]:focus { outline: 2px solid $accent; outline-offset: 4px; }
 .site-title { color: $ink !important; font-weight: 750; letter-spacing: -0.04em; }
 .site-header { border-bottom-color: $rule; }
@@ -84,3 +81,5 @@ a:focus, button:focus, summary:focus, input:focus, [tabindex]:focus { outline: 2
 .main-content > main > .journal-article--index ~ h2.text-delta,
 .main-content > main > .journal-article--index ~ h2.text-delta + ul { display: none; }
 .article-sponsor { margin: 2.5rem 0 1rem; padding: 1rem 1.25rem; border: 1px solid $rule; border-radius: 8px; background: $paper; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; p { margin: 0; color: $ink; font-size: 0.95rem; } .article-sponsor__btn { display: inline-block; padding: 0.4rem 0.9rem; border: 1px solid $rule; border-radius: 6px; background: #fff; color: #bf3989; font-weight: 600; font-size: 0.9rem; text-decoration: none; &:hover { border-color: #bf3989; } } }
+
+@import "custom/viz";
