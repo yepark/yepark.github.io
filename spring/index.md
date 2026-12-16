@@ -36,6 +36,6 @@ study_groups:
 
 ## 하나씩 골라 읽는 글
 
-여섯 편은 저마다 독립된 예제라 순서 없이 읽어도 된다. 앱 화면과 가장 가까운 것은 [오류 응답](/spring/api-validation-errors/)과 [페이지 나누기](/spring/pagination/)다. 서버를 운영하기 시작했다면 [설정 검증](/spring/configuration-properties/), [Flyway](/spring/flyway/), [캐시](/spring/cacheable/), [상태 점검](/spring/actuator-health/)이 도움이 된다.
+일곱 편은 저마다 독립된 예제라 순서 없이 읽어도 된다. 앱 화면과 가장 가까운 것은 [오류 응답](/spring/api-validation-errors/)과 [페이지 나누기](/spring/pagination/)다. 여러 기기에서 같은 데이터를 고친다면 [낙관적 락](/spring/optimistic-lock/)을 본다. 서버를 운영하기 시작했다면 [설정 검증](/spring/configuration-properties/), [Flyway](/spring/flyway/), [캐시](/spring/cacheable/), [상태 점검](/spring/actuator-health/)이 도움이 된다.
 
 {% include series-list.html heading="학습 경로" %}
