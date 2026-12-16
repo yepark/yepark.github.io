@@ -44,6 +44,7 @@ bash build.sh
 | 모듈 가져오기 | Swift module 또는 module map과 헤더 | `No such module` 같은 컴파일 오류 |
 | 링크 | 참조한 심볼의 구현과 호환되는 바이너리 | undefined symbol, 플랫폼 불일치 등 |
 | 임베드 | 런타임에 필요한 동적 바이너리와 리소스의 배치 | 앱 시작 후 `dyld` 오류 등 |
+{: .compare}
 
 **정적 라이브러리**의 필요한 코드는 링크 과정에서 앱 쪽 바이너리에 포함된다. **동적 라이브러리**는 다른 파일에 남으며, 앱에는 해당 파일의 의존 경로가 기록된다. 실행 시 `dyld`가 그 의존성을 찾아 로드한다.
 
@@ -80,6 +81,14 @@ xcodebuild build -project FrameworkLab.xcodeproj -scheme FrameworkConsumer \
 
 `SKIP_INSTALL=NO`는 프레임워크를 Archive의 Products 아래에 넣게 한다. `BUILD_LIBRARY_FOR_DISTRIBUTION=YES`는 Swift 모듈 인터페이스와 library evolution 지원을 켠다. 이 설정만으로 모든 미래 컴파일러와 모든 API 변경의 호환성이 보장되는 것은 아니다.
 
+`build.sh`가 산출물을 만드는 순서는 이렇다.
+
+1. **기기 Archive** `generic/platform=iOS`로 `build/device`를 만든다
+2. **시뮬레이터 Archive** `generic/platform=iOS Simulator`로 `build/simulator`를 만든다
+3. **XCFramework** 두 Archive의 `Greeter.framework`를 `-create-xcframework`로 묶는다
+4. **소비 앱 빌드** `FrameworkConsumer`를 시뮬레이터용으로 빌드한다
+{: .flow}
+
 이 두 값은 `project.yml`의 Greeter 타깃에 있다. 앱을 빌드하는 scheme과, 배포할 프레임워크만 Archive하는 scheme도 나눴다. 앱 전체를 Archive한 결과에서 임의의 중간 산출물을 골라 XCFramework를 만들지 않는다.
 
 기기에는 `generic/platform=iOS`, 시뮬레이터에는 `generic/platform=iOS Simulator`를 사용한다. CPU 이름만 `arm64`로 지정하는 것보다 플랫폼 의도가 명확하다. 실행 결과 두 Archive와 앱 빌드가 성공했고 `build/Greeter.xcframework`가 생성됐다.
@@ -101,6 +110,7 @@ xcrun vtool -show-build build/simulator.xcarchive/Products/Library/Frameworks/Gr
 | --- | --- | --- | --- | --- |
 | 기기 | arm64 | IOS | 18.0 | 27.2 |
 | 시뮬레이터 | arm64, x86_64 | IOSSIMULATOR | 18.0 | 27.2 |
+{: .compare}
 
 Apple silicon 시뮬레이터와 iPhone 모두 arm64 코드를 사용해도 빌드 플랫폼이 다르다. 아키텍처가 맞는다는 검사만으로 시뮬레이터 호환을 증명할 수 없다. 기기용과 시뮬레이터용 arm64 파일을 `lipo`로 하나로 합치는 대신 서로 다른 플랫폼 변형으로 XCFramework에 넣는다.
 
@@ -189,6 +199,20 @@ Apple은 Xcode 14에서 Bitcode를 deprecated 처리하고 기본 빌드에서 �
 - **링크 실패**: 심볼, 정적·동적 바이너리, 플랫폼과 아키텍처, 공급자가 요구하는 추가 라이브러리를 확인한다.
 - **`Library not loaded`**: 배포할 앱 내부의 프레임워크 파일과 런타임 의존 경로를 확인한다.
 - **서명 오류**: 실제 기기·배포 방식의 서명 요구와 공급자의 바이너리 서명을 별도로 확인한다. 이 글의 서명 없는 Simulator 실험으로 그 조건을 검증했다고 보지 않는다.
+
+단계별로 따라가면 이렇게 좁힐 수 있다.
+
+1. **모듈 가져오기에 성공하나?**
+   - 아니오: `No such module`이다. 타깃 의존성, 모듈 파일·module map, 검색 경로와 플랫폼 변형을 본다
+   - 예: 다음 단계로
+2. **링크에 성공하나?**
+   - 아니오: 심볼, 정적·동적 바이너리, 플랫폼과 아키텍처, 추가 라이브러리를 본다
+   - 예: 다음 단계로
+3. **실행할 때 `dyld`가 프레임워크를 찾나?**
+   - 아니오: `Library not loaded`다. 앱 내부의 프레임워크 파일과 런타임 의존 경로를 본다
+   - 예: 다음 단계로
+4. **실행** 앱이 Greeter의 함수를 호출해 `Hello from Greeter`를 표시한다
+{: .logic-flow data-title="프레임워크 오류를 단계별로 좁히는 흐름"}
 
 검증 대상은 Debug 중간 산출물과 최종 배포 앱을 구분한다. Archive 후 내보낸 앱에서도 필요한 번들과 리소스가 있는지 확인해야 한다. Swift module interface의 호환성 문제와 바이너리 로더의 파일 누락 문제도 별도다.
 

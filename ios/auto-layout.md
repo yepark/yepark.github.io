@@ -44,6 +44,7 @@ xcodebuild test -project UIKitMechanics.xcodeproj -scheme UIKitMechanics \
 | --- | --- | --- |
 | Content Hugging | 너비가 자연스러운 크기보다 커지지 않게 한다 | 레이블 251, 입력창 250 |
 | Compression Resistance | 너비가 자연스러운 크기보다 작아지지 않게 한다 | 레이블 751, 입력창 750 |
+{: .compare}
 
 레이블의 자연스러운 너비가 `I`이면 Hugging은 `width ≤ I`, Compression Resistance는 `width ≥ I`라는 형태로 이해할 수 있다. 여기서 `I`는 고정 숫자가 아니라 텍스트·글꼴이 달라지면 다시 정해지는 값이다.
 
@@ -101,6 +102,13 @@ final class PriorityRow: UIView {
 
 각 뷰에 너비를 고정하지 않는다. 여분은 Hugging이 낮은 입력창에 배정되도록 했고, 공간이 부족하면 Compression Resistance가 낮은 입력창부터 줄어들게 했다. 입력창의 음수 너비를 허용하지 않도록 별도의 필수 하한도 둔다.
 
+1. **필수 관계** 여백 16·8·16을 지키면 레이블 너비 + 입력창 너비 = 행 너비 - 40이다
+2. **자연스러운 너비보다 공간이 남나?**
+   - 예: Hugging이 낮은 입력창(250)이 여분을 받는다. 레이블(251)은 자연스러운 너비에 머문다
+   - 아니오: Compression Resistance가 낮은 입력창(750)부터 줄어든다. 레이블(751)은 보존된다
+3. **하한** 입력창 너비는 필수 제약 `≥ 0` 아래로 내려가지 않는다
+{: .logic-flow data-title="행 너비를 두 뷰에 나누는 흐름"}
+
 `translatesAutoresizingMaskIntoConstraints = false`는 이 두 뷰의 autoresizing mask에서 자동 제약을 만들지 않게 한다. 코드로 활성화하는 제약과 자동 생성 제약이 서로 다른 배치를 요구하는 문제를 피한다.
 
 세로축에서는 입력창의 중앙을 행의 중앙에 놓고, 레이블과 입력창의 `firstBaselineAnchor`를 맞춘다. 두 뷰를 각각 `centerY`만 맞추는 것과 달리 글자가 놓이는 기준선을 연결한다. 예제는 콘텐츠 높이를 강제로 늘리거나 압축하지 않는다.
@@ -114,6 +122,8 @@ LAYOUT width=320 font=17 label=29.67 field=250.33
 LAYOUT width=80 font=17 label=29.67 field=10.33
 LAYOUT width=320 font=34 label=59.00 field=221.00
 ```
+
+{% include viz/bars.html title="입력창 너비" data="행 320 글꼴 17:250.33|행 80 글꼴 17:10.33|행 320 글꼴 34:221.00" unit="pt" note="testLayoutAtWideNarrowAndLargeFontSizes에서 얻은 값이다. 레이블 너비는 29.67, 29.67, 59.00이었다." %}
 
 테스트는 출력 외에도 레이블 너비가 그 실행의 `intrinsicContentSize.width`와 같은지, 입력창의 오른쪽이 행의 오른쪽에서 16만큼 떨어져 있는지, 행과 두 자식의 레이아웃이 모호하지 않은지 검사했다.
 
@@ -150,6 +160,7 @@ AMBIGUOUS LAYOUT for UIView.Width
 3. 의도한 고정 크기가 맞는지, 콘텐츠 크기를 양보할 조건이 있는지 확인한다.
 4. 어느 관계를 양보할지 제품의 표시 규칙으로 정한 뒤 선택적으로 우선순위를 낮춘다.
 5. 긴 문자열, 작은 너비와 큰 글꼴에서 다시 실행한다.
+{: .steps}
 
 충돌을 무조건 없애려고 모든 우선순위를 999로 바꾸면 어떤 관계가 양보해야 하는지 설명할 수 없어진다. 개발 중에는 `UIViewAlertForUnsatisfiableConstraints`에 심볼릭 중단점을 걸어 충돌 시점의 호출 경로를 확인할 수 있다. 모호함은 `hasAmbiguousLayout`으로 별도 검사한다.
 

@@ -57,8 +57,18 @@ print(c)
 | `mlx/backend/cuda/` | CUDA 백엔드 구현 | `binary/` |
 | `python/mlx/nn/` | 신경망의 Python 구성 요소 | 레이어와 모듈 |
 | `tests/`, `python/tests/` | C++·Python 동작 검증 | 덧셈과 broadcasting 테스트 |
+{: .compare}
 
 MLX는 Apple 실리콘에서 출발했지만 분석한 트리에는 CUDA 백엔드도 있다. 따라서 ‘MLX 전체가 Metal만 지원한다’고 단정하면 현재 구조를 잘못 이해하게 된다. 이 글의 실행 경로는 Apple 실리콘의 Metal을 중심으로 좁혀 읽는다.
+
+아래에서 따라갈 다섯 단계를 먼저 보면 이렇다.
+
+1. **Python 바인딩** `python/src/ops.cpp`가 Python의 `add`를 C++ 함수에 연결하고, `to_arrays`로 입력을 C++ 배열 표현으로 맞춘다
+2. **자료형과 모양 맞추기** `mlx/ops.cpp`의 add가 출력 자료형을 정하고 broadcasting으로 모양을 정렬한다
+3. **그래프 노드 생성** 결과 배열 `c`는 `Add` primitive를 가리키는 노드가 된다. 이 시점에 숫자가 계산돼 있을 필요는 없다
+4. **eval 요청** `mx.eval(c)`가 의존 관계를 지켜 계산을 요청하고, 필요하면 결과 완료를 기다린다
+5. **Metal 실행** `BINARY_GPU(Add)`가 공통 binary GPU 경로로 커널을 준비하고 GPU 작업을 제출한다
+{: .logic-flow data-title="mx.add가 Metal에서 실행되기까지"}
 
 ## 1단계: Python 호출이 C++로 넘어간다
 
@@ -173,6 +183,7 @@ rg -n 'BINARY_GPU' mlx/backend/metal/binary.cpp
 | `async_eval` | 필요한 작업의 평가를 예약 | 호출 복귀가 결과 완료를 뜻하지 않음 |
 | `eval` | 작업 평가 후 완료 대기 | 동기식 결과 관찰 경계 |
 | `Event`와 `wait` | 실행 의존성과 완료 확인 | 스트림 사이에도 순서가 필요함 |
+{: .compare}
 
 분석한 `eval`은 출력에 미예약 작업이 없는 경우에도 각 출력의 `wait`를 호출하는 경로가 있다. 따라서 이미 예약됐다는 이유로 완료를 무조건 가정하지 않는다. 이 차이는 GPU 작업 제출 시간만 측정하는 벤치마크 오류와 직접 연결된다.
 
@@ -195,6 +206,7 @@ Metal 백엔드 C++ 코드는 입력 버퍼를 연결하고 compute pipeline을 
 1. 호스트에서 어떤 입력 형태를 분류했는가?
 2. 선택한 커널에 어떤 shape·stride·버퍼를 전달했는가?
 3. 장치 코드가 그 정보를 사용해 어떤 위치를 읽고 쓰는가?
+{: .steps}
 
 단순히 `x + y`를 찾은 것만으로 GPU 구현을 분석했다고 보기 어렵다. 입력 주소 계산과 실행 범위를 함께 확인해야 한다.
 

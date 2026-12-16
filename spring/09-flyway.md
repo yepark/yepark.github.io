@@ -173,6 +173,18 @@ Migration checksum mismatch for migration version 1
 
 **체크섬**은 파일의 내용을 요약한 값이다. Flyway는 마이그레이션을 적용했을 때의 체크섬을 기록하고, 시작할 때 현재 파일의 체크섬과 비교한다. 실습을 마치면 V1을 원래 내용으로 되돌린다. 배포한 뒤 열의 길이를 바꿀 때는 다음 버전의 SQL 파일에 변경을 담는다.
 
+지금까지의 실행을 모으면 애플리케이션이 시작할 때 Flyway가 따르는 순서는 이렇다.
+
+1. **migrate 호출** Spring Boot가 시작 과정에서 Flyway의 `migrate()`를 호출한다
+2. **적용한 파일의 체크섬이 기록과 같은가?**
+   - 불일치: `Migration checksum mismatch`로 시작에 실패한다
+   - 일치: 다음 단계로
+3. **아직 적용하지 않은 버전이 있나?**
+   - 예: 그 버전의 SQL만 순서대로 실행하고 `flyway_schema_history`에 기록한다
+   - 아니오: `No migration necessary.`를 출력한다
+4. **애플리케이션 실행** `ApplicationRunner`가 조회할 때 테이블과 행이 준비되어 있다
+{: .logic-flow data-title="시작할 때 Flyway가 마이그레이션을 고르는 흐름"}
+
 {: .note }
 JPA 프로젝트에서는 Flyway에 테이블 생성과 변경을 맡긴다. `spring.jpa.hibernate.ddl-auto=validate`를 쓰면 Hibernate는 테이블과 엔티티 매핑이 맞는지 검사한다. 위 예제는 JDBC와 H2로 실행했다. 운영 데이터베이스용 SQL은 대상 DB에서 따로 확인한다.
 
@@ -181,6 +193,7 @@ JPA 프로젝트에서는 Flyway에 테이블 생성과 변경을 맡긴다. `sp
 - Flyway는 `db/migration`의 `V버전__설명.sql`을 읽고 아직 적용하지 않은 버전만 실행한다.
 - 스키마 변경 이력은 SQL 파일과 데이터베이스의 `flyway_schema_history`에 남는다.
 - 이미 적용한 파일을 수정하면 체크섬 검증에 걸린다. 새 변경은 다음 번호에 추가한다.
+{: .summary}
 
 스키마를 준비한 다음에는 데이터를 읽고 저장할 계층을 붙인다. [Spring Data JPA로 데이터 다루기]({{ '/spring/data-jpa/' | relative_url }})
 

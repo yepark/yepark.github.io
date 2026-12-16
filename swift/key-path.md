@@ -70,6 +70,15 @@ Swift 6.4.2에서 확인한 출력이다.
 
 `ranked(notes, by: pointsPath)`에서는 점수의 타입인 `Int`로 비교한다. `ranked(notes, by: \Score.title)`에서는 제목의 타입인 `String`으로 비교한다. 두 호출 모두 같은 `ranked`를 쓴다.
 
+위 코드가 따라가는 순서는 이렇다.
+
+1. **경로 준비** `let pointsPath = \Score.points`로 점수의 위치를 값으로 만든다
+2. **점수 순서** `ranked(notes, by: pointsPath)`가 `Int`로 비교해 `[10, 20, 30]`을 낸다
+3. **값 수정** `update(&notes[1], at: pointsPath, to: 40)`이 같은 경로로 점수를 쓴다
+4. **다시 정렬** 같은 `ranked`가 `[20, 30, 40]`을 낸다
+5. **제목 순서** `\Score.title`을 넘기면 같은 `ranked`가 `String`으로 비교한다
+{: .logic-flow data-title="키 경로 하나로 읽고 쓰는 흐름"}
+
 ## KeyPath의 두 타입 읽기
 
 `KeyPath<Root, Value>`의 `Root`는 어디에서 출발하는지, `Value`는 도착한 프로퍼티의 타입이 무엇인지 나타낸다. `\Score.title`에는 `Score`와 `String`이라는 정보가 함께 들어 있다. `item[keyPath: keyPath]`는 받은 경로를 `item`에 적용해 값을 읽는 문법이다.
@@ -88,6 +97,7 @@ Swift 6.4.2에서 확인한 출력이다.
 | `KeyPath<Root, Value>` | 읽기만 필요한 함수에 경로를 전달할 때 |
 | `WritableKeyPath<Root, Value>` | 변경 가능한 원본에 값을 쓸 때 |
 | `ReferenceWritableKeyPath<Root, Value>` | 경로가 가리키는 참조의 프로퍼티를 바꿀 때 |
+{: .compare}
 
 프로퍼티 이름으로 값을 찾는 Objective-C의 KVC와 비교할 때는 경로의 타입을 보면 된다. KVC의 `valueForKeyPath:`는 문자열을 받는다. Swift의 `\Score.title`에는 출발 타입과 도착 타입이 있어서 함수가 받을 수 있는 경로를 컴파일러가 검사한다.
 
@@ -96,6 +106,7 @@ Swift 6.4.2에서 확인한 출력이다.
 - `\Score.points`로 점수의 위치를 값처럼 전달한다.
 - 프로퍼티 읽기는 `KeyPath`, 쓰기까지 요구하는 함수는 `WritableKeyPath`를 받는다.
 - 고정된 필드를 한 번 읽는다면 `note.points`로 충분하다. 정렬 기준처럼 호출하는 쪽에서 프로퍼티를 골라야 할 때 키 경로를 사용한다.
+{: .summary}
 
 이어 [SwiftData로 데이터 저장하기]({{ '/swiftui/swiftdata/' | relative_url }})에서 `@Query`가 키 경로를 정렬 기준으로 받는 예를 볼 수 있다.
 

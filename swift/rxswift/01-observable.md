@@ -264,6 +264,12 @@ Observable.of(1, 2)
 
 구독(subscribed) → 값 두 개 → completed → 정리(isDisposed) 순서가 그대로 보인다. "왜 값이 안 오지?" 싶을 때 가장 먼저 꺼내 보는 도구다.
 
+1. **subscribed** 구독이 시작된다
+2. **next(1), next(2)** 값 두 개가 온다
+3. **completed** 시퀀스가 끝난다
+4. **isDisposed** 구독이 정리된다
+{: .flow}
+
 ## Dispose와 메모리 관리
 
 구독은 리소스를 소모한다. 타이머, 네트워크 요청, UI 바인딩이 구독으로 살아 있으면 화면을 떠난 뒤에도 계속 실행된다.
@@ -483,6 +489,18 @@ print("응답이 오지 않았다")
 
 dispose하자마자 정리 코드가 실행되어 작업이 취소됐다. 실제 앱에서는 여기에 `URLSessionDataTask.cancel()`을 둔다. 사용자가 화면을 닫으면(DisposeBag 해제) 진행 중이던 요청도 함께 취소된다.
 
+두 실험을 합치면 `fetchUser`가 따라가는 순서는 이렇다.
+
+1. **구독 시작** `create` 클로저가 실행되어 "요청 시작"을 찍고, 0.5초 뒤 실행할 `work`를 예약한다
+2. **응답 전에 dispose됐나?**
+   - 예: 정리 코드가 `work.cancel()`로 작업을 취소한다. 응답은 오지 않는다
+   - 아니오: 0.5초 뒤 `work`가 실행된다
+3. **id가 1인가?**
+   - 예: `onNext("yep")` 뒤 `onCompleted()`
+   - 아니오: `onError(FetchError.notFound)`
+4. **정리** 성공해도, 실패해도 마지막에 정리 코드가 불린다
+{: .logic-flow data-title="fetchUser 구독이 끝나기까지의 흐름"}
+
 ## 자주 하는 실수
 
 | 실수 | 결과 | 고치는 법 |
@@ -491,6 +509,7 @@ dispose하자마자 정리 코드가 실행되어 작업이 취소됐다. 실제
 | 클로저에서 `self`를 강하게 캡처 | 객체·DisposeBag이 해제되지 않는다 | `[weak self]` 또는 `subscribe(with:)` |
 | `create`에서 `Disposables.create()`를 비워 둠 | 구독을 끊어도 작업은 계속 돈다 | 정리 클로저에서 작업을 취소한다 |
 | `onError` 생략 | 기본 오류 핸들러에 전달된다 | 에러를 처리하거나 흐름 안에서 바꾼다 |
+{: .compare}
 
 ## 주요 API
 

@@ -46,6 +46,7 @@ Swift 6.4.2의 Swift 6 언어 모드, macOS 27.2.1에서 실행했다. SwiftPM �
 | `Profile`, `ProfileService` | 서버 쪽 데이터를 표현하고 가져온다 | 레이블과 화면 상태 변경 |
 | `ProfileModel` | 로딩·성공·실패를 결정하고 표시 이름을 만든다 | 직접 `Text`나 버튼 조작, 뷰 수명 판단 |
 | `ProfileScreen` | 상태를 읽고 사용자 입력과 `.task`를 연결한다 | HTTP 오류 형식 해석 |
+{: .compare}
 
 `@Observable`은 변경을 관찰하게 하고, `@MainActor`는 상태 접근을 격리한다. `Task`는 비동기 작업을 실행한다. MVVM이라는 이름이 이 셋을 자동으로 제공하지 않는다. UIKit에서는 같은 책임을 클로저·Combine 등 다른 관찰 경로로 연결할 수 있다.
 
@@ -131,10 +132,24 @@ public final class ProfileModel {
 | 다음 호출 | 계속 대기 | 번호 2를 보관하고 대기 | loading |
 | B 성공 | 계속 대기 | 현재 번호 2와 같아 기록 | B의 프로필 |
 | A 완료 | 번호 1과 현재 2가 달라 반환 | 완료됨 | B의 프로필 유지 |
+{: .compare}
 
 MainActor 메서드도 `await`에서 중단된 동안 다른 호출을 받을 수 있다. 따라서 데이터 경쟁이 없다는 사실만으로 요청 결과의 논리적 순서를 보장할 수 없다. 성공 경로와 `catch` 모두 번호를 비교해야 늦은 오류도 새 화면을 지우지 못한다.
 
 `Task.checkCancellation()`은 다른 문제를 해결한다. 현재 작업이 취소됐으면 성공 결과를 쓰지 않는다. 서비스가 취소 요청을 무시하고 값을 반환해도 이 검사에서 `CancellationError`가 발생한다. **취소 검사**는 더 이상 필요 없는 작업을, **요청 번호 검사**는 더 최신 호출이 생긴 작업을 구분한다.
+
+`load()` 한 번이 지나가는 순서는 이렇다.
+
+1. **번호 보관** 첫 중단 지점 전에 `revision`을 증가시키고 현재 번호를 `request`에 담은 뒤 `state = .loading`
+2. **서비스 대기** `await service.fetchProfile()`에서 중단된 동안 다른 호출을 받을 수 있다
+3. **응답이 성공했나?**
+   - 성공: `Task.checkCancellation()`을 거친다. 작업이 취소됐으면 `CancellationError`가 발생해 `catch`로 간다
+   - 실패: `catch`로 간다
+4. **`request`와 현재 `revision`이 같은가?**
+   - 다름: 더 최신 호출이 생긴 작업이므로 상태를 쓰지 않고 반환한다. 성공 경로와 `catch` 모두 비교한다
+   - 같음: 다음 단계로
+5. **상태 기록** 성공이면 `.loaded(profile)`, 취소면 `.idle`, 그 밖의 오류면 `.failed`를 기록한다
+{: .logic-flow data-title="load가 최신 요청만 기록하는 흐름"}
 
 이 번호는 오래된 작업의 CPU·연결 자원을 중지하지는 않는다. 실제 서비스가 취소를 지원하면 그 계약도 연결해야 한다.
 

@@ -127,6 +127,12 @@ wait(0.2)
 
 두 번째 예제에서 소스는 `main`에서 구독됐고, 이벤트는 `io`, `work`, `main` 순서로 이동했다. 큐를 옮기는 지점이 실제 이벤트 경계다.
 
+1. **create 클로저** `main`에서 구독되어 값을 낸다
+2. **map1** `observe(on: io)` 뒤라 `io`에서 실행
+3. **map2** `observe(on: work)` 뒤라 `work`에서 실행
+4. **subscribe** `observe(on: MainScheduler.instance)` 뒤라 `main`에서 받는다
+{: .flow}
+
 ## MainScheduler.instance와 asyncInstance
 
 메인 큐에서 `MainScheduler.instance`에 작업을 맡기면 현재 호출 안에서 바로 실행될 수 있다. `asyncInstance`는 메인 큐에 비동기로 예약한다. 구독 호출 다음 줄과 수신 출력의 순서를 확인한다.
@@ -196,6 +202,7 @@ wait(0.3)
 | `ConcurrentDispatchQueueScheduler` | 지정한 동시 큐 | 여러 독립 구독이 하는 작업 |
 | `OperationQueueScheduler` | `OperationQueue` | 작업 큐의 실행 조건을 관리할 때 |
 | `TestScheduler` | 가상 시간 | 시간 연산자와 이벤트 순서 검증 |
+{: .compare}
 
 ## TestScheduler에서 1틱의 크기
 
@@ -287,6 +294,19 @@ loadBytes(imageURL)
     )
     .disposed(by: disposeBag)
 ```
+
+위 코드에서 이미지 하나가 화면에 들어가기까지의 순서는 이렇다.
+
+1. **요청** `loadBytes`가 URLSession 작업을 시작한다
+2. **응답에 error가 있나?**
+   - 예: `onError`로 끝나고 구독이 "이미지 로드 실패"를 출력한다
+   - 아니오: 다음 단계로
+3. **data가 있나?**
+   - 예: `onNext(data)` 뒤 `onCompleted()`
+   - 아니오: `onError(URLError(.badServerResponse))`
+4. **디코딩** `observe(on: decodeQueue)` 뒤의 `map`이 디코딩 큐에서 `UIImage`로 바꾼다
+5. **화면 반영** `observe(on: MainScheduler.instance)` 뒤 메인 큐에서 `imageView.image`에 넣는다
+{: .logic-flow data-title="이미지 비동기 로드 흐름"}
 
 ## 주요 API
 

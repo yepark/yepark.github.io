@@ -38,6 +38,7 @@ NIST가 2024년 확정한 세 가지 표준은 각각 역할이 다르다.
 | ML-KEM (FIPS 203) | CRYSTALS-Kyber | 키 캡슐화(KEM) | 모듈 격자 (Module-LWE) |
 | ML-DSA (FIPS 204) | CRYSTALS-Dilithium | 전자서명 | 모듈 격자 |
 | SLH-DSA (FIPS 205) | SPHINCS+ | 전자서명 | 해시 함수 |
+{: .compare}
 
 ML-KEM은 키 교환과 암호화에, ML-DSA와 SLH-DSA는 전자서명에 쓰인다. 이 글은 ML-KEM에 집중한다.
 
@@ -87,6 +88,13 @@ ML-KEM은 **KEM(Key Encapsulation Mechanism)** 방식을 쓴다. RSA나 ECDH가 
 ```
 
 송신자는 공유 비밀 K를 직접 선택하지 않는다. 캡슐화 과정에서 무작위로 생성되고, 수신자의 공개 키로 보호된 형태로 전달된다.
+
+1. **KeyGen** 수신자가 pk와 sk를 만들고 pk를 보낸다
+2. **Encapsulate** 송신자가 pk로 공유 비밀 K와 암호문 c를 얻는다
+3. **c 전달** 송신자가 c를 수신자에게 보낸다
+4. **Decapsulate** 수신자가 sk와 c로 같은 K를 얻는다
+5. **세션 키** K를 AES-GCM 같은 대칭 암호의 세션 키로 쓴다
+{: .flow}
 
 ## ML-KEM 내부 동작
 
@@ -139,8 +147,11 @@ m이 v 안에 숨어 들어간다. 개인 키 s 없이는 꺼내기 어렵다.
 | 개인 키 크기 | 1,218바이트 | 32바이트 | **2,400바이트** |
 | 양자 내성 | ❌ | ❌ | ✅ |
 | 기반 가정 | 소인수분해 | 이산 로그 | Module-LWE |
+{: .compare}
 
 키와 암호문이 RSA·ECDH에 비해 훨씬 크다. TLS 핸드셰이크 같은 곳에서 패킷 크기 증가로 이어진다. 이 오버헤드를 감수하더라도 양자 위협을 차단하는 것이 PQC 도입의 판단 기준이다.
+
+{% include viz/bars.html title="공개 키 크기" data="RSA-2048:256|ECDH-P256:64|ML-KEM-768:1184" unit="바이트" note="위 비교표의 값" %}
 
 ML-KEM 뒤의 숫자는 보안 수준을 고르는 파라미터 세트 이름이다. NIST는 대략 AES-128급(ML-KEM-512), AES-192급(ML-KEM-768), AES-256급(ML-KEM-1024) 세 가지를 정의했고, 실제 서비스에서는 ML-KEM-768을 가장 많이 쓴다.
 

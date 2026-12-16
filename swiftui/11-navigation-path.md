@@ -35,6 +35,7 @@ SwiftUI에서는 이 흐름을 경로 배열에 담을 수 있다. 배열이 비
 | `[]` | 목록 | 앱의 루트 |
 | `[.detail(42)]` | 42번 상세 | 목록 |
 | `[.detail(42), .edit(42)]` | 42번 편집 | 42번 상세 |
+{: .compare}
 
 `Hashable`은 SwiftUI가 경로의 값을 구분하는 데 필요한 조건이다. 열거형과 연관 값 `Int`가 모두 이 조건을 만족하므로 컴파일러가 구현을 합성한다.
 
@@ -103,6 +104,14 @@ struct NavigationDemo: View {
 
 그다음 `.navigationDestination(for: NoteRoute.self)`가 해당 값을 받아 화면을 만든다. 하나의 경로 타입에 두 경우가 있으므로 `switch`로 상세와 편집을 구분한다.
 
+1. **링크 활성화** `NavigationLink`의 `value: NoteRoute.detail(42)`를 SwiftUI가 경로에 추가한다
+2. **목적지 찾기** `.navigationDestination(for: NoteRoute.self)`가 추가된 값을 받는다
+3. **어느 경우인가?**
+   - `.detail`: 상세 화면을 만든다. 편집하기는 `path.append(.edit(id))`
+   - `.edit`: 편집 화면을 만든다. 한 단계 뒤로는 `path.removeLast()`
+4. **화면 표시** 경로 배열의 순서대로 화면이 쌓인다
+{: .logic-flow data-title="링크를 누르면 경로와 화면이 바뀌는 순서"}
+
 목적지 수정자는 스택 안의 상위 콘텐츠에 등록했다. 행마다 같은 목적지를 다시 등록할 필요가 없다. `List`나 `LazyVStack`처럼 필요할 때 자식을 만드는 컨테이너의 내부에는 목적지 수정을 두지 않는다. 스택이 목적지를 찾을 수 있는 위치에 선언한다.
 
 {: .tip }
@@ -161,6 +170,7 @@ Xcode 27.2의 iPhone 17 시뮬레이터, iOS 27.2에서 UI 테스트로 화면�
 | 한 단계 뒤로 | 상세 번호 42, 경로 수 1 |
 | 목록으로 돌아가기 | 목록 버튼 표시, 경로 수 0 |
 | 목록에서 편집 바로 열기 | 편집 번호 42, 경로 수 2 |
+{: .compare}
 
 UI 테스트 타깃의 `XCTestCase` 안에서 실행한 함수다. `path-count`는 예제 코드에 붙인 접근성 식별자다.
 

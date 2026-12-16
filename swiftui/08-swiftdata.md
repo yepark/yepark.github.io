@@ -58,6 +58,7 @@ final class TodoItem {
 | `ModelContainer` | 저장소를 열고 스키마를 관리 | `NSPersistentContainer` |
 | `ModelContext` | 객체를 추가·삭제하고 변경을 추적·저장하는 작업 공간 | `NSManagedObjectContext` |
 | `@Model` 객체 | 저장되는 데이터 하나 | `NSManagedObject` |
+{: .compare}
 
 앱 진입점에서 컨테이너를 만들어 뷰 계층에 넣는다.
 
@@ -339,6 +340,21 @@ swiftc -swift-version 6 migration.swift -o migration
 
 출시 후에는 "앱을 지우고 다시 설치"로 해결할 수 없으므로, 모델을 바꿀 때마다 이전 버전 데이터로 업데이트를 시험한다.
 
+위 실험에서 모델 변경이 갈린 지점을 모으면 이렇다.
+
+1. **모델 변경** 출시 후 모델의 프로퍼티를 바꾼다
+2. **값을 바꿔야 하는 변경인가?**
+   - 예: `VersionedSchema`와 `SchemaMigrationPlan`으로 단계를 직접 적고 컨테이너에 `migrationPlan`을 넘긴다
+   - 아니오: 가벼운 마이그레이션으로 SwiftData가 자동으로 옮긴다
+3. **새 프로퍼티에 기본값이 있나?**
+   - 있다: 옛 데이터에 기본값이 들어간다
+   - 아니오: `ModelContainer`를 만드는 곳에서 오류가 나고 저장소가 열리지 않는다. 기본값을 적거나 옵셔널로 만든다
+4. **이름을 바꿨다면 `originalName`을 적었나?**
+   - 예: 값이 새 이름으로 옮겨진다
+   - 아니오: 오류 없이 열리지만 값이 사라진다
+5. **시험** 이전 버전 데이터로 업데이트를 확인한다
+{: .logic-flow data-title="모델을 바꿨을 때 저장소가 옮겨지는 흐름"}
+
 ## 테스트와 미리보기: 메모리 저장소
 
 ```swift
@@ -361,6 +377,7 @@ context.insert(TodoItem(title: "테스트"))
 | SwiftUI 연동 | `@Query`, 자동 관찰 | `@FetchRequest` |
 | 조건 | `#Predicate` (컴파일 검사) | `NSPredicate` (문자열) |
 | 성숙도 | 새로움. 고급 기능 일부 부족 | 오래 검증됨. 세밀한 제어 가능 |
+{: .compare}
 
 iOS 17 이상만 지원하는 새 SwiftUI 앱이라면 SwiftData로 시작할 만하다. iOS 16 이하를 지원해야 하거나, 이미 Core Data를 쓰고 있거나, 복잡한 마이그레이션·대량 일괄 처리처럼 세밀한 제어가 필요하면 Core Data가 낫다. 모델 구성을 맞춘 경우 두 스택이 같은 저장소 파일을 쓸 수 있다. Apple의 공존 예제에서는 저장소 URL을 일치시키고 Core Data의 영구 변경 이력(`NSPersistentHistoryTrackingKey`)을 켠다. [Apple · Core Data 앱에서 SwiftData 도입하기](https://developer.apple.com/documentation/coredata/adopting-swiftdata-for-a-core-data-app)
 
@@ -371,6 +388,7 @@ iOS 17 이상만 지원하는 새 SwiftUI 앱이라면 SwiftData로 시작할 �
 - SwiftUI에서는 `@Query`로 조회하고 데이터가 바뀌면 화면이 자동 갱신된다. 조건은 `#Predicate`로 컴파일 시점에 검사한다.
 - 관계는 `@Relationship`과 삭제 규칙으로 표현한다. 작업별 컨텍스트는 `@ModelActor`로 분리하고, 저장된 모델은 식별자로 찾는다.
 - 모델 변경은 가벼운 마이그레이션이나 `VersionedSchema`로 옮긴다. 새 프로퍼티에는 기본값을, 이름을 바꾼 프로퍼티에는 `originalName`을 적는다.
+{: .summary}
 
 ## 이어서 읽기
 

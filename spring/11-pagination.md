@@ -106,6 +106,18 @@ public static PageInput parse(String pageText, String sizeText) {
 
 위 코드의 곱셈은 long으로 계산한다. `||`는 앞 조건이 참이면 뒤를 계산하지 않는다. 곱셈에 도달할 때는 이미 `page <= Integer.MAX_VALUE`, `size <= 100`이므로 long 곱셈도 넘치지 않는다.
 
+`PageInput.parse`가 입력을 거르는 순서는 이렇다.
+
+1. **문자열 입력** `page`와 `size`를 문자열로 받는다
+2. **숫자로 읽을 수 있나?**
+   - 아니오: `NumberFormatException`을 잡아 `InvalidPage`를 던진다
+   - 예: long으로 바꿔 다음 단계로
+3. **범위 안인가?** `page`는 0 이상 int 범위, `size`는 1 이상 100 이하, `page * size`는 int 최댓값 이하
+   - 아니오: `InvalidPage`를 던진다. advice가 400 `urn:problem:invalid-page`로 응답한다
+   - 예: 다음 단계로
+4. **PageInput** int로 바꾼 값으로 `PageInput`을 만들고 DB 조회에 쓴다
+{: .logic-flow data-title="페이지 입력을 DB에 보내기 전 검사하는 흐름"}
+
 | 요청 | 결과 |
 | --- | --- |
 | `page=-1&size=2` | 400 |
@@ -114,6 +126,7 @@ public static PageInput parse(String pageText, String sizeText) {
 | `page=0&size=101` | 400 |
 | `page=21474837&size=100` | 400, offset 초과 |
 | `page=21474836&size=100` | 200, 빈 목록 |
+{: .compare}
 
 이 경계값은 `ContractTest`에서 실제 MVC 요청으로 검사했다. 허용된 큰 offset이 빠르다는 뜻은 아니다. H2의 작은 데이터로 범위 검사와 응답만 확인했다.
 
@@ -204,6 +217,10 @@ BUILD SUCCESS
 ## 정리
 
 전체 페이지 수를 표시할 화면은 Page의 개수 정보가 필요하다. 다음 묶음만 이어 붙일 화면은 Slice의 `hasNext`로 충분하다. 두 경우 모두 입력 제한과 고유 ID를 포함한 정렬을 먼저 정한다.
+
+- **Page** `totalElements`, `totalPages`를 보낸다. 이 예제의 첫 페이지에서는 목록 SQL과 count SQL이 함께 나갔다
+- **Slice** `hasNext`를 보낸다. 요청 크기보다 한 행 더 읽어 판단하고, 첫 페이지 SQL은 하나였다
+{: .card-grid}
 
 다음 편에서는 같은 값을 반복해서 읽을 때 저장소 호출을 줄이는 `@Cacheable`을 실험한다.
 

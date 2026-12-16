@@ -130,6 +130,12 @@ true
 
 컨테이너는 `AppConfig`를 읽어 `messageSender`와 `reminderService` 빈을 만들고, `reminderService`를 만들 때 `messageSender`를 넣어 주었다. 발송 방법을 문자로 바꾸려면 `AppConfig`의 한 줄만 고치면 된다. `ReminderService`는 그대로다.
 
+1. **설정 읽기** 컨테이너가 `AppConfig`를 읽는다
+2. **messageSender** `@Bean` 메서드로 `EmailSender` 빈을 만든다
+3. **reminderService** 매개변수에 적힌 `messageSender`를 넣어 만든다
+4. **getBean** 꺼낸 `ReminderService`가 이메일로 보낸다
+{: .flow}
+
 ## 싱글턴 스코프
 
 마지막 줄이 `true`다. 같은 빈을 두 번 꺼냈는데 같은 객체였다. Spring 빈은 기본적으로 컨테이너당 **하나만** 만들어진다(싱글턴 스코프). 웹 서버에서 요청이 수천 개 들어와도 `TodoService` 객체는 하나이고, 모든 요청이 그 하나를 함께 쓴다.
@@ -185,6 +191,7 @@ public class TodoService {
 | 생성자 주입 | 생성자 매개변수 | **권장** |
 | 세터 주입 | `@Autowired setX(...)` | 선택적 의존성에만 |
 | 필드 주입 | `@Autowired private X x;` | 피함 |
+{: .compare}
 
 생성자 주입을 쓰면 필드를 `final`로 만들 수 있어 객체가 만들어진 뒤 바뀌지 않고, 필요한 의존성이 빠지면 객체 자체를 만들 수 없어 실수가 바로 드러난다. 무엇보다 Spring 없이 `new`로 만들어 테스트할 수 있다. 앞의 `new ReminderService(new SmsSender())`가 그 예다.
 
@@ -192,9 +199,10 @@ public class TodoService {
 
 `EmailSender`와 `SmsSender`를 둘 다 빈으로 등록하면, `MessageSender`를 원하는 곳에서 컨테이너는 무엇을 넣어야 할지 모른다. 시작할 때 "`MessageSender` 타입 빈이 2개"라는 오류가 난다. 해결 방법은 이렇다.
 
-- 기본으로 쓸 빈에 `@Primary`를 붙인다.
-- 받는 쪽에서 `@Qualifier("smsSender")`로 이름을 지정한다.
-- `List<MessageSender>`로 받아 전부 쓴다(여러 채널로 동시에 알림 보내기 등).
+- **`@Primary`** 기본으로 쓸 빈에 붙인다.
+- **`@Qualifier("smsSender")`** 받는 쪽에서 이름을 지정한다.
+- **`List<MessageSender>`** 로 받아 전부 쓴다(여러 채널로 동시에 알림 보내기 등).
+{: .card-grid}
 
 ## 정리
 
@@ -203,6 +211,7 @@ public class TodoService {
 - `@Configuration` + `@Bean`으로 직접 등록하거나, `@Component` 계열 어노테이션과 컴포넌트 스캔으로 자동 등록한다.
 - 빈은 기본이 싱글턴이므로 요청마다 달라지는 값을 필드에 두지 않는다.
 - 생성자 주입을 기본으로 쓴다.
+{: .summary}
 
 ## 실습 소스
 

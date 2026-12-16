@@ -170,6 +170,18 @@ CACHE self invocation: two calls, store reads=2
 
 직접 `new BookService(store)`로 만든 객체도 Spring 프록시가 아니다. 테스트는 `@Autowired`로 받은 빈을 사용한다.
 
+지금까지의 테스트를 `title` 호출 하나의 흐름으로 모으면 이렇다.
+
+1. **호출** `books.title(1)`을 부른다
+2. **프록시를 거쳤나?**
+   - 아니오: `internalTitle` 같은 자기 호출이면 캐시 처리 없이 매번 `store.load`를 실행한다
+   - 예: 다음 단계로
+3. **`books` 캐시에 같은 키가 있나?**
+   - 예: 저장한 값을 반환한다. `store.load`는 실행하지 않는다
+   - 아니오: `store.load`로 원본을 읽고 그 결과를 저장한 뒤 반환한다
+4. **무효화** `rename`은 저장 후 `@CacheEvict`로 같은 키를 지운다. 원본만 직접 바꾸면 예전 값이 남는다
+{: .logic-flow data-title="@Cacheable 메서드 호출이 처리되는 흐름"}
+
 ## 만료는 시간을 기다리지 않고 검사한다
 
 테스트는 실제 캐시 설정에서 최대 크기가 1000이고 쓰기 후 만료가 60초인지 검사한다. 만료 동작 자체는 별도 Caffeine 캐시에 조절 가능한 시계를 넣어 확인한다.
@@ -225,6 +237,8 @@ BUILD SUCCESS
 ```
 
 기본 테스트 5개에 동시 미스·같은 키 병합·실패 재시도 3개를 추가해 JDK 27과 Maven 3.9.12에서 실행했다. timeout은 교착 시 테스트를 실패시키는 한계이며 속도를 측정한 값이 아니다.
+
+{% include viz/bars.html title="같은 키 동시 미스에서 원본 로더 실행 횟수" data="기본 @Cacheable, 호출 2번:2|sync=true, 호출 8번:1" unit="번" note="ConcurrentCacheTest 실행 결과, 로컬 Caffeine" %}
 
 `sync`에는 제약이 있다. Spring의 이 모드에서는 캐시 하나만 지정할 수 있고 `unless`를 사용할 수 없으며 다른 캐시 연산과 함께 선언할 수 없다. 또한 실제 지원과 동기화 범위는 제공자에 달려 있다. 이 로컬 Caffeine 테스트가 여러 서버의 분산 잠금까지 검증한 것은 아니다.
 

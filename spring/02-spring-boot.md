@@ -98,10 +98,22 @@ public class TodoApplication {
 | JPA + H2 | 메모리 DB 연결(DataSource), JPA 설정, 트랜잭션 관리자 |
 | Bean Validation | `@Valid` 검증기 |
 | Actuator | `/actuator/health` 같은 운영용 엔드포인트 |
+{: .compare}
 
 핵심은 **"직접 만들지 않았다면"**이다. 개발자가 같은 종류의 빈을 등록하면 Boot는 물러난다. [3편]({{ '/spring/rest-api/' | relative_url }})에서 오류 처리기를 직접 만들었을 때 Boot의 기본 처리기가 물러나는 것을 실제로 보게 된다.
 
 어떤 자동 구성이 적용됐고 왜 빠졌는지 궁금하면 `--debug`로 실행한다. 시작 로그에 조건 평가 보고서(Conditions Evaluation Report)가 찍힌다.
+
+자동 구성 규칙 하나가 판단하는 순서는 이렇다.
+
+1. **클래스패스에 이 라이브러리가 있나?**
+   - 아니오: 이 자동 구성은 빠진다
+   - 예: 다음 단계로
+2. **개발자가 같은 종류의 빈을 직접 만들었나?**
+   - 예: Boot는 물러나고 개발자의 빈을 쓴다
+   - 아니오: Boot가 기본 빈을 만든다
+3. **확인** 어떤 자동 구성이 적용됐고 왜 빠졌는지는 `--debug` 실행의 조건 평가 보고서에서 본다
+{: .logic-flow data-title="자동 구성이 기본 빈을 만들지 정하는 흐름"}
 
 ## 설정: application.yml
 
@@ -127,10 +139,11 @@ logging:
 
 같은 설정을 환경에 따라 바꿔야 할 때가 많다. Boot는 여러 곳의 설정을 정해진 우선순위로 합친다. 대표적인 순서는 이렇다(아래로 갈수록 우선).
 
-1. `application.yml`
-2. `application-{프로파일}.yml` (예: `application-prod.yml`)
-3. 환경 변수 (`SPRING_DATASOURCE_URL`)
-4. 명령줄 인자 (`--server.port=8089`)
+1. **`application.yml`**
+2. **`application-{프로파일}.yml`** 예: `application-prod.yml`
+3. **환경 변수** `SPRING_DATASOURCE_URL`
+4. **명령줄 인자** `--server.port=8089`
+{: .flow}
 
 비밀번호 같은 값은 파일에 적지 않고 환경 변수나 비밀 관리 도구로 넣는다. **프로파일**은 `--spring.profiles.active=prod`처럼 켜며, 개발·운영 설정을 나눌 때 쓴다.
 
@@ -173,6 +186,7 @@ curl localhost:8089/actuator/health
 - 자동 구성은 개발자가 같은 빈을 만들면 물러난다.
 - 설정은 파일 → 프로파일 파일 → 환경 변수 → 명령줄 순으로 덮어쓴다.
 - `mvn package`로 만든 jar 하나로 실행하고, Actuator로 상태를 확인한다.
+{: .summary}
 
 ## 실습 소스
 

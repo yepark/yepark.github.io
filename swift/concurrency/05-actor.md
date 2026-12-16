@@ -110,6 +110,7 @@ actor ImageCache {
 | 2 | B | A가 기다리는 동안 들어옴. 아직 캐시가 비어 있어 별도 다운로드 시작 |
 | 3 | A | 먼저 완료돼 데이터를 저장 |
 | 4 | B | 재개 후 다시 확인한 캐시에서 A가 저장한 값을 반환 |
+{: .compare}
 
 두 요청이 사전의 같은 메모리를 동시에 수정하지는 않는다. 하지만 다운로드는 두 번 발생했다. **데이터 경쟁이 없는 것과 중복 작업이 없는 것은 다르다.**
 
@@ -118,6 +119,7 @@ actor ImageCache {
 1. `await` 전에 필요한 값을 지역 상수로 복사한다.
 2. `await`를 격리 상태 변경의 중간에 두지 않는다.
 3. `await` 뒤에는 공유 상태를 다시 읽고 조건을 검증한다.
+{: .steps}
 
 ## 다운로드를 한 번으로 합치기
 
@@ -166,6 +168,16 @@ actor SharedTaskCache {
 ```
 
 `running`을 확인하고 새 Task를 넣을 때까지 `await`가 없다. 그 사이에는 B가 끼어들 수 없으므로 Task는 하나만 만들어진다. 뒤에 온 B는 A가 만든 Task의 결과를 함께 기다린다.
+
+1. **끝난 데이터가 있나?**
+   - 있다: `images[url]`의 값을 바로 반환한다
+   - 없다: 다음 단계로
+2. **진행 중인 Task가 있나?**
+   - 있다: `running[url]`의 Task 결과를 함께 기다린다
+   - 없다: 새 Task를 만들어 `running`에 넣는다. 확인부터 넣기까지 `await`가 없어 다른 요청이 끼어들 수 없다
+3. **다운로드 기다리기** `try await task.value`로 기다린다. `defer`가 실패한 Task도 `running`에서 지운다
+4. **저장** 받은 데이터를 `images[url]`에 넣고 반환한다
+{: .logic-flow data-title="SharedTaskCache가 요청을 하나로 합치는 흐름"}
 
 ```text
 [2] 진행 중인 Task도 저장
@@ -321,6 +333,7 @@ print(manager.serviceName) // await 불필요
 - actor 메서드도 `await`에서 재진입될 수 있으므로 이후의 상태를 다시 검증한다.
 - 같은 요청을 하나로 합치려면 끝난 데이터와 함께 진행 중인 `Task`도 저장한다.
 - 상태와 무관한 선언만 `nonisolated`로 격리 밖에 공개한다.
+{: .summary}
 
 ## 다음 편
 

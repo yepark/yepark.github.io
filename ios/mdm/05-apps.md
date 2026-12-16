@@ -40,6 +40,7 @@ MDM 서버는 ABM에서 받은 **콘텐츠 토큰**(`sToken`, 유효 기간 1년
 | --- | --- | --- | --- |
 | 기기 배정 | 기기 일련번호 | 필요 없음 | 회사 소유 기기, 공용 기기 |
 | 사용자 배정 | 사용자(관리형 Apple 계정 등) | 필요 | 한 사람이 여러 기기를 쓰는 경우, BYOD |
+{: .compare}
 
 회사 기기에는 대부분 **기기 배정**을 쓴다. 사용자가 App Store에 로그인하지 않아도 앱이 설치되고, 기기를 회수하면 라이선스를 떼어 다른 기기에 붙일 수 있다.
 
@@ -75,6 +76,17 @@ MDM 서버는 ABM에서 받은 **콘텐츠 토큰**(`sToken`, 유효 기간 1년
 | `PurchaseMethod` | `1`이면 Apps and Books 라이선스로 설치 |
 
 감독된 기기에서는 사용자 확인 없이 설치되고, 비감독 기기에서는 "이 앱을 설치하시겠습니까?" 확인 창이 뜬다. 설치는 비동기라서 명령 응답(`Acknowledged`)은 "설치를 시작했다"는 뜻일 뿐이다. 실제 설치 완료는 `ManagedApplicationList`나 `InstalledApplicationList`로 다시 확인한다.
+
+라이선스 배정부터 설치 확인까지의 흐름은 이렇다.
+
+1. **라이선스 배정** 콘텐츠 토큰으로 Apps and Books API를 써서 라이선스를 기기나 사용자에게 붙인다
+2. **설치 명령** `InstallApplication`을 보낸다. `PurchaseMethod`가 `1`이면 Apps and Books 라이선스로 설치한다
+3. **감독된 기기인가?**
+   - 예: 사용자 확인 없이 설치된다
+   - 아니오: "이 앱을 설치하시겠습니까?" 확인 창이 뜬다
+4. **`Acknowledged` 응답** 설치를 시작했다는 뜻일 뿐이다
+5. **설치 확인** `ManagedApplicationList`나 `InstalledApplicationList`로 실제 설치 완료를 다시 확인한다
+{: .logic-flow data-title="앱 설치 흐름"}
 
 ## 관리형 앱
 
@@ -142,6 +154,7 @@ Apps and Books로 설치한 앱은 App Store 자동 업데이트 설정을 따�
 - `InstallApplication` 응답은 설치 시작일 뿐이므로 설치 결과는 따로 조회한다.
 - 관리형 앱은 관리 해제 시 삭제, 데이터 유출 제한, 앱별 VPN, 앱 구성 전달을 받을 수 있다.
 - 관리형 앱 구성은 `com.apple.configuration.managed` 키로 앱에 설정을 넣는 방법이며, 비밀 값에는 쓰지 않는다.
+{: .summary}
 
 ## 참고
 

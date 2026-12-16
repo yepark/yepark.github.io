@@ -51,6 +51,7 @@ DivKit을 쓰면 일이 둘로 나뉜다.
 | SwiftUI | 앱을 새로 배포한다 | 컴파일러가 잘못을 잡아 주고 플랫폼 기능을 모두 쓴다 | 이미 설치된 앱의 화면은 배포 전까지 그대로다 |
 | 직접 만든 JSON 형식 | 서버의 JSON을 바꾼다 | 우리 서비스에 필요한 만큼만 만든다 | 해석기, 버전 관리, 도구를 플랫폼마다 직접 만든다 |
 | DivKit | 서버의 JSON을 바꾼다 | 해석기와 플레이그라운드가 이미 있고 여러 플랫폼이 같은 형식을 쓴다 | 라이브러리 크기, JSON 문법 학습, 플랫폼별 차이 확인이 따라온다 |
+{: .compare}
 
 내용과 배치가 자주 바뀌는 홈 배너, 안내 카드, 이벤트 목록에는 DivKit이 잘 맞는다. 설정이나 로그인처럼 잘 바뀌지 않고 앱 상태와 깊이 얽힌 화면은 SwiftUI로 만드는 편이 단순하다. 앱 전체를 바꿀 필요 없이 화면 속 카드 하나만 DivKit으로 그려도 된다.
 
@@ -99,6 +100,7 @@ DivKit에서는 이렇게 화면을 이루는 조각을 모두 **div**라고 부
 2. **File → Add Package Dependencies**에서 `https://github.com/divkit/divkit-ios.git`을 넣는다.
 3. 버전 규칙은 **Exact Version**, 값은 `33.15.0`으로 정하고 `DivKit` 제품을 앱 타깃에 추가한다.
 4. 앞의 JSON을 `card.json`으로 저장해 프로젝트에 넣고 앱 타깃의 **Target Membership**을 켠다.
+{: .steps}
 
 ### 카드를 SwiftUI에 놓는 뷰
 
@@ -865,6 +867,7 @@ flowchart LR
 | 없는 변수를 읽음 | 글자가 비고 Errors에 나온다 | `@{sovled}`가 글자 그대로 보인다 |
 | `"font_size": "크게"` | 기본 크기로 그리고, Errors에는 나오지 않는다. 편집기에 노란 밑줄이 생긴다 | 기본 크기로 그리고 오류를 보고한다 |
 | 쉼표를 빠뜨림 | 화면이 비고 `Missing card`가 나온다 | 화면이 비고 `Invalid JSON`을 보고한다 |
+{: .compare}
 
 편집기의 노란 밑줄은 형식 검사가 보내는 경고다. 우리가 만든 템플릿 이름(`action_button`)에도 생기므로 밑줄이 있다고 모두 잘못은 아니다.
 
@@ -933,6 +936,7 @@ StudyCard(components: components, source: source)
 - `container`로 쌓고, 되풀이되는 모양은 `templates`로 뺀다.
 - `variables`를 `@{ }`로 읽고 `actions`로 바꾼다. 한 부분을 통째로 바꿀 때는 `state`를 쓴다.
 - 앱이 할 일은 `custom` 액션이나 앱 주소로 보낸다. 앱은 아는 이름과 주소만 받는다.
+{: .summary}
 
 트리거와 타이머, 화면 일부만 바꾸는 패치, 직접 만든 UIKit 뷰 넣기, 성능과 보안은 [DivKit 고급](/ios/divkit-advanced/)에서 이어진다.
 

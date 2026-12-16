@@ -73,6 +73,7 @@ AIMessage | 리스트는 여러 값을 순서대로 담는다.
 | `batch(inputs)` | 입력 순서와 대응하는 응답 목록 | 같은 단계를 여러 입력에 적용한다. |
 | `ainvoke(input)` | `await`로 받는 응답 한 개 | 비동기 함수 안에서 기다린다. |
 | `stream(input)` | 응답 조각을 내보내는 반복자 | 응답이 끝나기 전에 화면에 띄운다. |
+{: .compare}
 
 이 예제의 `AIMessage`는 `content`에 문자열을 담고 `content_blocks`에서 이를 표준 텍스트 블록으로 보여 준다. 통합 모델의 응답에는 이미지, 도구 호출 등 다른 종류의 블록도 들어갈 수 있다. 사용량 정보는 모델이 제공할 때 `usage_metadata`에 들어간다. 글자 수와 토큰 수는 서로 다른 값이다. [메시지 문서](https://docs.langchain.com/oss/python/langchain/messages), [모델 문서](https://docs.langchain.com/oss/python/langchain/models)
 
@@ -537,6 +538,12 @@ final: 123과 456의 곱은 56088입니다.
 
 여기서는 `multiply.invoke(call)`에 호출 객체를 통째로 준다. 실행 결과는 같은 호출 ID를 가진 `ToolMessage`가 된다. 메시지 목록에 모델의 호출 요청과 도구 결과를 순서대로 붙여 다음 모델 호출에 넘긴다. 모델이 여러 도구를 요청할 수 있는 프로그램은 요청한 이름을 등록된 도구와 대조해서 실행한다. [도구 문서](https://docs.langchain.com/oss/python/langchain/tools), [모델의 도구 호출](https://docs.langchain.com/oss/python/langchain/models#tool-calling)
 
+1. **HumanMessage** "123과 456을 곱해 주세요."
+2. **AIMessage** `content`는 비고 `tool_calls`에 `multiply`와 인자가 담긴다
+3. **ToolMessage** `multiply.invoke(call)`의 결과 `56088`, 같은 `tool_call_id`
+4. **최종 답** 세 메시지를 다시 넘겨 받은 "123과 456의 곱은 56088입니다."
+{: .flow}
+
 {: .tip }
 실무에서는 먼저 `multiply.invoke({"a": 123, "b": 456})`처럼 함수의 입력과 결과를 확인한다. 그다음 모델을 붙여 도구 이름과 인자를 잘 만들었는지 검사한다. 나중에 오류가 났을 때 인자 생성과 도구 내부 실행 중 어느 쪽인지 구분할 수 있다.
 
@@ -601,6 +608,18 @@ ai    '123과 456의 곱은 56088입니다.' []
 ```
 
 두 번째 `before_model`에서 메시지가 세 개다. 사용자 질문에 모델의 도구 요청과 도구 결과가 더해졌다. 그 뒤의 모델 메시지에서 도구 요청 목록이 비면서 답변이 끝났다. `ModelCallLimitMiddleware(run_limit=5)`는 한 실행의 모델 호출 횟수를 제한한다. 시간 제한과 토큰 예산은 따로 설정해야 한다. [에이전트 문서](https://docs.langchain.com/oss/python/langchain/agents), [모델 호출 한도 미들웨어](https://docs.langchain.com/oss/python/langchain/middleware/built-in)
+
+이 에이전트가 도구 반복을 도는 순서는 이렇다.
+
+1. **before_model** 모델 호출 전에 훅이 현재 메시지 수를 찍는다
+2. **모델 호출 한도 안인가?** `ModelCallLimitMiddleware`가 실행의 모델 호출 횟수를 센다
+   - 아니오: 모델을 부르지 않고 한도 메시지를 돌려준다
+   - 예: 모델을 호출한다
+3. **도구 요청이 있나?** 모델 메시지의 `tool_calls`를 본다
+   - 있다: `wrap_tool_call`이 감싼 채 도구를 실행하고, 결과 `ToolMessage`를 붙여 1단계로 돌아간다
+   - 없음: 답변이 끝난다
+4. **결과** 질문, 도구 요청, 도구 결과, 최종 답이 담긴 `messages`를 돌려준다
+{: .logic-flow data-title="create_agent의 도구 반복 흐름"}
 
 그래프 단계별 출력을 보고 싶으면 `stream_mode="updates"`를 쓴다. 다음 `agent_stream.py`는 `model`, `tools`, `model` 순서를 보여 준다. 별도로 실행하는 호출 한도 1회 예제에서는 도구 결과를 받은 뒤 다음 모델 호출을 할 수 없어 한도 메시지를 반환했다.
 
@@ -688,6 +707,7 @@ B: 당신의 이름은 이번에 말씀드리지 못합니다. 제가 아는 것
 | 답은 맞는데 도구를 썼는지 모름 | `AIMessage.tool_calls`와 뒤에 붙은 `ToolMessage.tool_call_id` |
 | 호출이 오래 대기하거나 한도를 넘음 | 제공자 요청 제한, 실행 동시성, 재시도 횟수, 외부 호출 시간 제한 |
 | 비동기 화면에서 요청 처리 전체가 멈춤 | 이벤트 루프 안의 동기 호출과 도구 내부의 블로킹 작업 |
+{: .compare}
 
 단위 테스트에서는 가짜 모델의 응답으로 도구 선택 분기, 누락 인자, 검증 실패의 경로를 고정한다. 실제 모델을 부르는 통합 테스트에서는 키와 모델 설정, 제공자 스키마, 응답이 원래 목적에 맞는지 확인한다. `GenericFakeChatModel`의 응답 반복자는 실행하면서 소비되므로 테스트마다 새 모델 객체를 만든다. [LangChain 테스트 문서](https://docs.langchain.com/oss/python/langchain/test)
 

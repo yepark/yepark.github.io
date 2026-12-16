@@ -41,6 +41,7 @@ tags: [Spring, Testing, JUnit, MockMvc, Mockito]
 | `@WebMvcTest` | 웹 계층 빈만 | 빠름 | 주소 매핑, 입력 검증, JSON, 오류 응답 |
 | `@DataJpaTest` | JPA·DB 관련 빈만 | 빠름 | 엔티티 매핑, 쿼리 |
 | `@SpringBootTest` | 애플리케이션 전체 | 느림 | 계층이 함께 맞물려 동작하는지 |
+{: .compare}
 
 로직 대부분은 단위 테스트로, 계층의 경계는 슬라이스 테스트(`@WebMvcTest`, `@DataJpaTest`)로, 핵심 흐름 몇 개만 전체 테스트로 확인하는 것이 일반적이다. 전체 테스트만 많으면 느리고, 실패했을 때 어느 계층 문제인지 찾기 어렵다.
 
@@ -196,6 +197,13 @@ class TodoApiIntegrationTest {
 }
 ```
 
+이 테스트가 따라가는 흐름이다.
+
+1. **만들기** `POST /api/todos`가 201과 `Location` 헤더를 돌려준다
+2. **완료** `Location` 주소에 `/complete`를 붙여 PATCH하면 200, `done`은 `true`
+3. **목록 확인** `?done=true` 목록에 "블로그 쓰기"가 들어 있다
+{: .flow}
+
 `@SpringBootTest`는 기본적으로 테스트마다 롤백하지 않는다. 테스트가 만든 데이터가 다음 테스트에 남을 수 있으므로, 결과를 "정확히 몇 개"보다 "포함한다"로 검사하거나, [5편]({{ '/spring/transaction/' | relative_url }})의 `SelfInvocationTest`처럼 `@BeforeEach`에서 정리한다.
 
 Spring은 같은 설정의 테스트끼리 컨테이너를 재사용(캐시)한다. 테스트 클래스마다 `@MockitoBean` 조합이나 설정이 달라지면 컨테이너를 새로 띄우므로 전체 테스트 시간이 늘어난다. 공통 설정을 묶어 두면 빨라진다.
@@ -206,6 +214,7 @@ Spring은 같은 설정의 테스트끼리 컨테이너를 재사용(캐시)한�
 - Boot 4는 기능별 테스트 스타터를 추가하고, 어노테이션 패키지도 기능별로 바뀌었다.
 - `MockMvcTester`는 서버 없이 HTTP 요청·응답을 AssertJ로 검사하고, `@MockitoBean`은 빈을 가짜로 바꾼다.
 - `@DataJpaTest`는 테스트마다 롤백되고, `@SpringBootTest`는 롤백되지 않으므로 데이터 정리가 필요하다.
+{: .summary}
 
 ## 실습 소스
 

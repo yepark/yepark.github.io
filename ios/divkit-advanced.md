@@ -177,6 +177,7 @@ shouldResetPreviousCardData: true를 함께    → n = 100
 2. 1초마다 `elapsed`에 지난 시간이 밀리초로 들어간다. 화면은 `@{elapsed / 1000}초`로 읽는다.
 3. 3초가 지나면 `phase`가 `done`이 된다.
 4. 트리거의 조건이 참으로 바뀌면서 앱에 `focus_finished`를 보낸다.
+{: .steps}
 
 <details markdown="1">
 <summary>집중 타이머 카드 전체 JSON</summary>
@@ -517,6 +518,21 @@ final class CheckedPatchProvider: DivPatchProvider {
 
 `DivKitComponents(patchProvider: CheckedPatchProvider(host: "api.example.com"))`처럼 넣는다. 없는 주소(404), 다른 서버, `http` 주소로 시험했을 때 세 경우 모두 실패로 끝났다. 로그인 토큰이 필요하면 이 안에서 `URLRequest`에 붙인다. 토큰을 JSON에 적지 않는다.
 
+목록 끝이 보인 뒤 패치가 붙기까지를 이 제공자와 함께 따라가면 이렇다.
+
+1. **노출** "불러오는 중…"이 300ms 보이면 `visibility_actions`의 `download`가 실행된다
+2. **`https`이고 허용한 서버인가?**
+   - 아니오: `URLError(.unsupportedURL)`로 실패한다
+   - 예: `URLSession`으로 요청한다
+3. **상태 코드가 200인가?**
+   - 아니오: `URLError(.badServerResponse)`로 실패한다
+   - 예: `parseDivPatch`로 본문을 패치로 해석한다
+4. **바꿀 `id`가 없는 변경이 섞였나?** `mode`에 따라 갈린다
+   - `partial`: 맞는 변경만 적용하고 `on_applied_actions`를 실행한다
+   - `transactional`: 하나도 적용하지 않고 `on_failed_actions`를 실행한다
+5. **결과** 적용되면 `more_page_2` 자리가 `items`의 글 두 개로 바뀐다
+{: .logic-flow data-title="목록 끝에서 패치를 받아 붙이는 흐름"}
+
 예제 화면은 같은 프로토콜로 앱에 넣어 둔 패치 파일을 돌려주게 해서 실행했다.
 
 ![목록 끝에 패치로 붙은 글 두 개가 파란 배경으로 나타난 화면](/assets/images/divkit/feed-patched.png){: width="402" }
@@ -660,6 +676,8 @@ if let data = result.value {
 | --- | --- | --- |
 | 카드마다 템플릿 사전을 넘김 | 14.2ms | 15.9ms |
 | `DivTemplates`를 함께 씀 | 3.0ms | 6.2ms |
+
+{% include viz/bars.html title="템플릿 201개로 카드를 100번 해석한 시간" data="템플릿 사전 첫 번째:14.2|템플릿 사전 두 번째:15.9|DivTemplates 첫 번째:3.0|DivTemplates 두 번째:6.2" unit="ms" note="디버그 빌드의 시뮬레이터에서 잰 값이라 실행할 때마다 흔들린다." %}
 
 디버그 빌드의 시뮬레이터에서 잰 값이라 실행할 때마다 흔들린다. 절대 시간보다 차이가 나는 까닭, 곧 **템플릿 해석을 다시 하지 않는다**는 점을 보면 된다.
 
@@ -814,6 +832,7 @@ Apple의 앱 심사 지침도 함께 본다. 화면을 서버에서 바꿀 수 �
 - 패치는 `id`로 일부를 바꾼다. 내려받기는 앱의 제공자로 바꿔 주소와 상태 코드를 검사한다.
 - 모르는 요소는 조용히 빠진다. 가장 바깥이 빠지면 빈 화면이 되므로 `cardSize`를 확인한다.
 - 서버 JSON의 주소, 이름, 목적지는 모두 허용 목록으로 받는다.
+{: .summary}
 
 ## 참고
 

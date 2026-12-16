@@ -116,6 +116,7 @@ UIKit에서 delegate나 클로저로 "값 바뀌었어요"를 부모에게 알�
 | Observation 모델을 소유 | 생성하는 뷰의 `@State private` | 읽기만 하면 평범한 프로퍼티, 모델 속성의 바인딩을 만들면 `@Bindable` |
 | 같은 Observation 모델을 여러 단계에 전달 | 상위에서 `.environment(model)` | `@Environment(Model.self)` |
 | 시스템 색상 모드처럼 환경 값을 읽기 | 부모나 시스템이 공급한 환경 값 | `@Environment(\.colorScheme)` |
+{: .compare}
 
 `@Binding`은 저장 공간을 그대로 유지하면서 읽기와 쓰기를 전달하는 통로다. `@State`의 `$name`과 `@Bindable`의 `$profile.name`을 `TextField`에 전달하는 이유다. `$`의 결과 타입은 프로퍼티 래퍼가 정한다. 뒤에서 `@Published`의 `$query`가 Publisher인 경우를 확인한다.
 
@@ -199,6 +200,16 @@ NameView.body
 
 `score`를 바꾸면 `ScoreView`만, `name`을 바꾸면 `NameView`만 다시 계산됐다. `ProfileScreen`은 `profile`의 프로퍼티를 읽지 않으니 한 번도 다시 계산되지 않았다.
 
+위 실행에서 `score`를 바꿨을 때 각 뷰가 거친 판단은 이렇다.
+
+1. **body 평가 중 기록** Observation이 각 뷰가 `body`에서 실제 읽은 프로퍼티를 추적한다
+2. **프로퍼티 변경** 바깥에서 `score`를 바꾼다
+3. **이 뷰가 `body`에서 `score`를 읽었나?**
+   - 예: `ScoreView`처럼 `body`를 다시 계산한다
+   - 아니오: `NameView`, `ProfileScreen`은 다시 계산하지 않는다
+4. **결과** 읽은 칸이 바뀐 뷰만 갱신된다
+{: .logic-flow data-title="@Observable 모델이 바뀌었을 때"}
+
 Observation은 `body`를 평가하는 동안 모델에서 실제 읽은 프로퍼티를 추적한다. 그 프로퍼티를 쓰면 해당 뷰의 의존성이 바뀐다. 계산 프로퍼티가 모델의 다른 값을 읽으면 그 안에서 읽은 값도 추적 대상이 된다. 관찰할 필요가 없는 프로퍼티는 `@ObservationIgnored`로 표시할 수 있다. SwiftUI의 다른 입력이나 환경 변화는 여전히 별도로 뷰 갱신을 일으킬 수 있다. [Apple · Managing model data in your app](https://developer.apple.com/documentation/swiftui/managing-model-data-in-your-app)
 
 {: .tip }
@@ -245,6 +256,7 @@ OldScoreView.body
 | 받은 모델의 바인딩 | `@ObservedObject` + `$` | `@Bindable` |
 | 환경으로 전달 | `.environmentObject(_:)` | `.environment(_:)` |
 | 환경에서 읽기 | `@EnvironmentObject` | `@Environment(타입.self)` |
+{: .compare}
 
 {: .note }
 Apple 문서는 한 번에 다 바꿀 필요가 없다고 설명한다. 모델 타입 하나씩 `@Observable`로 옮겨도 되고, 두 방식이 한 앱에 섞여 있어도 된다.
@@ -358,6 +370,7 @@ error: 'task(priority:_:)' is only available in iOS 15.0 or newer
 | `@StateObject` | 뷰가 만들고 소유하는 `ObservableObject`. 뷰가 다시 만들어져도 유지 |
 | `@ObservedObject` | 밖에서 받은 `ObservableObject`를 관찰. 소유하지 않는다 |
 | `Self._printChanges()` | 디버그용. 무엇 때문에 `body`가 다시 계산됐는지 출력 |
+{: .compare}
 
 ## 이어서 읽기
 

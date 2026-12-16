@@ -239,6 +239,7 @@ Concurrent Queue는 “반드시 동시에 실행”이 아니라 **동시에 �
 | Serial + async | 기다리지 않음 | 하나 |
 | Concurrent + sync | 기다림 | 여러 개 가능 |
 | Concurrent + async | 기다리지 않음 | 여러 개 가능 |
+{: .compare}
 
 표에서 가장 중요한 것은 **호출 방식과 큐의 종류가 독립적**이라는 점이다.
 
@@ -300,6 +301,12 @@ Main Queue는 **메인 스레드에서 작업을 하나씩 실행하는 Serial Q
 
 오래 걸리는 네트워크 처리나 이미지 계산을 Main Queue에서 실행하면 그동안 화면 그리기와 터치 처리도 밀린다. 그래서 무거운 작업은 백그라운드에서 처리하고 UI 반영만 메인으로 돌아오는 패턴을 많이 사용했다.
 
+1. **Global Queue** `DispatchQueue.global(qos: .userInitiated).async`로 무거운 작업을 맡긴다
+2. **무거운 작업** `makeThumbnail()`이 백그라운드에서 실행된다
+3. **Main Queue** `DispatchQueue.main.async`로 메인으로 돌아온다
+4. **UI 반영** `imageView.image = image`
+{: .flow}
+
 ```swift
 DispatchQueue.global(qos: .userInitiated).async {
     let image = makeThumbnail() // 무거운 작업
@@ -340,10 +347,11 @@ DispatchQueue.main.sync {
 
 왜 멈출까?
 
-1. 메인 스레드는 `sync`로 보낸 작업이 끝나기를 기다린다.
-2. Main Queue는 Serial Queue이고, 현재 메인 스레드가 실행 중인 작업이 끝나야 새 작업을 시작할 수 있다.
-3. 현재 작업은 새 작업을 기다리고, 새 작업은 현재 작업이 끝나기를 기다린다.
-4. 서로 영원히 기다리는 데드락이 된다.
+1. **sync 제출** 메인 스레드는 `sync`로 보낸 작업이 끝나기를 기다린다.
+2. **현재 작업이 끝났나?** Main Queue는 Serial Queue이고, 현재 메인 스레드가 실행 중인 작업이 끝나야 새 작업을 시작할 수 있다.
+   - 아니오: 현재 작업은 새 작업을 기다리고, 새 작업은 현재 작업이 끝나기를 기다린다.
+3. **데드락** 서로 영원히 기다리는 데드락이 된다.
+{: .logic-flow data-title="메인 스레드에서 main.sync가 멈추는 흐름"}
 
 이 문제는 Main Queue에만 한정되지 않는다. 어떤 Serial Queue 안에서 **바로 그 큐에 다시 `sync`**해도 같은 원리로 데드락이 발생한다.
 
@@ -469,6 +477,7 @@ func loadImage() async throws -> Image {
 - Global Queue: 시스템이 제공하는 **Concurrent Queue**다.
 - `async == concurrent`, `sync == serial`이 아니다.
 - 같은 Serial Queue에 `sync`로 다시 진입하면 데드락이 발생할 수 있다.
+{: .summary}
 
 ## 주요 API
 
