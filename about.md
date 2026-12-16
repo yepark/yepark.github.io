@@ -46,6 +46,6 @@ Swift와 Objective-C를 기반으로 iOS 애플리케이션을 개발하며, 앱
 
 ## 문의
 
-오류를 발견했다면 [블로그 저장소에 이슈](https://github.com/yepark/yepark.github.io/issues)를 남겨 주세요. 글 주소, 사용한 버전, 재현 방법을 함께 적어 주시면 확인하는 데 도움이 됩니다. 공개 이슈에는 토큰, 비밀번호, 개인 키나 개인정보를 올리지 마세요.
+오류를 발견했다면 [블로그 저장소에 이슈](https://github.com/yepark/yepark.github.io/issues)를 남겨 주세요. 다른 연락 방법은 [문의](/contact/) 페이지에 있습니다. 글 주소, 사용한 버전, 재현 방법을 함께 적어 주시면 확인하는 데 도움이 됩니다. 공개 이슈에는 토큰, 비밀번호, 개인 키나 개인정보를 올리지 마세요.
 
 [GitHub](https://github.com/yepark){: .btn .btn-outline }
