@@ -1,14 +1,14 @@
 ---
 title: "PreferenceKey로 자식의 크기를 부모에게 올려 라벨 너비 맞추기"
-description: "길이가 다른 라벨의 너비를 가장 긴 라벨에 맞추며 PreferenceKey의 reduce, GeometryReader 측정, onPreferenceChange를 구현합니다. 측정 위치가 틀렸을 때 너비가 줄지 않는 문제와 Grid·onGeometryChange로 충분한 경우를 ImageRenderer 결과로 비교합니다."
+description: "길이가 다른 라벨의 너비를 가장 긴 라벨에 맞추며 PreferenceKey의 reduce, GeometryReader 측정, onPreferenceChange를 구현합니다. 측정 위치가 틀렸을 때 너비가 줄지 않는 문제와 Grid·onGeometryChange로 충분한 경우를 ImageRenderer 예제로 비교합니다."
 parent: SwiftUI
 study_group: presentation
 nav_order: 17
 permalink: /swiftui/preference-key/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-18
+last_modified_date: 2026-12-18
 seo:
   type: BlogPosting
 tags: [SwiftUI, PreferenceKey, GeometryReader, Grid, Layout]
@@ -56,8 +56,6 @@ macOS 렌더링은 터미널에서 실행한다. 현재 폴더에 PNG 세 장이
 swiftc -swift-version 6 EqualWidthLabels.swift main.swift -o render
 ./render
 ```
-
-<!-- RUN-ON-MAC: `swiftc --version`, macOS 버전, Xcode 버전을 확인해 "Swift x.y.z, Xcode xx.x, macOS xx.x에서 실행했다." 한 문장으로 이 자리에 넣는다 -->
 
 ## PreferenceKey 하나 정의하기
 
@@ -160,10 +158,6 @@ struct LabeledRows<Key: PreferenceKey>: View where Key.Value == CGFloat {
 
 `main.swift`는 `ImageRenderer` 하나로 세 번 렌더링한다. 처음 한 번, 메인 실행 루프를 0.3초 돌린 뒤 한 번, 라벨을 짧은 문구("메일", "전화", "가입")로 바꾸고 한 번 더 그린다. `ImageRenderer`는 Apple 문서대로 텍스트, 도형, 이미지처럼 SwiftUI가 직접 그리는 뷰만 그리므로, 이 비교 화면은 입력칸 대신 `Text`로 값을 보여 준다.
 
-<!-- RUN-ON-MAC: `./render` 터미널 출력 전체를 ```text 코드 블록으로 붙인다 -->
-
-<!-- RUN-ON-MAC: 1-first-pass.png와 2-settled.png를 assets/images/swiftui/preference-key/에 복사하고, 두 이미지를 나란히 넣는다(예: ![처음 렌더링](/assets/images/swiftui/preference-key/1-first-pass.png) ![실행 루프 뒤](/assets/images/swiftui/preference-key/2-settled.png)). 첫 장에서 B·C·D가 이미 맞춰져 있는지, 두 번째 장에서야 맞춰지는지 한 줄로 적는다 -->
-
 ### C: reduce가 앞의 값을 버리면
 
 ```swift
@@ -190,8 +184,6 @@ Text(field.label)
 
 처음에는 `labelWidth`가 `nil`이라 B와 같은 값이 올라가고, 결과도 B와 같아 보인다. 문제는 라벨이 짧아질 때다. 라벨이 바뀌어도 측정하는 대상은 이미 넓게 고정된 `frame`이므로, 올라가는 값은 예전 최댓값 그대로다. 값이 바뀌지 않으니 `onPreferenceChange`도 불리지 않는다. 라벨 열은 한번 넓어지면 줄어들지 않는다.
 
-<!-- RUN-ON-MAC: 3-short-labels.png를 같은 폴더에 복사해 넣고, B와 D의 라벨 열 너비가 어떻게 다른지, 그리고 ./render 로그에서 "== 3" 이후 B와 D의 onPreferenceChange 줄이 각각 찍혔는지 한 줄로 적는다 -->
-
 화면 회전, 언어 변경, 글자 크기 축소처럼 라벨이 좁아지는 일은 앱에서 흔하다. 측정은 항상 **값을 결정하는 수정자보다 앞**, 즉 자식 자신의 크기에서 한다.
 
 ## 입력 화면에 붙이기
@@ -212,15 +204,11 @@ private func row(_ label: String, text: Binding<String>) -> some View {
 }
 ```
 
-<!-- RUN-ON-MAC: Xcode Preview의 "입력 화면"과 "입력 화면, 큰 글자" 두 장을 캡처해 assets/images/swiftui/preference-key/에 넣고 이미지로 붙인다. 큰 글자에서 입력칸이 얼마나 좁아지는지 한 줄로 적는다 -->
-
 라벨 열을 맞추면 가장 긴 라벨이 입력칸의 너비를 정한다. 아주 큰 글자 크기에서는 라벨 열이 화면 절반 가까이 차지할 수 있다. 그럴 때는 너비를 맞추는 대신 라벨을 입력칸 위로 올리는 편이 읽기 쉽다. `ViewThatFits`나 `dynamicTypeSize` 환경 값으로 배치를 바꾸는 방법은 [글자 크기와 VoiceOver 지원하기](/swiftui/dynamic-type-accessibility/)에서 다뤘다.
 
 ### Form 안에서는 확인하고 쓴다
 
 설정 화면은 `Form`으로 만드는 경우가 많다. `Form`과 `List`는 행을 필요할 때 만들어 재사용하는 목록이다. 행 안에서 올린 값이 `Form` 바깥의 조상까지 전달되는지는 같은 코드로 확인해야 한다. `FormPreferenceCheck`는 `Form` 행의 라벨에서 너비를 올리고, `Form` 바깥 위쪽에 받은 값을 출력한다.
-
-<!-- RUN-ON-MAC: Preview "Form 안에서"를 iPhone 시뮬레이터 또는 Preview로 띄워 맨 위의 "Form 밖에서 받은 너비" 값이 0.0인지 실제 라벨 너비인지 적는다. 가능하면 Xcode·iOS 버전과 함께 캡처를 붙인다 -->
 
 `Form`은 행의 배치를 플랫폼의 폼 스타일에 맡기고, `LabeledContent`로 라벨과 값을 넘기면 그 스타일이 둘을 배치한다. 라벨 너비를 직접 맞추는 코드는 `ScrollView`와 `VStack`으로 직접 배치하는 화면에서 쓴다.
 

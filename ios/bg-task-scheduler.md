@@ -7,8 +7,8 @@ nav_order: 20
 permalink: /ios/bg-task-scheduler/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-18
+last_modified_date: 2026-12-18
 seo:
   type: BlogPosting
 tags: [iOS, BackgroundTasks, BGTaskScheduler, Swift-Concurrency, Debugging]
@@ -47,8 +47,6 @@ tags: [iOS, BackgroundTasks, BGTaskScheduler, Swift-Concurrency, Debugging]
 xcodegen generate
 open BGRefreshLab.xcodeproj
 ```
-
-<!-- RUN-ON-MAC: Xcode 버전, XcodeGen 버전, 테스트한 시뮬레이터·실기기의 iOS 버전을 "Xcode xx.x, XcodeGen x.y.z, iOS xx.x 시뮬레이터와 iOS xx.x iPhone에서 확인했다." 한 문장으로 이 자리에 넣는다 -->
 
 | 파일 | 역할 |
 | --- | --- |
@@ -260,8 +258,6 @@ xcodebuild test -project BGRefreshLab.xcodeproj -scheme BGRefreshLab \
   -derivedDataPath build CODE_SIGNING_ALLOWED=NO
 ```
 
-<!-- RUN-ON-MAC: 위 xcodebuild test를 실행하고(시뮬레이터 이름은 `xcrun simctl list devices available`로 맞춘다) 테스트 결과 요약 줄(통과/실패 개수, 각 @Test 이름과 결과)을 ```text 코드 블록으로 붙인다. 시뮬레이터 이름을 바꿨다면 위 명령의 이름도 고친다 -->
-
 테스트는 모두 여섯 개다. 기록 저장소의 순서와 개수 제한, 피드의 `<item>` 세기, 취소하면 2초 안에 `.cancelled`로 끝나는지, 네트워크 실패를 `.failed`로 돌려주는지, 코드의 식별자가 `Info.plist`의 허용 목록과 같은지, 그리고 시뮬레이터의 예약 거절이다. 네트워크 요청은 테스트에서 가짜 `fetch` 클로저로 바꿨다.
 
 시뮬레이터에서 앱을 직접 띄우고 "15분 뒤로 예약"을 눌러도 기록에 같은 이유가 남는다. 그러니 실제 실행 흐름은 실기기에서 확인한다.
@@ -282,8 +278,6 @@ Xcode에서 실기기를 고르고 Signing & Capabilities에서 팀을 지정한
 e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"TASK_IDENTIFIER"]
 ```
 
-<!-- RUN-ON-MAC: 위 순서로 실행한 뒤 앱의 "기록" 섹션 내용(위에서부터 "시스템이 작업을 시작함" ~ "setTaskCompleted" 줄까지)을 ```text 코드 블록으로 붙인다. 날짜·시각은 그대로 둔다 -->
-
 ### 만료를 일으켜 본다
 
 만료 경로는 작업이 오래 걸려야 시험할 수 있다. 스킴의 Run → Arguments에 `-extraDelay 25`를 넣으면 `UserDefaults`의 인자 영역으로 읽혀, 피드를 받은 뒤 25초를 더 기다린다.
@@ -296,8 +290,6 @@ e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWith
 ```text
 e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateExpirationForTaskWithIdentifier:@"TASK_IDENTIFIER"]
 ```
-
-<!-- RUN-ON-MAC: `-extraDelay 25`로 만료를 시뮬레이션한 뒤 "기록" 섹션의 해당 줄들(시작 ~ "만료 처리기 호출" ~ "취소됨" ~ "setTaskCompleted(success: false)")을 ```text 코드 블록으로 붙인다 -->
 
 만료 처리기가 취소만 보내고, 완료 보고는 작업이 실제로 멈춘 뒤 한 번 나가는지 확인한다. 시험이 끝나면 `-extraDelay` 인자를 지운다.
 

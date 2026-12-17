@@ -1,14 +1,14 @@
 ---
 title: "ARC와 순환 참조: weak·unowned와 캡처 목록으로 해제 시점 확인하기"
-description: "deinit이 찍히는 순서로 ARC가 객체를 놓는 시점을 확인하고, 객체끼리와 클로저가 만드는 순환 참조를 weak·unowned·캡처 목록으로 끊습니다. 끝나지 않는 Task가 self를 붙잡는 경우와 unowned가 프로그램을 멈추는 경우도 실행합니다."
+description: "deinit이 찍히는 순서로 ARC가 객체를 놓는 시점을 확인하고, 객체끼리와 클로저가 만드는 순환 참조를 weak·unowned·캡처 목록으로 끊습니다. 끝나지 않는 Task가 self를 붙잡는 경우와 unowned가 프로그램을 멈추는 경우도 실행 예제로 다룹니다."
 parent: Swift
 study_group: language
 nav_order: 15
 permalink: /swift/arc-retain-cycle/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-18
+last_modified_date: 2026-12-18
 seo:
   type: BlogPosting
 tags: [Swift, ARC, Memory, Closure, Concurrency]
@@ -28,8 +28,6 @@ Swift는 ARC(Automatic Reference Counting)로 클래스 인스턴스의 메모�
 ## 예제를 실행한다
 
 [arc-lifetimes 전체 소스 다운로드](/assets/examples/swift/arc-lifetimes.zip)를 풀고 `arc-lifetimes` 폴더에서 실행한다. Swift 6 언어 모드의 Swift 패키지이고, macOS 13 이상이 필요하다.
-
-<!-- RUN-ON-MAC: `swift --version`과 macOS 버전을 확인해 "Swift x.y.z, macOS xx.x에서 실행했다." 한 문장으로 이 자리에 넣는다 -->
 
 ```bash
 swift run ArcLab           # 실험 1~7
@@ -51,8 +49,6 @@ print("  second = nil")
 second = nil
 ```
 
-<!-- RUN-ON-MAC: `swift run ArcLab` 출력에서 "== 1. 강한 참조 두 개" 블록 전체를 ```text 코드 블록으로 붙인다 -->
-
 클래스는 참조 타입이므로 `var second = first`는 인스턴스를 복사하지 않고 같은 인스턴스를 가리키는 참조를 하나 더 만든다. 강한 참조가 둘이 되고, 하나를 `nil`로 바꿔도 하나가 남는다. `deinit`은 마지막 강한 참조가 사라질 때 불린다. 값 타입과 참조 타입의 차이는 [구조체와 클래스](/swift/struct-class/)에서 다뤘다.
 
 ### deinit 본문이 먼저, 저장 프로퍼티는 그다음
@@ -68,8 +64,6 @@ final class House {
     }
 }
 ```
-
-<!-- RUN-ON-MAC: "== 2. 소멸 순서" 블록 전체를 ```text 코드 블록으로 붙인다 -->
 
 `deinit` 본문은 인스턴스의 모든 프로퍼티에 접근할 수 있다. 그래서 본문이 끝나기 전에 프로퍼티가 먼저 사라질 수는 없다. 본문이 끝난 뒤에 `House`가 갖던 강한 참조가 놓이고, `Lamp`의 개수가 0이 되어 `Lamp`의 `deinit`이 이어서 불린다. `deinit`에서 정리 작업을 할 때 자기 프로퍼티를 믿고 써도 되는 이유다.
 
@@ -88,8 +82,6 @@ final class LeakyFile {
 ```
 
 `do` 블록 안에서 폴더와 파일을 만들어 서로 연결한 뒤 블록을 벗어난다. 지역 변수 `folder`와 `file`이 사라지면서 강한 참조가 하나씩 줄지만, 폴더는 파일이, 파일은 폴더가 붙잡고 있어 둘 다 1에서 멈춘다.
-
-<!-- RUN-ON-MAC: "== 3-1"과 "== 3-2" 블록 전체를 ```text 코드 블록 하나로 붙인다 -->
 
 1. **연결** 폴더 → 파일, 파일 → 폴더 두 강한 참조가 생긴다. 각자 지역 변수까지 합쳐 개수는 2다
 2. **범위 종료** 지역 변수 `folder`, `file`이 사라져 각자 1이 된다
@@ -133,9 +125,7 @@ final class Downloader {
 
 Swift가 클래스의 탈출 클로저(escaping closure) 안에서 `self.`를 명시하게 하는 이유가 이것이다. 강한 캡처가 일어나는 자리를 코드에서 눈으로 보이게 한다.
 
-실험 4-1은 이 `Downloader`를 범위 밖으로 보낸 뒤 살아 있는지 보고, `onFinish = nil`로 순환을 직접 끊은 다음 다시 확인한다.
-
-<!-- RUN-ON-MAC: "== 4-1" 블록 전체를 ```text 코드 블록으로 붙인다 -->
+실험 4-1은 이 `Downloader`를 범위 밖으로 보낸 뒤 살아 있는지 보고, `onFinish = nil`로 순환을 직접 끊은 다음 다시 확인한다. 범위를 벗어난 직후에는 탐침이 아직 객체를 가리키고, `onFinish = nil` 다음에야 `deinit`이 찍혀야 한다.
 
 순환은 어느 한 고리만 끊어도 풀린다. 작업이 끝나는 시점이 분명하다면 끝날 때 `onFinish = nil`로 클로저를 놓는 것도 올바른 방법이다. 다만 "끝날 때"가 오지 않는 경로(취소, 오류, 화면 닫기)가 하나라도 있으면 그 경로에서 누수가 난다. 그래서 보통은 처음부터 약하게 캡처한다.
 
@@ -158,8 +148,6 @@ func prepareWeak() {
 
 실험 4-2는 클로저만 바깥 변수 `keptCallback`에 따로 보관해 두고 `Downloader`를 범위 밖으로 보낸다. 그다음 보관해 둔 클로저를 부른다.
 
-<!-- RUN-ON-MAC: "== 4-2" 블록 전체를 ```text 코드 블록으로 붙인다 -->
-
 클로저가 살아 있어도 `Downloader`는 해제된다. 늦게 불린 클로저는 `guard`에서 빠져나간다. 이미 닫힌 화면에 결과를 그리려다 생기는 문제를 이 분기가 막는다.
 
 ## 모양 3: 순환이 아니라 수명 연장
@@ -175,8 +163,6 @@ do {
 // room은 pendingWork가 놓을 때까지 산다
 pendingWork.removeAll()
 ```
-
-<!-- RUN-ON-MAC: "== 4-3" 블록 전체를 ```text 코드 블록으로 붙인다 -->
 
 실무에서 이 모양은 이렇게 나타난다.
 
@@ -208,8 +194,6 @@ func captureListDemo() {
     copiedValue()
 }
 ```
-
-<!-- RUN-ON-MAC: "== 5" 블록 전체를 ```text 코드 블록으로 붙인다 -->
 
 캡처 목록이 없으면 클로저는 변수 자체를 캡처하므로, 클로저를 부르는 시점의 값을 읽는다. `[count]`는 클로저를 만드는 시점에 값을 평가해 클로저 안의 상수로 넣는다. `[weak self]`도 같은 규칙이다. 클로저를 만드는 순간에 `self`를 약한 참조로 바꿔 담는다.
 
@@ -265,8 +249,6 @@ deinit {
 
 실험 6-1은 반복 앞에서 `guard`한 모델을 범위 밖으로 보낸 뒤 확인하고, 스트림을 끝낸 다음 다시 확인한다. 6-2는 값마다 `guard`한 모델이다.
 
-<!-- RUN-ON-MAC: "== 6-1"과 "== 6-2" 블록 전체를 ```text 코드 블록 하나로 붙인다 -->
-
 6-1의 모델은 스트림이 끝나 `Task`가 완료된 뒤에야 해제된다. 위치 정보나 소켓 메시지처럼 앱이 켜져 있는 동안 계속 오는 스트림이라면 사실상 영원히 남는다. 6-2의 모델은 범위를 벗어나는 순간 `deinit`이 불리고, `deinit`의 `cancel()`이 구독 작업까지 끝낸다. 스트림의 버퍼와 종료 규칙은 [AsyncStream 글](/swift/async-stream/)에서 따로 다뤘다.
 
 {: .note }
@@ -294,8 +276,6 @@ final class Receipt {
 
 약속이 지켜지는 실험 7이다. 주문을 놓으면 주문과 영수증이 차례로 해제된다.
 
-<!-- RUN-ON-MAC: "== 7" 블록 전체를 ```text 코드 블록으로 붙인다 -->
-
 `crash` 인자를 주면 실험 8이 약속을 깬다. 영수증을 주문 바깥에서 따로 붙잡아 둔 채 주문을 놓고, 영수증의 `summary`를 읽는다.
 
 ```swift
@@ -304,8 +284,6 @@ let receipt = Receipt(order: order!)   // 영수증을 주문 밖에서 강하�
 order = nil
 print("  \(receipt.summary)")           // 이미 해제된 주문을 읽는다
 ```
-
-<!-- RUN-ON-MAC: `swift run ArcLab crash`의 "== 8" 블록과 그 아래 런타임 오류 메시지(Fatal error 줄과 종료 신호)를 ```text 코드 블록으로 붙인다. 오류 메시지의 메모리 주소는 그대로 둔다 -->
 
 기본 `unowned`는 해제된 객체를 읽으려 하면 그 자리에서 프로그램을 멈춘다. 엉뚱한 메모리를 읽고 계속 진행하는 것보다 낫지만, 사용자에게는 앱이 꺼지는 것과 같다. `unowned(unsafe)`는 이 검사마저 하지 않으므로 해제된 메모리를 그대로 읽는다. 성능 측정으로 필요가 증명된 경우가 아니면 쓰지 않는다.
 
@@ -322,13 +300,11 @@ print("  \(receipt.summary)")           // 이미 해제된 주문을 읽는다
 
 ## 최적화 빌드에서는 마지막 사용까지만 보장된다
 
-위 실험은 지역 변수가 범위 끝까지 객체를 붙잡는다고 보고 출력을 읽었다. 언어가 보장하는 것은 이보다 약하다. 객체는 **마지막으로 사용된 지점**까지만 살아 있으면 되고, 최적화 빌드는 그 뒤 어디서든 해제할 수 있다. WWDC21의 "ARC in Swift: Basics and beyond"가 이 차이로 생기는 버그를 다룬다.
+위 실험은 지역 변수가 범위 끝까지 객체를 붙잡는다고 보고 해제 순서를 설명했다. 언어가 보장하는 것은 이보다 약하다. 객체는 **마지막으로 사용된 지점**까지만 살아 있으면 되고, 최적화 빌드는 그 뒤 어디서든 해제할 수 있다. WWDC21의 "ARC in Swift: Basics and beyond"가 이 차이로 생기는 버그를 다룬다.
 
-같은 실험을 최적화 빌드로 돌린 결과다.
+`swift run -c release ArcLab`으로 같은 실험을 최적화 빌드에서 돌려 debug 빌드 출력과 비교해 볼 수 있다. 이 예제는 탐침을 범위 밖에서 다시 읽으므로 대부분 같은 순서가 나오겠지만, 컴파일러 버전에 따라 달라질 수 있다.
 
-<!-- RUN-ON-MAC: `swift run -c release ArcLab` 전체 출력을 debug 출력(`swift run ArcLab`)과 `diff`로 비교해, 차이가 없으면 "debug 빌드와 출력이 같았다." 한 줄을, 차이가 있으면 다른 줄만 ```diff 블록으로 붙인다 -->
-
-결과와 상관없이 **`weak` 참조로만 객체에 닿는 코드**는 이 차이에 기대면 안 된다. 강한 참조를 가진 변수가 더 이상 쓰이지 않으면, 그 객체를 `weak`로 읽는 순간에 이미 `nil`일 수 있다. 객체가 특정 지점까지 살아 있어야 한다면 `withExtendedLifetime`으로 범위를 명시한다.
+어느 쪽이든 **`weak` 참조로만 객체에 닿는 코드**는 이 차이에 기대면 안 된다. 강한 참조를 가진 변수가 더 이상 쓰이지 않으면, 그 객체를 `weak`로 읽는 순간에 이미 `nil`일 수 있다. 객체가 특정 지점까지 살아 있어야 한다면 `withExtendedLifetime`으로 범위를 명시한다.
 
 ```swift
 let account = Account()
