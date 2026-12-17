@@ -69,6 +69,7 @@
 "/pki/hash-hmac/": "SHA-256의 성질을 확인하고, 해시만으로 변조를 못 막는 이유와 HMAC·compare_digest 사용을 코드로 보인다."
 "/pki/openid-connect/": "로컬 키와 JWKS로 ID 토큰을 발급해, 잘못된 iss·aud·exp·nonce와 alg none·alg 혼동 토큰이 어느 검사에서 막히는지 실행해 본다."
 "/pki/padding/": "패딩 길이를 계산하고, 패딩이 정상인 채 role=user가 root로 바뀌는 CBC 변조를 GCM의 거부와 견준다."
+"/pki/passkey/": "소프트웨어 인증기로 패스키 등록·로그인 바이트를 직접 만들어 서버 검증이 어디서 거부하는지 확인하고 iOS 구현까지 잇는다."
 "/pki/pkcs10/": "CSR에 든 항목과 서명하는 키, Subject DN 구성, CA가 요청을 검증하는 순서를 RFC 2986으로 짚는다."
 "/pki/pkcs11/": "HSM 키를 꺼내지 않고 서명하는 Cryptoki 호출 순서와 Slot·Session 개념, 해시 입력 실수를 정리한다."
 "/pki/pkcs12/": "P12를 직접 만들어 열고, 키와 인증서의 공개 키 일치와 CA별 검증 결과, 짝 안 맞는 묶음 거부를 본다."
