@@ -1,0 +1,9 @@
+{
+  "Type": "com.apple.configuration.passcode.settings",
+  "Identifier": "ex.cfg.passcode",
+  "Payload": {
+    "RequirePasscode": true,
+    "MinimumLength": 6,
+    "MaximumFailedAttempts": 10
+  }
+}

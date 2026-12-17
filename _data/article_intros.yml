@@ -48,7 +48,7 @@
 "/ios/mdm/apps/": "앱 라이선스를 기기에 배정해 InstallApplication으로 설치하는 과정과, 앱이 관리형 구성 값을 읽는 방법을 본다."
 "/ios/mdm/architecture/": "서버가 푸시로 깨우면 기기가 찾아와 명령을 가져가는 MDM의 기본 흐름과, 체크인·연결 주소, 인증서 세 종류를 정리한다."
 "/ios/mdm/commands/": "MDM 명령의 요청·응답 모양, NotNow 같은 상태별 대기열 처리, 감독 모드와 활성화 잠금이 여는 기능을 짚어 본다."
-"/ios/mdm/ddm/": "명령 대신 원하는 상태를 선언하는 DDM의 선언 네 종류, 동기화 토큰, 상태 보고와 OS 업데이트 강제를 JSON 예제로 따라간다."
+"/ios/mdm/ddm/": "DDM 선언 네 종류와 체크인 엔드포인트, 토큰 계산, 상태 보고로 적용 결과를 판정하는 서버 쪽 흐름을 Python 예제로 직접 돌려 본다."
 "/ios/mdm/enrollment/": "프로파일 수동 등록, ADE, 계정 기반 등록, 사용자 등록 네 방식이 기기와 서버에 무엇을 남기는지 표로 견주어 본다."
 "/ios/mdm/mam/": "기기를 등록하지 않고 업무 앱 데이터만 지키는 MAM을 Apple·Intune·Android로 견주고 구성 읽기 예제를 돌린다."
 "/ios/mdm/mdm-policy-profiles/": "com.apple.mdm 페이로드의 키와 AccessRights 비트, 암호·제한 프로파일 키를 Apple 스키마로 검사해 본다."

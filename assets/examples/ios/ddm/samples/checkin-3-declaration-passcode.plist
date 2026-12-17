@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Endpoint</key>
+	<string>declaration/configuration/ex.cfg.passcode</string>
+	<key>MessageType</key>
+	<string>DeclarativeManagement</string>
+	<key>UDID</key>
+	<string>00008110-000A1B2C3D4E801E</string>
+</dict>
+</plist>

@@ -1,0 +1,14 @@
+{
+  "Type": "com.apple.configuration.management.status-subscriptions",
+  "Identifier": "ex.cfg.status-subs",
+  "Payload": {
+    "StatusItems": [
+      { "Name": "device.identifier.serial-number" },
+      { "Name": "device.model.family" },
+      { "Name": "device.operating-system.version" },
+      { "Name": "passcode.is-compliant" },
+      { "Name": "softwareupdate.install-state" },
+      { "Name": "softwareupdate.pending-version" }
+    ]
+  }
+}
