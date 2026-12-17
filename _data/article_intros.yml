@@ -88,6 +88,7 @@
 "/pki/ssl-pinning/": "badssl 오류 사이트에 URLSession으로 접속해 보고, SPKI 핀을 델리게이트로 걸어 맞는 핀과 틀린 핀을 비교한다."
 "/pki/tls13/": "로컬 OpenSSL 서버로 TLS 1.3 핸드셰이크 메시지 순서를 찍어 보고, 단계별 역할과 0-RTT의 위험을 짚는다."
 "/pki/vid-evid/": "VID 해시 입력을 단순 연결과 ASN.1 DER로 만들어 바이트가 다름을 보고, VID와 EVID의 역할을 가른다."
+"/pki/web3-wallet/": "지갑의 열두 단어가 주소가 되는 과정과 EIP-191·EIP-712·SIWE 서명 검증을 테스트 벡터와 오프라인 실행으로 따라간다."
 "/pki/web3/": "로컬 EVM에 에스크로를 배포해 읽기·쓰기·revert를 돌려 보고, 실패해도 nonce와 수수료가 쓰임을 확인한다."
 "/pki/x509/": "임시 CA로 인증서를 발급해 용도·이름·기간·critical 확장에 따라 검증이 통과·실패하는 경우를 재현한다."
 "/spring/actuator-health/": "의존 서비스가 내려간 상태에서 readiness는 503, liveness는 200, env는 404가 되는 것을 curl로 본다."
