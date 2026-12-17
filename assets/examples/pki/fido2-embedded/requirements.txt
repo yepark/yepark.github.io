@@ -1,0 +1,2 @@
+cryptography==50.0.1
+cbor2==6.3.0

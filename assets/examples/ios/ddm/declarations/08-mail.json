@@ -1,0 +1,17 @@
+{
+  "Type": "com.apple.configuration.account.mail",
+  "Identifier": "ex.cfg.mail",
+  "Payload": {
+    "VisibleName": "Work Mail",
+    "UserIdentityAssetReference": "ex.asset.user-identity",
+    "IncomingServer": {
+      "ServerType": "IMAP",
+      "HostName": "imap.example.com",
+      "AuthenticationMethod": "None"
+    },
+    "OutgoingServer": {
+      "HostName": "smtp.example.com",
+      "AuthenticationMethod": "None"
+    }
+  }
+}

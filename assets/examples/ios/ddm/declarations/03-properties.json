@@ -1,0 +1,8 @@
+{
+  "Type": "com.apple.management.properties",
+  "Identifier": "ex.mgmt.properties",
+  "Payload": {
+    "department": "sales",
+    "tier": "pilot"
+  }
+}
