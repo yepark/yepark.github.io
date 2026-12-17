@@ -45,6 +45,7 @@
 "/ios/macos-jenkins/": "Mac에 Jenkins LTS를 설치해 xcodebuild 빌드와 Fortify 정적 분석을 붙이는 흐름을 화면 캡처로 따라간다."
 "/ios/mdm/": "회사 기기를 등록하고 설정과 앱을 내려 보내는 과정을 서버 개발자의 눈으로 따라가는 열한 편의 연재다."
 "/ios/mdm/abm-asm/": "ABM과 ASM에 기기를 넣고 MDM 서버에 배정하는 방법, 역할, 관리형 Apple 계정과 API를 공식 문서로 정리한다."
+"/ios/mdm/apply/": "벤더 인증서 요청부터 서명된 CSR plist, 푸시 인증서 포털, ABM 서버 토큰, 갱신까지 MDM을 쓰려면 Apple에 무엇을 신청하는지 순서대로 따라간다."
 "/ios/mdm/apps/": "앱 라이선스를 기기에 배정해 InstallApplication으로 설치하는 과정과, 앱이 관리형 구성 값을 읽는 방법을 본다."
 "/ios/mdm/architecture/": "서버가 푸시로 깨우면 기기가 찾아와 명령을 가져가는 MDM의 기본 흐름과, 체크인·연결 주소, 인증서 세 종류를 정리한다."
 "/ios/mdm/commands/": "MDM 명령의 요청·응답 모양, NotNow 같은 상태별 대기열 처리, 감독 모드와 활성화 잠금이 여는 기능을 짚어 본다."
