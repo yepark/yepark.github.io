@@ -67,6 +67,7 @@
 "/pki/blockchain/": "해시 체인과 머클 포함 증명을 Python으로 돌려, 전체를 다시 계산한 위조 체인도 통과하는 한계를 본다."
 "/pki/did/": "DID 문서의 구성과 VC의 발급·제시·검증 역할을 따라가며 X.509 인증서와 어디가 같고 어디가 다른지 견준다."
 "/pki/hash-hmac/": "SHA-256의 성질을 확인하고, 해시만으로 변조를 못 막는 이유와 HMAC·compare_digest 사용을 코드로 보인다."
+"/pki/ml-dsa/": "양자 컴퓨터 시대의 전자서명 표준 ML-DSA를 직접 실행해 보고, 키·서명 크기와 속도, ctx·무작위 서명·external mu가 실제로 어떻게 동작하는지 확인한다."
 "/pki/openid-connect/": "로컬 키와 JWKS로 ID 토큰을 발급해, 잘못된 iss·aud·exp·nonce와 alg none·alg 혼동 토큰이 어느 검사에서 막히는지 실행해 본다."
 "/pki/padding/": "패딩 길이를 계산하고, 패딩이 정상인 채 role=user가 root로 바뀌는 CBC 변조를 GCM의 거부와 견준다."
 "/pki/pkcs10/": "CSR에 든 항목과 서명하는 키, Subject DN 구성, CA가 요청을 검증하는 순서를 RFC 2986으로 짚는다."
