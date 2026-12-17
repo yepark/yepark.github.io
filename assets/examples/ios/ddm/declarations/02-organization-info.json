@@ -1,0 +1,9 @@
+{
+  "Type": "com.apple.management.organization-info",
+  "Identifier": "ex.mgmt.org-info",
+  "Payload": {
+    "Name": "Example, Inc.",
+    "Email": "it@example.com",
+    "URL": "https://it.example.com/support"
+  }
+}
