@@ -7,7 +7,7 @@ permalink: /ai/
 adsense_exclude: true
 redirect_from:
   - /ai/using-ai/
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-17
 study_groups:
   - id: foundations
     title: "모델과 토큰 이해하기"
@@ -36,6 +36,7 @@ AI 기능을 만들다 보면 세 가지 질문을 만난다. 모델은 왜 이�
 | LLM이 처음이다 | [LLM 기초](/ai/using-ai/llm-basics/) → [BPE 토크나이저](/ai/using-ai/bpe/) → [프롬프트 엔지니어링](/ai/using-ai/prompt-engineering/) |
 | 우리 문서로 답하게 하고 싶다 | [임베딩](/ai/using-ai/embedding/) → [벡터 DB](/ai/using-ai/vector-db/) → [RAG](/ai/using-ai/rag/) |
 | 도구를 쓰는 에이전트를 만든다 | [루프](/ai/using-ai/loop-engineering/) → [그래프](/ai/using-ai/graph-engineering/) → [하네스](/ai/using-ai/harness-engineering/) |
+| 모델 답을 프로그램이 읽어야 한다 | [프롬프트 엔지니어링](/ai/using-ai/prompt-engineering/) → [구조화 출력 검증과 재시도](/ai/using-ai/structured-output/) |
 | 에이전트를 다른 시스템과 잇는다 | 도구를 붙일 때는 [MCP](/ai/using-ai/mcp/), 다른 에이전트를 부를 때는 [A2A](/ai/using-ai/a2a/) |
 
 프롬프트를 고쳤는데 정말 나아졌는지 모르겠다면 [AI 평가와 개선](/ai/using-ai/evaluation/)을 먼저 읽어도 된다. 어떤 기능이든 좋아졌는지 재는 방법이 있어야 다음 수정을 정할 수 있다.
