@@ -1,0 +1,9 @@
+{
+  "Type": "com.apple.configuration.softwareupdate.enforcement.specific",
+  "Identifier": "ex.cfg.os-update",
+  "Payload": {
+    "TargetOSVersion": "27.2",
+    "TargetLocalDateTime": "2027-01-15T18:00:00",
+    "DetailsURL": "https://it.example.com/os-update"
+  }
+}

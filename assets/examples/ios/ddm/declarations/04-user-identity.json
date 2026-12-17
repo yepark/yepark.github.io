@@ -1,0 +1,8 @@
+{
+  "Type": "com.apple.asset.useridentity",
+  "Identifier": "ex.asset.user-identity",
+  "Payload": {
+    "FullName": "Kim Example",
+    "EmailAddress": "kim@example.com"
+  }
+}
