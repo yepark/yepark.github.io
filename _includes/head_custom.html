@@ -24,3 +24,49 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.adsense.client | escape }}" crossorigin="anonymous"></script>
 {% endunless %}
 <script src="{{ '/assets/js/post-enhance.js' | relative_url }}?v=20261216b" defer></script>
+{% if page.url == '/' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ site.url }}/#website",
+      "url": "{{ site.url }}/",
+      "name": "{{ site.title }}",
+      "alternateName": ["yepark iOS", "yep iOS", "yepark.github.io"],
+      "description": {{ site.description | jsonify }},
+      "inLanguage": "ko-KR",
+      "publisher": { "@id": "{{ site.url }}/about/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "{{ site.url }}/about/#person",
+      "name": "yep",
+      "alternateName": ["yepark"],
+      "jobTitle": "iOS 개발자",
+      "url": "{{ site.url }}/about/",
+      "sameAs": ["https://github.com/yepark"]
+    }
+  ]
+}
+</script>
+{% elsif page.url == '/about/' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "{{ site.url }}/about/",
+  "isPartOf": { "@id": "{{ site.url }}/#website" },
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "{{ site.url }}/about/#person",
+    "name": "yep",
+    "alternateName": ["yepark"],
+    "jobTitle": "iOS 개발자",
+    "url": "{{ site.url }}/about/",
+    "sameAs": ["https://github.com/yepark"]
+  }
+}
+</script>
+{% endif %}

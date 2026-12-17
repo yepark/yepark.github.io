@@ -5,12 +5,12 @@ parent: "보안"
 study_group: crypto
 nav_order: 7
 permalink: /pki/pqc-kyber/
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-17
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-17
 tags: [PKI, PQC, Kyber, ML-KEM, NIST, 격자암호]
 ---
 
@@ -87,6 +87,20 @@ ML-KEM은 **KEM(Key Encapsulation Mechanism)** 방식을 쓴다. RSA나 ECDH가 
 양쪽이 K를 가지게 됨 → K로 AES-GCM 같은 대칭 암호의 세션 키로 사용
 ```
 
+같은 흐름을 두 사람 사이에 오가는 메시지로 그리면 이렇다. 네트워크로 나가는 것은 공개 키와 암호문뿐이고, 공유 비밀 K는 양쪽이 각자 계산한다.
+
+```mermaid
+sequenceDiagram
+    participant R as 수신자
+    participant S as 송신자
+    R->>R: KeyGen → pk, sk
+    R->>S: pk (ML-KEM-768은 1,184바이트)
+    S->>S: Encapsulate(pk) → K, c
+    S->>R: c (ML-KEM-768은 1,088바이트)
+    R->>R: Decapsulate(sk, c) → K
+    Note over R,S: 양쪽이 같은 32바이트 K를 가진다. K는 네트워크에 나가지 않는다
+```
+
 송신자는 공유 비밀 K를 직접 선택하지 않는다. 캡슐화 과정에서 무작위로 생성되고, 수신자의 공개 키로 보호된 형태로 전달된다.
 
 1. **KeyGen** 수신자가 pk와 sk를 만들고 pk를 보낸다
@@ -159,13 +173,23 @@ ML-KEM 뒤의 숫자는 보안 수준을 고르는 파라미터 세트 이름이
 
 기존 시스템과의 호환성 때문에 당분간은 ECDH와 ML-KEM을 함께 사용하는 **하이브리드 KEM**이 권장된다.
 
-```text
-공유 비밀 = KDF(ECDH 공유 비밀 || ML-KEM 공유 비밀)
+```mermaid
+flowchart LR
+    subgraph C["클라이언트 ClientHello"]
+        CK["X25519MLKEM768 key_share<br/>ML-KEM 공개 키 1,184 + X25519 32<br/>= 1,216바이트"]
+    end
+    subgraph SV["서버 ServerHello"]
+        SK["key_share<br/>ML-KEM 암호문 1,088 + X25519 32<br/>= 1,120바이트"]
+    end
+    CK --> SV
+    SV --> SS["공유 비밀 64바이트<br/>ML-KEM 32 · X25519 32"]
+    SS --> H["HKDF-Extract<br/>TLS 1.3 키 일정"]
+    H --> K["트래픽 키"]
 ```
 
-두 공유 비밀을 KDF(Key Derivation Function)로 혼합한다. ECDH가 뚫리더라도 ML-KEM이 안전하면 보호되고, 반대도 마찬가지다.
+두 공유 비밀을 이어 붙여 KDF(Key Derivation Function)에 넣는다. TLS 1.3에서는 그 KDF가 [HKDF](/pki/hkdf/)의 Extract 단계다. ECDH가 뚫리더라도 ML-KEM이 안전하면 보호되고, 반대도 마찬가지다. 이어 붙이는 순서는 그룹마다 정해져 있어서 X25519MLKEM768은 ML-KEM 몫을 앞에 둔다. 순서를 바꾸면 양쪽 키가 달라진다.
 
-TLS 1.3에서는 이미 하이브리드 키 교환이 쓰이고 있다. X25519MLKEM768은 X25519(ECDH)와 ML-KEM-768을 결합한 방식으로, Chrome·Firefox 같은 주요 브라우저와 Cloudflare 같은 CDN이 기본으로 사용한다.
+TLS 1.3에서는 이미 하이브리드 키 교환이 쓰이고 있다. 2026년 8월 RFC 10024로 표준이 된 X25519MLKEM768은 X25519(ECDH)와 ML-KEM-768을 결합한 방식으로, Chrome·Firefox 같은 주요 브라우저와 Cloudflare 같은 CDN이 기본으로 사용한다.
 
 ## Apple 플랫폼에서의 PQC
 
@@ -219,6 +243,7 @@ ML-KEM은 LWE 문제의 어려움을 근거로 키 교환을 수행하는 양자
 
 - [NIST FIPS 203: ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)
 - [NIST Post-Quantum Cryptography Standardization](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- [RFC 10024: TLS 1.3의 PQ/T 하이브리드 키 합의](https://www.rfc-editor.org/info/rfc10024)
 - [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/)
 - [Apple CryptoKit MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768)
 - [Cloudflare Blog: Post-Quantum Cryptography](https://blog.cloudflare.com/post-quantum-cryptography-ga/)

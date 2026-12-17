@@ -1,0 +1,8 @@
+{
+  "Type": "com.apple.activation.simple",
+  "Identifier": "ex.act.ipad-pilot",
+  "Payload": {
+    "StandardConfigurations": ["ex.cfg.os-update"],
+    "Predicate": "@status(device.model.family) == 'iPad' AND @property(tier) == 'pilot'"
+  }
+}
