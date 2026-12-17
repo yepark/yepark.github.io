@@ -1,0 +1,7 @@
+{
+  "Type": "com.apple.activation.simple",
+  "Identifier": "ex.act.baseline",
+  "Payload": {
+    "StandardConfigurations": ["ex.cfg.status-subs", "ex.cfg.passcode"]
+  }
+}

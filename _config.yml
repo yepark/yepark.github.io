@@ -1,5 +1,6 @@
 title: 옙개발
-description: "옙개발은 iOS 개발자 yepark(yep)의 기술 블로그입니다. Swift·SwiftUI·앱 개발과 AI·Spring·보안을 실행 예제로 공부합니다."
+tagline: "yepark(yep)의 iOS 기술 블로그"
+description: "옙개발은 iOS 개발자 yepark(yep)의 기술 블로그입니다. Swift·SwiftUI·iOS 앱 개발과 AI·Spring·보안을 실행 예제로 공부합니다."
 url: "https://yepark.github.io"
 baseurl: ""
 lang: ko-KR

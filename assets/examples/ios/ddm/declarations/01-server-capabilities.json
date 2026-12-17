@@ -1,0 +1,8 @@
+{
+  "Type": "com.apple.management.server-capabilities",
+  "Identifier": "ex.mgmt.server-capabilities",
+  "Payload": {
+    "Version": "1.0.0",
+    "SupportedFeatures": {}
+  }
+}

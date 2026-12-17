@@ -1,5 +1,7 @@
 ---
-title: 홈
+title: 옙개발
+nav_label: 홈
+description: "옙개발은 iOS 개발자 yepark(yep)의 기술 블로그입니다. Swift·SwiftUI·iOS 앱 개발과 AI·Spring·보안을 실행 예제로 공부합니다."
 nav_order: 1
 permalink: /
 redirect_from:
