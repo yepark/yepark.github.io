@@ -7,7 +7,7 @@ permalink: /swiftui/
 adsense_exclude: true
 redirect_from:
   - /ios/swiftui/
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-17
 study_groups:
   - id: foundations
     title: "뷰와 상태의 기본"
@@ -38,7 +38,7 @@ SwiftUI에서는 "버튼을 누르면 글자를 바꿔라"라고 시키지 않�
 
 - **화면 사이를 오갈 때**: [경로 배열로 이동하기](/swiftui/navigation-path/), [시트에서 초안 편집하기](/swiftui/sheet-draft/), [입력 검증과 포커스](/swiftui/form-focus/)
 - **네트워크나 저장이 끼어들 때**: 화면이 사라지면 작업도 멈추게 하려면 [task(id:)](/swiftui/task-id/), 입력할 때마다 검색한다면 [Combine 검색 화면](/swiftui/combine-search/), 앱을 껐다 켜도 남겨야 한다면 [SwiftData](/swiftui/swiftdata/)
-- **기본 부품으로 모자랄 때**: [직접 만드는 Layout](/swiftui/custom-layout/), [UIKit 입력칸 연결](/swiftui/uikit-preview/)
+- **기본 부품으로 모자랄 때**: [직접 만드는 Layout](/swiftui/custom-layout/), [자식 크기를 부모에게 올리는 PreferenceKey](/swiftui/preference-key/), [UIKit 입력칸 연결](/swiftui/uikit-preview/)
 - **모두가 쓸 수 있게 할 때**: [글자 크기와 VoiceOver](/swiftui/dynamic-type-accessibility/)
 
 {% include series-list.html heading="학습 경로" %}
