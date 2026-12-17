@@ -7,8 +7,8 @@ nav_order: 6.5
 permalink: /pki/hkdf/
 date: 2026-12-16
 first_written: 2026-12-16
-last_modified_at: 2026-12-16
-last_modified_date: 2026-12-16
+last_modified_at: 2026-12-17
+last_modified_date: 2026-12-17
 seo:
   type: BlogPosting
 tags: [PKI, HKDF, KDF, X25519, RFC5869]
@@ -76,6 +76,23 @@ OKM  = T(1) || T(2) || ... 의 앞 L바이트
 - **255개** 1바이트 카운터로 만들 수 있는 최대 블록 수
 - **8160바이트** SHA-256 기준 HKDF 출력 상한
 {: .stat-grid}
+
+42바이트를 뽑을 때 Expand가 실제로 무엇을 계산하는지 그림으로 보면 이렇다. 블록 하나는 32바이트이므로 블록 두 개를 만들고 뒤쪽 22바이트를 버린다. 앞 블록의 출력이 다음 블록의 입력으로 들어가는 사슬 구조라서, 블록을 건너뛰고 중간만 계산할 수는 없다.
+
+```mermaid
+flowchart LR
+    SALT["salt"] --> EX["Extract<br/>HMAC(salt, IKM)"]
+    IKM["IKM<br/>공유 비밀"] --> EX
+    EX --> PRK["PRK<br/>32바이트"]
+    PRK --> B1["T(1) = HMAC(PRK,<br/>info · 0x01)"]
+    PRK --> B2["T(2) = HMAC(PRK,<br/>T(1) · info · 0x02)"]
+    B1 -->|"T(1)"| B2
+    B1 --> CAT["T(1) · T(2)<br/>64바이트"]
+    B2 --> CAT
+    CAT -->|"앞 42바이트"| OKM["OKM"]
+```
+
+그림에서 HMAC의 키 자리에 들어가는 값이 단계마다 다르다는 점을 보자. Extract에서는 salt가 키이고 공유 비밀이 메시지다. Expand에서는 PRK가 키이고 info와 카운터가 메시지다.
 
 ## 직접 구현하고 테스트 벡터로 확인하기
 
@@ -192,9 +209,45 @@ salt와 info는 양쪽이 미리 합의한 계약이다. 공유 비밀이 같아
 | 출력 길이를 상한 넘게 요청한다 | SHA-256 기준 8160바이트를 넘으면 정의되지 않는다 | 필요한 키마다 info를 바꿔 따로 유도한다 |
 {: .compare}
 
-## 이미 균일한 키라면 Expand만 쓴다
+## TLS 1.3과 하이브리드 키 교환에서 HKDF가 서는 자리
 
-입력이 이미 균일한 키라면 Extract를 건너뛰고 Expand만 쓰기도 한다. [TLS 1.3](/pki/tls13/)이 대표적이다. TLS 1.3은 키 일정의 각 단계에서 Extract로 비밀을 섞은 뒤, `HKDF-Expand-Label`이라는 형식으로 라벨과 트랜스크립트 해시를 info에 담아 트래픽 키를 뽑는다. 라벨에 `tls13 ` 접두어가 붙는 것도 위 예제에서 `yep-demo v1`을 붙인 것과 같은 문맥 묶기다.
+HKDF가 가장 많이 돌아가는 곳은 [TLS 1.3](/pki/tls13/)의 키 일정(key schedule)이다. RFC 8446 7.1절은 Extract와 Expand를 번갈아 쓰는 사다리로 핸드셰이크 키와 애플리케이션 키를 만든다.
+
+```mermaid
+flowchart TB
+    Z1["0 또는 PSK"] --> E1["HKDF-Extract"]
+    E1 --> ES["Early Secret"]
+    ES -->|"Derive-Secret derived"| S1["다음 단계의 salt"]
+    KX["키 교환 결과<br/>X25519 또는 하이브리드"] --> E2["HKDF-Extract"]
+    S1 --> E2
+    E2 --> HS["Handshake Secret"]
+    HS -->|"c hs traffic"| CHT["클라이언트 핸드셰이크 비밀"]
+    HS -->|"s hs traffic"| SHT["서버 핸드셰이크 비밀"]
+    HS -->|"Derive-Secret derived"| S2["다음 단계의 salt"]
+    Z2["0"] --> E3["HKDF-Extract"]
+    S2 --> E3
+    E3 --> MS["Master Secret"]
+    MS -->|"c ap traffic"| CAT["클라이언트 애플리케이션 비밀"]
+    MS -->|"s ap traffic"| SAT["서버 애플리케이션 비밀"]
+```
+
+그림의 화살표 라벨이 info 역할을 한다. 실제로는 `HKDF-Expand-Label`이 라벨 앞에 `tls13 `를 붙이고 트랜스크립트 해시를 함께 넣는다. 위 예제에서 라벨 앞에 `yep-demo v1`을 붙인 것과 같은 문맥 묶기이고, 방향별로 `c`와 `s` 라벨을 나눈 것도 같다.
+
+키 교환 결과가 들어가는 자리는 하나뿐이다. 그래서 양자 내성 하이브리드 키 교환을 붙일 때도 키 일정은 그대로 둔다. `X25519MLKEM768` 그룹은 ML-KEM-768의 공유 비밀 32바이트와 X25519의 공유 비밀 32바이트를 그 순서대로 이어 붙인 64바이트를 위 그림의 "키 교환 결과" 자리에 넣는다. 나머지 단계는 X25519만 쓸 때와 같다. 이 순서는 2026년 8월에 나온 RFC 10024가 정한다.
+
+```mermaid
+flowchart LR
+    M["ML-KEM-768<br/>공유 비밀 32바이트"] --> C["이어 붙이기<br/>64바이트"]
+    X["X25519<br/>공유 비밀 32바이트"] --> C
+    C --> E["HKDF-Extract<br/>Handshake Secret"]
+    E --> K["핸드셰이크 키<br/>애플리케이션 키"]
+```
+
+두 비밀을 이어 붙인 뒤 Extract에 넣으므로, 둘 중 하나만 공격자가 모르는 값이어도 Handshake Secret을 예측하기 어렵다. 이것이 하이브리드 방식이 "한쪽이 깨져도 버틴다"는 말의 실제 구현이다. 다만 이 결론은 해시 기반 KDF에 대한 가정과 TLS 1.3의 트랜스크립트 묶기에 기댄 분석이라서, 같은 이어 붙이기를 다른 프로토콜에 그대로 옮겨도 안전하다고 볼 수는 없다. 앞에서 본 Extract의 역할, 즉 고르지 않거나 길이가 다른 입력을 해시 길이의 균일한 키로 압축하는 일이 여기서 그대로 쓰인다.
+
+### 이미 균일한 키라면 Expand만 쓴다
+
+입력이 이미 균일한 키라면 Extract를 건너뛰고 Expand만 쓴다. TLS 1.3에서도 그림의 트래픽 비밀에서 실제 AES 키와 IV를 뽑을 때는 `HKDF-Expand-Label(비밀, "key", "", 길이)`과 `HKDF-Expand-Label(비밀, "iv", "", 12)`처럼 Expand만 쓴다. 트래픽 비밀은 이미 Extract를 거친 균일한 값이기 때문이다.
 
 ## iOS에서 같은 일을 할 때
 
@@ -205,6 +258,7 @@ CryptoKit에는 같은 역할의 API가 있다. `SharedSecret`의 `hkdfDerivedSy
 - 키 합의 결과는 키 재료이지 키가 아니다. HKDF로 용도별 키를 유도한다.
 - Extract는 입력을 균일한 PRK로 만들고, Expand는 info로 용도를 나눠 필요한 길이를 만든다.
 - salt와 info는 양쪽의 계약이다. 하나라도 다르면 AES-GCM에서 `InvalidTag`로만 드러난다.
+- TLS 1.3은 Extract와 Expand를 번갈아 쓰는 키 일정으로 키를 만들고, 하이브리드 양자 내성 키 교환도 두 공유 비밀을 이어 붙여 같은 자리에 넣는다.
 - 비밀번호에는 HKDF가 아니라 비밀번호 해시를 쓴다.
 {: .summary}
 
@@ -212,6 +266,7 @@ CryptoKit에는 같은 역할의 API가 있다. `SharedSecret`의 `hkdfDerivedSy
 
 - [RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF)](https://www.rfc-editor.org/rfc/rfc5869.html)
 - [RFC 8446 7.1절: TLS 1.3 키 일정](https://www.rfc-editor.org/rfc/rfc8446.html#section-7.1)
+- [RFC 10024: TLS 1.3의 PQ/T 하이브리드 키 합의(X25519MLKEM768)](https://www.rfc-editor.org/info/rfc10024)
 - [NIST SP 800-56C Rev. 2: 키 합의 후의 키 유도](https://csrc.nist.gov/pubs/sp/800/56/c/r2/final)
 - [cryptography의 HKDF 문서](https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/#hkdf)
 - [Apple CryptoKit HKDF](https://developer.apple.com/documentation/cryptokit/hkdf)

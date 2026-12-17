@@ -1,0 +1,3 @@
+# ddm_server.py, make_samples.py, demo.py 는 표준 라이브러리만 쓴다 (Python 3.10 이상).
+# check_schema.py 에만 필요하다.
+PyYAML>=6.0
