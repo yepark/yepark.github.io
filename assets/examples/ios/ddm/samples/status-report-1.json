@@ -1,0 +1,128 @@
+{
+  "StatusItems": {
+    "device": {
+      "identifier": {
+        "serial-number": "12345678"
+      },
+      "model": {
+        "family": "iPhone"
+      },
+      "operating-system": {
+        "version": "27.0"
+      }
+    },
+    "passcode": {
+      "is-compliant": false
+    },
+    "softwareupdate": {
+      "install-state": "none"
+    },
+    "management": {
+      "declarations": {
+        "activations": [
+          {
+            "identifier": "ex.act.baseline",
+            "server-token": "78e1c032078add2b",
+            "active": true,
+            "valid": "valid"
+          },
+          {
+            "identifier": "ex.act.ipad-pilot",
+            "server-token": "c3d3ef09aff28efa",
+            "active": false,
+            "valid": "valid",
+            "reasons": [
+              {
+                "code": "Info.Predicate",
+                "details": {
+                  "Identifier": "ex.act.ipad-pilot",
+                  "ServerToken": "c3d3ef09aff28efa",
+                  "Predicate": "@status(device.model.family) == 'iPad' AND @property(tier) == 'pilot'"
+                }
+              }
+            ]
+          },
+          {
+            "identifier": "ex.act.sales-mail",
+            "server-token": "aaeaf71cde4822ca",
+            "active": true,
+            "valid": "valid"
+          }
+        ],
+        "configurations": [
+          {
+            "identifier": "ex.cfg.mail",
+            "server-token": "927b7b36a77e4c16",
+            "active": false,
+            "valid": "invalid",
+            "reasons": [
+              {
+                "code": "Error.ConfigurationCannotBeApplied",
+                "details": {
+                  "Error": "예시: 서버에 연결할 수 없음"
+                }
+              }
+            ]
+          },
+          {
+            "identifier": "ex.cfg.os-update",
+            "server-token": "577b91be2a8a9c6a",
+            "active": false,
+            "valid": "valid"
+          },
+          {
+            "identifier": "ex.cfg.passcode",
+            "server-token": "acd487995f7d24ee",
+            "active": true,
+            "valid": "valid"
+          },
+          {
+            "identifier": "ex.cfg.status-subs",
+            "server-token": "1fb58c5fac781ee2",
+            "active": true,
+            "valid": "valid"
+          }
+        ],
+        "assets": [
+          {
+            "identifier": "ex.asset.user-identity",
+            "server-token": "3f80eb5e05143023",
+            "active": false,
+            "valid": "valid",
+            "reasons": [
+              {
+                "code": "Error.ConfigurationFailed",
+                "details": {
+                  "Identifier": "ex.cfg.mail",
+                  "ServerToken": "927b7b36a77e4c16"
+                }
+              }
+            ]
+          }
+        ],
+        "management": [
+          {
+            "identifier": "ex.mgmt.org-info",
+            "server-token": "40adf2bd6a19a13e",
+            "active": false,
+            "valid": "valid"
+          },
+          {
+            "identifier": "ex.mgmt.properties",
+            "server-token": "c550819d1831fe18",
+            "active": false,
+            "valid": "valid"
+          },
+          {
+            "identifier": "ex.mgmt.server-capabilities",
+            "server-token": "68bcfc45a048f592",
+            "active": false,
+            "valid": "valid"
+          }
+        ]
+      }
+    }
+  },
+  "Errors": [],
+  "FullReport": true
+}
