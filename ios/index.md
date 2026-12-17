@@ -5,14 +5,14 @@ has_children: true
 permalink: /ios/
 adsense_exclude: true
 has_toc: false
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-17
 study_groups:
   - id: screens
     title: "화면 구성과 앱 설계"
     description: "제약 배치에서 화면 전환으로 진행하고 JSON으로 화면을 만드는 방식까지 살펴본다."
   - id: storage-network
     title: "저장과 네트워크"
-    description: "데이터 표현, Core Data 저장, Alamofire 요청과 외부 링크 진입을 연결한다."
+    description: "데이터 표현, Core Data 저장, Alamofire 요청, 외부 링크 진입과 백그라운드 새로 고침을 연결한다."
   - id: security
     title: "앱과 사용자 데이터 보호"
     description: "Keychain에 비밀을 저장하고 App Attest로 서버 요청의 출처를 확인한다."
@@ -43,6 +43,7 @@ UIKit과 시스템 프레임워크를 다루는 글이 중심이다. Swift 문�
 | 빌드는 되는데 실행하면 프레임워크를 못 찾는다 | [프레임워크 임베드 오류](/ios/fix-framework/) |
 | 토큰을 어디에 저장할지 모르겠다 | [Keychain](/ios/keychain/) |
 | 링크를 눌렀는데 앱이 열리지 않는다 | [Universal Links](/ios/universal-links/) |
+| 앱을 열기 전에 새 내용을 받아 두고 싶다 | [백그라운드 새로 고침](/ios/bg-task-scheduler/) |
 | 통과하는 테스트가 정말 잘못을 잡는지 의심된다 | [XCTest와 UI 테스트](/ios/unit-test/) |
 
 순서대로 공부한다면 화면 묶음의 Auto Layout과 Coordinator를 읽고 저장·네트워크로 넘어간다. 보안과 테스트는 앱에 로그인이 생길 때 함께 읽는 편이 이해하기 쉽다.

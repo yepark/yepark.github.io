@@ -5,7 +5,7 @@ has_children: true
 permalink: /swift/
 adsense_exclude: true
 has_toc: false
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-17
 study_groups:
   - id: language
     title: "언어와 값의 기본"
@@ -35,6 +35,7 @@ study_groups:
 
 - 이모지가 들어간 글자 수가 서버와 다르다면 [문자열과 인덱스](/swift/string-unicode/)를 본다.
 - 목록에서 수정한 값이 옛날 값으로 보인다면 [같은 값과 같은 ID](/swift/hashable-identity/)를 구분했는지 확인한다.
+- 화면을 닫아도 `deinit`이 찍히지 않는다면 [ARC와 순환 참조](/swift/arc-retain-cycle/)에서 누가 객체를 붙잡고 있는지 찾는다.
 - 비동기 코드를 새로 쓴다면 [Swift Concurrency](/swift/concurrency/)를, 이미 RxSwift로 된 코드를 고쳐야 한다면 [RxSwift](/swift/rxswift/)를 고른다.
 
 {% include series-list.html heading="학습 경로" %}
