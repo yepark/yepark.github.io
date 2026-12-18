@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오프라인 메모</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header>
+    <h1>오프라인 메모</h1>
+    <p id="status">연결 상태 확인 중</p>
+  </header>
+  <form id="note-form">
+    <input id="note" name="note" placeholder="메모를 입력하세요" autocomplete="off" required>
+    <button>저장</button>
+  </form>
+  <ul id="notes"></ul>
+  <p id="sw-version" class="muted"></p>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
