@@ -7,7 +7,7 @@ permalink: /swiftui/
 adsense_exclude: true
 redirect_from:
   - /ios/swiftui/
-last_modified_date: 2026-12-17
+last_modified_date: 2026-12-18
 study_groups:
   - id: foundations
     title: "뷰와 상태의 기본"
@@ -20,7 +20,7 @@ study_groups:
     description: "Combine 검색, 작업 취소, SwiftData 저장을 동작하는 화면에 연결한다."
   - id: presentation
     title: "배치와 사용자 경험"
-    description: "전환과 줄바꿈, 스크롤, 접근성과 UIKit 연동을 실습한다."
+    description: "전환과 줄바꿈, 스크롤, 로딩 화면, 접근성과 UIKit 연동을 실습한다."
 ---
 
 # SwiftUI
@@ -39,6 +39,7 @@ SwiftUI에서는 "버튼을 누르면 글자를 바꿔라"라고 시키지 않�
 - **화면 사이를 오갈 때**: [경로 배열로 이동하기](/swiftui/navigation-path/), [시트에서 초안 편집하기](/swiftui/sheet-draft/), [입력 검증과 포커스](/swiftui/form-focus/)
 - **네트워크나 저장이 끼어들 때**: 화면이 사라지면 작업도 멈추게 하려면 [task(id:)](/swiftui/task-id/), 입력할 때마다 검색한다면 [Combine 검색 화면](/swiftui/combine-search/), 앱을 껐다 켜도 남겨야 한다면 [SwiftData](/swiftui/swiftdata/)
 - **기본 부품으로 모자랄 때**: [직접 만드는 Layout](/swiftui/custom-layout/), [자식 크기를 부모에게 올리는 PreferenceKey](/swiftui/preference-key/), [UIKit 입력칸 연결](/swiftui/uikit-preview/)
+- **데이터를 기다리는 동안**: 목록이 올 자리를 먼저 그려 두려면 [스켈레톤 UI 적용하기](/swiftui/skeleton-loading/)
 - **모두가 쓸 수 있게 할 때**: [글자 크기와 VoiceOver](/swiftui/dynamic-type-accessibility/)
 
 {% include series-list.html heading="학습 경로" %}
