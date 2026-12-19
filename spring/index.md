@@ -5,7 +5,7 @@ has_children: true
 has_toc: false
 permalink: /spring/
 adsense_exclude: true
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-19
 study_groups:
   - id: foundation
     title: "서버를 만드는 기본"
@@ -15,7 +15,7 @@ study_groups:
     description: "JPA 조회와 트랜잭션의 경계를 이해하고 마이그레이션과 페이지 조회를 적용한다."
   - id: contract
     title: "API 계약과 인증"
-    description: "잘못된 요청을 검증해 오류를 전달하고 접근 권한을 검사한다."
+    description: "잘못된 요청을 검증해 오류를 전달하고, 재시도에 안전한 요청을 만들고, 접근 권한을 검사한다."
   - id: operations
     title: "설정과 운영"
     description: "환경별 설정, 캐시 무효화와 상태 점검을 독립 예제로 확인한다."
@@ -36,6 +36,6 @@ study_groups:
 
 ## 하나씩 골라 읽는 글
 
-일곱 편은 저마다 독립된 예제라 순서 없이 읽어도 된다. 앱 화면과 가장 가까운 것은 [오류 응답](/spring/api-validation-errors/)과 [페이지 나누기](/spring/pagination/)다. 여러 기기에서 같은 데이터를 고친다면 [낙관적 락](/spring/optimistic-lock/)을 본다. 서버를 운영하기 시작했다면 [설정 검증](/spring/configuration-properties/), [Flyway](/spring/flyway/), [캐시](/spring/cacheable/), [상태 점검](/spring/actuator-health/)이 도움이 된다.
+여덟 편은 저마다 독립된 예제라 순서 없이 읽어도 된다. 앱 화면과 가장 가까운 것은 [오류 응답](/spring/api-validation-errors/)과 [페이지 나누기](/spring/pagination/)다. 여러 기기에서 같은 데이터를 고친다면 [낙관적 락](/spring/optimistic-lock/)을, 응답을 못 받은 주문 요청을 안전하게 다시 보내야 한다면 [멱등 키](/spring/idempotency-key/)를 본다. 서버를 운영하기 시작했다면 [설정 검증](/spring/configuration-properties/), [Flyway](/spring/flyway/), [캐시](/spring/cacheable/), [상태 점검](/spring/actuator-health/)이 도움이 된다.
 
 {% include series-list.html heading="학습 경로" %}
