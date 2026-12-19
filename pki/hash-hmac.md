@@ -17,6 +17,8 @@ tags: [PKI, Hash, SHA-256, HMAC]
 # 해시 함수와 HMAC
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/47a8c19b-3389-489f-bec2-60a47a30ae3b/artifact/72510423-c73f-4e7f-a794-3c7121cf5504" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 전자서명, 비밀번호 저장, 파일 무결성 확인, 블록체인, Git 커밋 ID까지, 보안 기술의 바닥에는 거의 항상 **해시 함수**가 있다. 이 글에서는 해시가 무엇을 보장하고 무엇을 보장하지 않는지, 그리고 그 빈틈을 메우는 **HMAC**을 정리한다.
