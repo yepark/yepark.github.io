@@ -17,6 +17,8 @@ tags: [PKI, PQC, Kyber, ML-KEM, NIST, 격자암호]
 # PQC와 ML-KEM(Kyber)
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/c2d4e4f5-58e2-4543-8bbc-776d414341fe/artifact/f0e9a2a6-02dc-4ab0-8a3b-58101307a437" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 현재 인터넷 보안의 핵심인 RSA와 ECDH는 같은 약점을 공유한다. 큰 수의 소인수분해나 타원 곡선 이산 로그 문제가 어렵다는 가정 위에 성립한다. 지금의 컴퓨터(양자 컴퓨터와 구분해 고전 컴퓨터라고 부른다)로는 이 문제를 현실적인 시간 안에 풀 수 없다. 하지만 충분히 큰 양자 컴퓨터가 생기면 쇼어 알고리즘으로 키 크기가 커져도 감당할 수 있는 시간(다항 시간) 안에 풀 수 있다.
