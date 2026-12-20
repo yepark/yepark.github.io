@@ -17,6 +17,8 @@ tags: [PKI, Certificate, VID, EVID]
 # VID·EVID의 입력 인코딩과 인증서 검증 경계
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/9e33144f-8bc5-4542-9898-448eef946d23/artifact/6c06e130-5e31-48a2-9ceb-9d6fd8b4327a" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 식별번호와 난수를 붙여 두 번 해시했는데 인증서의 VID와 다르다면, 해시 함수부터 바꾸지 않는다. 입력이 어떤 타입과 순서로 인코딩됐는지 먼저 확인해야 한다. 같은 문자와 난수도 문자열 연결과 ASN.1 DER 인코딩은 다른 바이트를 만든다.
