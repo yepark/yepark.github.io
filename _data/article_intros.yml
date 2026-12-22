@@ -26,6 +26,7 @@
 "/ai/using-ai/mcp/": "MCP 서버와 클라이언트를 직접 만들어 도구 호출이 오가는 모습과 오류 처리를 눈으로 본다."
 "/ai/using-ai/prompt-engineering/": "고객 문의 10건을 작은 모델에 프롬프트 v0~v4로 돌려 정답률이 어떻게 변하는지 확인한다."
 "/ai/using-ai/rag/": "로컬 모델로 검색 증강 파이프라인을 만들고 오답, 잘못된 인용이 생기는 순간을 직접 잡아낸다."
+"/ai/using-ai/sampling-parameters/": "top-k, top-p, min-p와 반복·빈도·존재 페널티를 직접 구현해, 확신하는 분포와 고른 분포, 높은 온도, 반복 루프, JSON 따옴표에서 어떻게 다르게 자르는지 실행 결과로 비교한다."
 "/ai/using-ai/speculative-decoding/": "초안 모델의 추측을 분수로 정확히 검증해 결과 분포가 원래 모델과 같아지는 것을 확인한다."
 "/ai/using-ai/structured-output/": "코드 펜스, 필드 누락, 잘림, NaN, 중복 키가 든 모델 응답을 검증기에 넣고 걸린 단계마다 다르게 재시도한다."
 "/ai/using-ai/tensorflow-mac/": "맥에서 TensorFlow 2.21을 설치해 텐서, 직선 맞추기, MNIST 학습을 돌려 정확도를 확인한다."
