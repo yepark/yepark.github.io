@@ -17,6 +17,8 @@ tags: [PKI, FIDO, UAF, U2F, 인증, 생체인증]
 # FIDO UAF 1.x와 U2F: 메시지와 검증을 바이트 단위로 따라가기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/08b9881f-9336-4a67-a42a-ed8b53500d99/artifact/4fa6379b-0c27-4cbb-a7ac-8b454d4e9340" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 29분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 비밀번호 로그인은 서버가 비밀을 저장하고, 사용자가 그 비밀을 네트워크로 보낸다. FIDO는 이 구조를 바꾼다. 비밀(개인 키)은 사용자 기기 안의 **인증기**에만 있고, 서버는 공개 키만 갖는다. 로그인할 때마다 서버가 보낸 챌린지에 인증기가 서명하고, 서버는 공개 키로 확인한다.
