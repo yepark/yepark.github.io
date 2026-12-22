@@ -17,6 +17,8 @@ tags: [PKI, Web3, 블록체인, 스마트컨트랙트, DeFi, NFT, Ethereum]
 # Web3의 실행 경계: 로컬 EVM에서 배포·호출·실패 확인하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/1d6cad10-b6a1-47bc-9101-d7bbcf55cff6/artifact/e7f953e9-5a87-49f6-858e-841432d5afea" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 지갑에서 트랜잭션 전송 버튼을 눌렀다고 서비스 처리가 끝난 것은 아니다. 서명, 네트워크 전파, 블록 포함, 컨트랙트 실행 성공과 애플리케이션 상태 반영은 각각 확인해야 할 단계다.

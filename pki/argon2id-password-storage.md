@@ -17,6 +17,8 @@ tags: [Security, Argon2id, Password-Storage, Python]
 # Argon2id로 비밀번호 저장하고 로그인 때 갱신하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/ec8a839f-4f00-4829-b101-c1037cf40386/artifact/ee753027-0e60-4f94-b9a7-f26665028a46" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 비밀번호를 저장할 때는 가입 시 만든 해시 문자열을 보관한다. 로그인에서는 사용자가 그때 입력한 비밀번호로 저장된 해시를 검증한다. 해시를 만드는 데 더 많은 계산을 쓰도록 설정을 바꿨다면, 다음 로그인에 성공했을 때 새 설정으로 해시를 갱신할 수 있다.
