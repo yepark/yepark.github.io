@@ -17,6 +17,8 @@ tags: [Spring, Spring-Security, Authentication, Authorization]
 # Spring Security 기초
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/20c6179a-52ce-4cb3-a477-446a24a7f92f/artifact/9ac4549b-5074-4eb5-b51e-27c76a0b4b94" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 25분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 지금까지 만든 할 일 API는 누구나 호출할 수 있다. 실제 서비스라면 "로그인한 사람만 자기 목록을 보고, 관리자만 삭제할 수 있다" 같은 규칙이 필요하다. **Spring Security**는 Spring 애플리케이션에 이런 보안 규칙을 거는 표준 모듈이다.

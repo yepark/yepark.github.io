@@ -17,6 +17,8 @@ tags: [PKI, TLS, TLS13, HTTPS, Handshake]
 # TLS 1.3 핸드셰이크
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/24ffc656-fce7-415d-9b7d-19ad6c41b24a/artifact/5d36254e-ba80-4689-a6c2-cd163bb86835" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 27분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 **TLS(Transport Layer Security)**는 인터넷 통신을 암호화하고 상대 서버가 진짜인지 확인하는 프로토콜이다. HTTPS는 HTTP를 TLS 위에서 주고받는 것이다. 예전 이름이 SSL이라 지금도 "SSL 인증서"라는 말이 남아 있다.
