@@ -1,0 +1,47 @@
+AccessRights 8191 = 13 개 권한 모두
+AccessRights 8179 = AllowPasscodeRemovalAndLock, AllowDeviceErase 빠짐
+AccessRights 0 검사: ['0은 쓸 수 없다']
+AccessRights 2 검사: ['2(프로파일 설치·제거)를 주면 1(조회)도 줘야 한다']
+AccessRights 3 검사: 문제 없음
+AccessRights 129 검사: ['128(프로비저닝 설치·제거)를 주면 64(조회)도 줘야 한다']
+
+명령                        | ADE 회사 iPad (감독, 8191)      | 수동 등록 iPhone (비감독, 8191)    | 개인 iPhone 사용자 등록            | ADE 감독, 초기화·잠금 권한 뺌         
+DeviceInformation         | 보냄                          | 보냄                          | 보냄                          | 보냄                          
+SecurityInfo              | 보냄                          | 보냄                          | 보냄                          | 보냄                          
+ProfileList               | 보냄                          | 보냄                          | 보냄                          | 보냄                          
+InstalledApplicationList  | 보냄                          | 보냄                          | 보냄                          | 보냄                          
+Settings                  | 보냄                          | 보냄                          | 보냄                          | 보냄                          
+DeclarativeManagement     | 보냄                          | 보냄                          | 보냄                          | 보냄                          
+DeviceLock                | 보냄                          | 보냄                          | 보냄                          | 막음: AllowPasscodeRemovalAndLock 권한 없음
+ClearPasscode             | 보냄                          | 보냄                          | 막음: 사용자 등록에서 허용 안 됨         | 막음: AllowPasscodeRemovalAndLock 권한 없음
+EraseDevice               | 보냄                          | 보냄                          | 막음: 사용자 등록에서 허용 안 됨         | 막음: AllowDeviceErase 권한 없음  
+EnableLostMode            | 보냄                          | 막음: 감독 필요                   | 막음: 사용자 등록에서 허용 안 됨         | 보냄                          
+DeviceLocation            | 보냄                          | 막음: 감독 필요                   | 막음: 사용자 등록에서 허용 안 됨         | 보냄                          
+RestartDevice             | 보냄                          | 막음: 감독 필요                   | 막음: 사용자 등록에서 허용 안 됨         | 막음: AllowPasscodeRemovalAndLock 권한 없음
+ShutDownDevice            | 보냄                          | 막음: 감독 필요                   | 막음: 사용자 등록에서 허용 안 됨         | 막음: AllowPasscodeRemovalAndLock 권한 없음
+DeviceConfigured          | 보냄                          | 막음: 감독 필요                   | 막음: 사용자 등록에서 허용 안 됨         | 보냄                          
+
+--- 서버가 만든 DeviceLock 명령 plist ---
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Command</key>
+	<dict>
+		<key>Message</key>
+		<string>회사 기기입니다</string>
+		<key>PhoneNumber</key>
+		<string>02-000-0000</string>
+		<key>RequestType</key>
+		<string>DeviceLock</string>
+	</dict>
+	<key>CommandUUID</key>
+	<string>4865C2D7-F20A-4F27-9FCB-0B868480C1F2</string>
+</dict>
+</plist>
+
+--- 응답 처리 ---
+DeviceInformation    Acknowledged  → 완료
+InstallApplication   NotNow        → 대기열에 남김(다음 Idle 때 다시)
+EraseDevice          Error         → 실패 기록 ExampleDomain 1 (자동 반복 안 함)
+UNKNOWN-UUID: 대기열에 없는 UUID → 기록만 하고 무시

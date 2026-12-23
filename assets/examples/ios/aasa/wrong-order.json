@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [{
+      "appIDs": ["ABCDE12345.com.example.notes"],
+      "components": [
+        { "/": "/articles/*", "comment": "넓은 규칙을 먼저 둠" },
+        { "/": "/articles/draft/*", "exclude": true, "comment": "뒤에 둔 제외 규칙" }
+      ]
+    }]
+  },
+  "_test_urls": [
+    "https://notes.example.com/articles/draft/7"
+  ]
+}
