@@ -7,8 +7,8 @@ nav_order: 2
 permalink: /ios/mdm/enrollment/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-15
-last_modified_date: 2026-12-15
+last_modified_at: 2026-12-23
+last_modified_date: 2026-12-23
 seo:
   type: BlogPosting
 tags: [iOS, MDM, ADE, DEP, ABM, User-Enrollment]
@@ -183,13 +183,14 @@ iOS 17부터는 초기화 명령(`EraseDevice`)에 Wi-Fi 정보와 등록 정보
 
 - 업무용 앱과 데이터는 별도로 암호화된 저장 영역에 들어간다.
 - 서버는 기기 일련번호, UDID, 개인 앱 목록, 위치를 볼 수 없다. 기기는 등록마다 다른 `EnrollmentID`라는 익명 식별자를 쓴다.
-- 서버는 기기를 초기화하거나 잠글 수 없다. 관리 해제하면 업무 영역만 지워진다.
+- 서버는 기기를 초기화할 수 없다. 관리 해제하면 업무 영역만 지워진다. 화면 잠금(`DeviceLock`)은 사용자 등록에서도 보낼 수 있다고 Apple 문서와 배포 가이드가 밝힌다.
 - 개인 계정과 관리형 Apple 계정이 함께 로그인된다.
 
 | 할 수 있는 것 | 할 수 없는 것 |
 | --- | --- |
 | 업무 앱 설치·삭제 | 개인 앱 목록 조회 |
-| 업무용 Wi-Fi, VPN(앱별 VPN), 메일 설정 | 기기 전체 초기화, 원격 잠금 |
+| 업무용 Wi-Fi, VPN(앱별 VPN), 메일 설정 | 기기 전체 초기화, 암호 제거 |
+| 화면 잠금 명령 | 분실 모드, 위치 조회 |
 | 업무 앱의 데이터 유출 제한 | 일련번호·전화번호·위치 수집 |
 | 암호 사용 여부 요구 | 복잡한 암호 정책 강제 |
 
@@ -209,3 +210,5 @@ iOS 17부터는 초기화 명령(`EraseDevice`)에 Wi-Fi 정보와 등록 정보
 - [WWDC23: Do more with Managed Apple IDs](https://developer.apple.com/videos/play/wwdc2023/10254/): 계정 기반 기기 등록 소개
 - [Apple Developer: Device Assignment (DEP API)](https://developer.apple.com/documentation/devicemanagement/device-assignment)
 - [Apple Developer: MDM (com.apple.mdm payload)](https://developer.apple.com/documentation/devicemanagement/mdm)
+- [Apple Platform Deployment: 사용자 등록에서 기기 관리 서비스가 할 수 있는 일](https://support.apple.com/guide/deployment/dep6ae3f1d5a)
+- [Apple Developer: Device Lock 명령 조건](https://developer.apple.com/documentation/devicemanagement/device-lock-command)
