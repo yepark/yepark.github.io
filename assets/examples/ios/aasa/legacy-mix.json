@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [{
+      "appID": "ABCDE12345.com.example.notes",
+      "appIDs": ["com.example.notes"],
+      "paths": ["/articles/*"],
+      "components": [ { "/": "/articles/*", "excludes": true } ]
+    }]
+  }
+}

@@ -1,0 +1,42 @@
+검사: basic.json
+  - 형식 문제 없음
+  https://notes.example.com/articles/42
+      → 앱으로 연다 ← components[0]
+  https://notes.example.com/articles/
+      → 앱으로 연다 ← components[0]
+  https://notes.example.com/articles/42/comments
+      → 앱으로 연다 ← components[0]
+  https://notes.example.com/Articles/42
+      → 어느 규칙에도 맞지 않음 → 브라우저
+  https://notes.example.com/articles/42?next=7
+      → 앱으로 연다 ← components[0]
+  https://notes.example.com/about
+      → 어느 규칙에도 맞지 않음 → 브라우저
+
+검사: ordered.json
+  - 형식 문제 없음
+  https://notes.example.com/articles/42
+      → 앱으로 연다 ← components[2] 글 하나 이상
+  https://notes.example.com/articles/
+      → 어느 규칙에도 맞지 않음 → 브라우저
+  https://notes.example.com/articles/draft/7
+      → 앱으로 열지 않음(exclude) ← components[1] 초안은 웹에서만
+  https://notes.example.com/articles/42#no_universal_links
+      → 앱으로 열지 않음(exclude) ← components[0] 프래그먼트로 앱 열기를 끄는 탈출구
+  https://notes.example.com/search?q=swift&page=2
+      → 앱으로 연다 ← components[3] 검색어가 있는 검색
+  https://notes.example.com/search?page=2
+      → 어느 규칙에도 맞지 않음 → 브라우저
+  https://notes.example.com/help/faq
+      → 앱으로 연다 ← components[4] 대소문자 무시
+
+검사: wrong-order.json
+  - 형식 문제 없음
+  https://notes.example.com/articles/draft/7
+      → 앱으로 연다 ← components[0] 넓은 규칙을 먼저 둠
+
+검사: legacy-mix.json
+  - details[0]: 예전 형식(appID, paths)이 섞였다
+  - details[0]: appIDs 값 'com.example.notes'이 '팀ID.번들ID' 모양이 아니다
+  - details[0].components[0]: 모르는 키 ['excludes']
+

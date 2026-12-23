@@ -1,0 +1,23 @@
+{
+  "applinks": {
+    "details": [{
+      "appIDs": ["ABCDE12345.com.example.notes"],
+      "components": [
+        { "#": "no_universal_links", "exclude": true, "comment": "프래그먼트로 앱 열기를 끄는 탈출구" },
+        { "/": "/articles/draft/*", "exclude": true, "comment": "초안은 웹에서만" },
+        { "/": "/articles/?*", "comment": "글 하나 이상" },
+        { "/": "/search", "?": { "q": "?*" }, "comment": "검색어가 있는 검색" },
+        { "/": "/Help/*", "caseSensitive": false, "comment": "대소문자 무시" }
+      ]
+    }]
+  },
+  "_test_urls": [
+    "https://notes.example.com/articles/42",
+    "https://notes.example.com/articles/",
+    "https://notes.example.com/articles/draft/7",
+    "https://notes.example.com/articles/42#no_universal_links",
+    "https://notes.example.com/search?q=swift&page=2",
+    "https://notes.example.com/search?page=2",
+    "https://notes.example.com/help/faq"
+  ]
+}

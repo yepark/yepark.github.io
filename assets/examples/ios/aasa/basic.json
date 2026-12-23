@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "details": [{
+      "appIDs": ["ABCDE12345.com.example.notes"],
+      "components": [
+        { "/": "/articles/*" }
+      ]
+    }]
+  },
+  "_test_urls": [
+    "https://notes.example.com/articles/42",
+    "https://notes.example.com/articles/",
+    "https://notes.example.com/articles/42/comments",
+    "https://notes.example.com/Articles/42",
+    "https://notes.example.com/articles/42?next=7",
+    "https://notes.example.com/about"
+  ]
+}

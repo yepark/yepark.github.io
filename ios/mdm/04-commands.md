@@ -1,14 +1,14 @@
 ---
 title: "MDM 명령과 감독 모드"
-description: "MDM 명령의 요청·응답 형식과 조회·보안·잠금·초기화·분실 모드 명령, 명령 대기열과 NotNow 처리, 감독(Supervised) 모드가 추가로 허용하는 관리 기능과 활성화 잠금 처리를 설명합니다."
+description: "MDM 명령의 요청·응답 형식과 조회·보안·잠금·초기화·분실 모드 명령, 명령 대기열과 NotNow 처리, 감독(Supervised) 모드가 추가로 허용하는 관리 기능과 활성화 잠금 처리를 설명합니다. Apple 문서의 명령별 조건과 AccessRights로 보낼 수 있는 명령을 계산해 봅니다."
 parent: Apple MDM
 grand_parent: iOS
 nav_order: 4
 permalink: /ios/mdm/commands/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-23
+last_modified_date: 2026-12-23
 seo:
   type: BlogPosting
 tags: [iOS, MDM, Supervision, Lost-Mode, Activation-Lock]
@@ -88,11 +88,11 @@ tags: [iOS, MDM, Supervision, Lost-Mode, Activation-Lock]
 | 명령 | 하는 일 | 조건 |
 | --- | --- | --- |
 | `DeviceLock` | 즉시 화면 잠금. 잠금 화면에 메시지·전화번호 표시 가능 | |
-| `ClearPasscode` | 화면 잠금 암호 제거 | 등록 때 받은 `UnlockToken` 필요 |
-| `EraseDevice` | 원격 초기화 | BYOD 불가 |
+| `ClearPasscode` | 화면 잠금 암호 제거 | 등록 때 받은 `UnlockToken` 필요, BYOD 불가 |
+| `EraseDevice` | 원격 초기화 | BYOD 불가, 초기화 권한(8) |
 | `EnableLostMode` / `DisableLostMode` | 분실 모드. 기기를 잠그고 메시지 표시 | 감독 |
 | `DeviceLocation` | 분실 모드 중 위치 조회 | 감독, 분실 모드 |
-| `RestartDevice` / `ShutDownDevice` | 재시작·종료 | 감독 |
+| `RestartDevice` / `ShutDownDevice` | 재시작·종료 | 감독, 잠금 권한(4) |
 
 `ClearPasscode`에 필요한 `UnlockToken`은 기기가 `TokenUpdate` 체크인 때 한 번 보내 준다. 서버가 이 값을 저장해 두지 않으면 나중에 사용자가 암호를 잊었을 때 원격으로 풀어 줄 수 없다. 민감한 값이므로 암호화해 저장한다.
 
@@ -133,6 +133,66 @@ tags: [iOS, MDM, Supervision, Lost-Mode, Activation-Lock]
 
 명령은 기기마다 **순서대로 하나씩** 처리된다. 대량 앱 설치처럼 오래 걸리는 명령이 앞에 있으면 뒤의 긴급 명령(잠금 등)이 늦어질 수 있으므로, 우선순위를 둘지 설계 단계에서 정한다.
 
+## 보내기 전에 거를 명령 계산하기
+
+명령을 보낼 수 있는지는 세 가지가 함께 정한다. Apple 문서의 명령 페이지마다 있는 **Command availability** 표가 앞의 두 가지를, 등록 때 설치한 MDM 페이로드의 `AccessRights` 값이 세 번째를 정한다.
+
+1. **감독이 필요한가** (Requires supervision)
+2. **사용자 등록(BYOD)에서 허용되는가** (Allowed in user enrollment)
+3. **MDM 페이로드가 그 권한을 줬는가** (Required access right)
+
+iOS 기준으로 문서의 표를 옮기면 이렇다(2026년 12월 23일 확인).
+
+| 명령 | 감독 필요 | 사용자 등록 | 필요한 접근 권한 |
+| --- | --- | --- | --- |
+| `DeviceInformation` | 아니오 | 허용 | 질의 항목에 따라 다름 |
+| `SecurityInfo` | 아니오 | 허용 | AllowQuerySecurity |
+| `InstalledApplicationList` | 아니오 | 허용 | AllowQueryApplications |
+| `DeviceLock` | 아니오 | **허용** | AllowPasscodeRemovalAndLock |
+| `ClearPasscode` | 아니오 | 불가 | AllowPasscodeRemovalAndLock |
+| `EraseDevice` | 아니오 | 불가 | AllowDeviceErase |
+| `EnableLostMode`, `DeviceLocation` | 예 | 불가 | 없음 |
+| `RestartDevice`, `ShutDownDevice` | 예 | 불가 | AllowPasscodeRemovalAndLock |
+| `DeviceConfigured` | 예 | 불가 | 없음 |
+{: .compare}
+
+`AccessRights`는 13개 비트를 OR로 합친 정수다(비트별 표는 [8편]({{ '/ios/mdm/mdm-policy-profiles/' | relative_url }})). 1은 프로파일 조회, 2는 프로파일 설치·제거, 4는 잠금과 암호 제거, 8은 초기화, 256은 앱 목록 조회, 4096은 앱 관리처럼 비트마다 권한이 하나씩 붙는다. 13개를 모두 주면 8191이다. 문서는 0을 쓰지 말 것, 2를 주면 1도 줄 것, 128(프로비저닝 프로파일 설치·제거)을 주면 64도 줄 것, 그리고 페이로드를 갱신할 때 권한을 **늘리면** 오류로 거부된다는 조건을 둔다.
+
+이 표와 조건을 그대로 코드로 옮겨, 기기 네 대에 어떤 명령을 보낼 수 있는지 계산했다. [mdm_gate.py]({{ '/assets/examples/ios/mdm-gate/mdm_gate.py' | relative_url }})는 Python 3.13.18 표준 라이브러리만 쓴다.
+
+```text
+AccessRights 8191 = 13 개 권한 모두
+AccessRights 8179 = AllowPasscodeRemovalAndLock, AllowDeviceErase 빠짐
+AccessRights 0 검사: ['0은 쓸 수 없다']
+AccessRights 2 검사: ['2(프로파일 설치·제거)를 주면 1(조회)도 줘야 한다']
+AccessRights 129 검사: ['128(프로비저닝 설치·제거)를 주면 64(조회)도 줘야 한다']
+```
+
+| 명령 | ADE 감독 iPad (8191) | 수동 등록 비감독 iPhone (8191) | 사용자 등록 개인 iPhone | ADE 감독, 8179 |
+| --- | --- | --- | --- | --- |
+| `DeviceLock` | 보냄 | 보냄 | 보냄 | 막음: 잠금 권한 없음 |
+| `ClearPasscode` | 보냄 | 보냄 | 막음: 사용자 등록 | 막음: 잠금 권한 없음 |
+| `EraseDevice` | 보냄 | 보냄 | 막음: 사용자 등록 | 막음: 초기화 권한 없음 |
+| `EnableLostMode` | 보냄 | 막음: 감독 필요 | 막음: 사용자 등록 | 보냄 |
+| `RestartDevice` | 보냄 | 막음: 감독 필요 | 막음: 사용자 등록 | 막음: 잠금 권한 없음 |
+| `DeviceConfigured` | 보냄 | 막음: 감독 필요 | 막음: 사용자 등록 | 보냄 |
+{: .compare}
+
+조회 명령(`DeviceInformation`, `SecurityInfo`, `InstalledApplicationList` 등)은 네 기기 모두 "보냄"이라 표에서 뺐다. 전체 출력은 [out.txt]({{ '/assets/examples/ios/mdm-gate/out.txt' | relative_url }})에 있다.
+
+눈여겨볼 점이 둘 있다. 첫째, `RestartDevice`와 `ShutDownDevice`는 감독만으로는 부족하고 잠금 권한 비트(4)도 필요하다. 감독 기기라도 등록 때 `AccessRights`를 좁게 줬다면 서버의 재시작 버튼은 실패한다. 둘째, `ClearPasscode`는 표상으로는 보낼 수 있어도 등록 때 받아 둔 `UnlockToken`이 없으면 실행되지 않는다. 이 계산은 서버가 처음부터 막을 명령을 고르는 용도이고, 최종 판단은 기기가 한다.
+
+같은 스크립트는 응답을 `CommandUUID`로 짝짓고 `Status`별로 다르게 처리하는 부분도 실행한다. 대기열에 없는 UUID가 오면 상태를 바꾸지 않고 기록만 남긴다.
+
+```text
+DeviceInformation    Acknowledged  → 완료
+InstallApplication   NotNow        → 대기열에 남김(다음 Idle 때 다시)
+EraseDevice          Error         → 실패 기록 ExampleDomain 1 (자동 반복 안 함)
+UNKNOWN-UUID: 대기열에 없는 UUID → 기록만 하고 무시
+```
+
+오류 도메인과 코드는 처리 흐름을 보이기 위한 예시 값이다.
+
 ## 감독 모드
 
 ### 무엇이 다른가
@@ -166,7 +226,7 @@ tags: [iOS, MDM, Supervision, Lost-Mode, Activation-Lock]
 
 ## BYOD에서는 무엇이 안 되나
 
-[사용자 등록]({{ '/ios/mdm/enrollment/' | relative_url }}#4-사용자-등록-개인-기기byod)으로 등록된 개인 기기에서는 운영체제가 명령을 제한한다. `EraseDevice`, `DeviceLock`, `ClearPasscode`, 위치 조회 같은 기기 전체를 대상으로 하는 명령은 거부되고, 조회 결과에서도 일련번호나 개인 앱이 빠진다. 서버는 등록 종류를 기록해 두고, BYOD 기기에는 보낼 수 없는 명령을 처음부터 막는 것이 좋다.
+[사용자 등록]({{ '/ios/mdm/enrollment/' | relative_url }}#4-사용자-등록-개인-기기byod)으로 등록된 개인 기기에서는 운영체제가 명령을 제한한다. `EraseDevice`, `ClearPasscode`, 분실 모드와 위치 조회, 재시작·종료 같은 기기 전체를 대상으로 하는 명령은 거부된다. 반면 Apple의 표에서 `DeviceLock`은 iOS 사용자 등록에서도 허용된다. 조회 결과에서는 일련번호 같은 기기 식별 정보가 빠지고, 앱 목록에는 관리형 앱만 나온다. 서버는 등록 종류를 기록해 두고, BYOD 기기에는 보낼 수 없는 명령을 처음부터 막는 것이 좋다.
 
 ## 정리
 
@@ -175,10 +235,15 @@ tags: [iOS, MDM, Supervision, Lost-Mode, Activation-Lock]
 - 서버는 기기별 명령 대기열을 두고 `NotNow`, `Error`, 연결 끊김을 각각 다르게 처리해야 한다.
 - 감독 모드는 기관 소유 기기에 무음 앱 설치, 강한 제한, 분실 모드, 업데이트 강제 같은 권한을 준다. ADE 등록이나 Apple Configurator로만 만들 수 있다.
 - 감독 기기는 활성화 잠금 우회 코드를 서버에 보관해 퇴사자 기기 잠김 문제를 막는다.
+- 보낼 수 있는지는 감독 여부, 사용자 등록 허용 여부, MDM 페이로드의 `AccessRights` 비트가 함께 정한다. `DeviceLock`은 사용자 등록에서도 허용되고, 재시작은 감독에 더해 잠금 권한 비트가 필요하다.
 {: .summary}
 
 ## 참고
 
 - [Apple Developer: Commands and Queries](https://developer.apple.com/documentation/devicemanagement/commands-and-queries)
 - [Apple Developer: Device Information](https://developer.apple.com/documentation/devicemanagement/device-information-command)
+- [Apple Developer: Device Lock](https://developer.apple.com/documentation/devicemanagement/device-lock-command)
+- [Apple Developer: Erase Device](https://developer.apple.com/documentation/devicemanagement/erase-device-command)
+- [Apple Developer: Restart Device](https://developer.apple.com/documentation/devicemanagement/restart-device-command)
+- [Apple Developer: MDM 페이로드 (AccessRights)](https://developer.apple.com/documentation/devicemanagement/mdm)
 - [Apple Platform Deployment 가이드](https://support.apple.com/guide/deployment/welcome/web): 감독, 활성화 잠금, 분실 모드 항목
