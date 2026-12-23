@@ -10,9 +10,9 @@ permalink: /ios/macos-jenkins/
 last_modified_at: 2026-11-17
 seo:
   type: BlogPosting
-date: 2020-08-04
+date: 2026-11-01
 description: "macOS Jenkins의 실행 계정, Xcode 빌드, 코드 서명과 Fortify 정적 분석 연동을 설명합니다."
-first_written: 2020-08-04
+first_written: 2026-11-01
 last_modified_date: 2026-11-17
 tags: [iOS, Xcode, Jenkins, Fortify, CI]
 ---
@@ -21,6 +21,9 @@ tags: [iOS, Xcode, Jenkins, Fortify, CI]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2020년 8월에 처음 쓴 글을 2026년 11월에 새로 썼다. 지금 본문은 2026년에 다시 쓴 내용이다.
 
 > 이 글의 화면 캡처는 2020년 Jenkins UI를 기준으로 한다. 메뉴 이름과 플러그인 화면은 현재 버전에서 달라질 수 있으므로, 설치 전 공식 문서의 지원 버전을 함께 확인한다.
 

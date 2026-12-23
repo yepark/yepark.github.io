@@ -25,7 +25,7 @@ tags: [Spring, Spring-Boot, Configuration, Validation]
 
 ## 설정 파일과 Java 타입을 연결한다
 
-아래 파일을 빈 폴더 안에 만든다. 예제는 Spring Boot 4.2.0, Maven 3.9.12, JDK 27에서 실행했다. 소스와 빌드 결과의 Java 대상 버전은 21이다.
+아래 파일을 빈 폴더 안에 만든다. 예제는 Spring Boot 4.2.0, Maven 3.9.11, JDK 21.0.13.1에서 실행했다(2026년 12월 24일 다시 실행해 아래 출력을 확인). 소스와 빌드 결과의 Java 대상 버전도 21이다.
 
 `pom.xml`에 검증 스타터와 실행 가능한 jar를 만드는 플러그인을 넣는다.
 
@@ -164,7 +164,7 @@ timeout-ms=2000, max-retries=5
 NOTES_MAXRETRIES=-1 java -jar target/config-demo-0.0.1.jar
 ```
 
-실제 오류 메시지에서 관련 줄만 뽑았다.
+실제 오류 메시지에서 관련 줄만 뽑았다. 한국어 메시지는 JVM 로케일이 한국어일 때 나온다(`-Duser.language=ko`로도 같은 결과). 기본 로케일이 영어면 `must be greater than or equal to 0`으로 나온다.
 
 ```text
 Property: notes.maxRetries
@@ -238,7 +238,7 @@ record NotesSettings(
     Reason: must not be null
 ```
 
-오류에 `Origin`이 함께 나와서 잘못된 값이 명령줄에서 왔는지 파일에서 왔는지 바로 알 수 있다. 위의 한국어 메시지("0 이상이어야 합니다")와 달리 영어로 나온 것은 검증 메시지가 JVM 기본 로케일을 따르기 때문이다.
+오류에 `Origin`이 함께 나와서 잘못된 값이 명령줄에서 왔는지 파일에서 왔는지 바로 알 수 있다. 앞의 한국어 메시지와 달리 영어로 나온 것은 이 실행의 JVM 로케일이 영어였기 때문이다.
 
 `ignoreUnknownFields = false`는 오래된 키를 남겨 둔 채 배포하면 그 자체로 시작을 막는다. 키 이름을 바꿀 때는 새 키를 먼저 배포하고 옛 키를 지우는 순서로 옮긴다. [전체 예제](/assets/examples/spring/config-properties.zip)에는 이 엄격한 버전과 시험용 설정 파일이 들어 있다.
 

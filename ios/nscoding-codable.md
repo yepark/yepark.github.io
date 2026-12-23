@@ -7,9 +7,9 @@ permalink: /ios/nscoding-codable/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-04-28
+date: 2026-11-01
 description: "누락 키·null·타입 오류를 구분하는 Codable 마이그레이션과 버전 거부, NSSecureCoding 허용 클래스·공유 참조, 파일 저장의 경계를 실행합니다."
-first_written: 2021-04-28
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [iOS, Swift, Objective-C, NSCoding, Codable]
 ---
@@ -18,6 +18,9 @@ tags: [iOS, Swift, Objective-C, NSCoding, Codable]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 쓰다 만 초안을 2026년 11월에 새로 써서 처음 공개했다.
 
 앱 업데이트 후 어제 저장한 프로필이 읽히지 않는다. 새 모델에 `nickname = ""`을 적었으니 예전 파일도 읽힐 것 같지만, 자동 합성된 `Decodable`은 빠진 키를 그 기본값으로 채워 주지 않는다. 저장 데이터의 수명은 앱 객체의 수명보다 길다. 타입 선언을 바꾸는 일과 이전 데이터를 새 타입으로 읽는 일은 별도로 설계해야 한다.
 

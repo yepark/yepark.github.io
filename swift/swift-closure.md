@@ -10,9 +10,9 @@ permalink: /swift/swift-closure/
 last_modified_at: 2026-11-17
 seo:
   type: BlogPosting
-date: 2021-04-20
+date: 2026-11-01
 description: "JavaScript와 Swift 클로저의 렉시컬 환경, 값 캡처, ARC와 가비지 컬렉션의 차이를 비교합니다."
-first_written: 2021-04-20
+first_written: 2026-11-01
 last_modified_date: 2026-11-17
 tags: [Swift, JavaScript, Closure]
 ---
@@ -21,6 +21,9 @@ tags: [Swift, JavaScript, Closure]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 처음 쓴 글을 2026년 11월에 새로 썼다. 지금 본문은 2026년에 다시 쓴 내용이다.
 
 Swift와 JavaScript는 모두 함수를 값처럼 전달할 수 있고, 함수가 선언된 주변 스코프의 값을 캡처할 수 있다. 두 언어에서 클로저의 핵심 개념은 같지만, 문서에서 사용하는 용어와 메모리 관리 방식에는 차이가 있다.
 

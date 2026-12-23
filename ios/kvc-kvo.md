@@ -7,9 +7,9 @@ permalink: /ios/kvc-kvo/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-04-10
+date: 2026-11-01
 description: "Objective-C 실행 예제로 KVC 스칼라 변환·예외·명시적 validation과 KVO 초기 알림·setter·직접 ivar 변경·중복 해제를 비교합니다."
-first_written: 2021-04-10
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [iOS, Objective-C, KVC, KVO]
 ---
@@ -18,6 +18,9 @@ tags: [iOS, Objective-C, KVC, KVO]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 처음 쓴 글을 2026년 11월에 새로 썼다. 지금 본문은 2026년에 다시 쓴 내용이다.
 
 `setValue:forKey:`로 값을 넣으면 유효성 검사와 변경 알림도 모두 처리될까? 두 기능은 같은 계약이 아니다. 이 실험에서는 나이 -1을 KVC로 넣는 데 성공하지만, 명시적인 validation은 실패한다. 이름의 ivar를 직접 바꾸면 값은 달라져도 관찰 알림은 오지 않는다.
 

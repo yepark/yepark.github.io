@@ -7,9 +7,9 @@ permalink: /ios/coordinator/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-04-29
+date: 2026-11-01
 description: "완성된 UIKit 예제로 Coordinator의 소유권과 화면 이동 흐름을 분석하고, 완료·뒤로 가기 시 자식 해제와 중복 진입 방지를 시뮬레이터에서 검증합니다."
-first_written: 2021-04-29
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [iOS, Swift, UIKit, Coordinator, Architecture]
 ---
@@ -18,6 +18,9 @@ tags: [iOS, Swift, UIKit, Coordinator, Architecture]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 쓰다 만 초안을 2026년 11월에 새로 써서 처음 공개했다.
 
 로그인 화면은 닫혔는데 로그인 흐름을 담당하던 객체는 남아 있다. 완료 버튼에서는 정리했지만 내비게이션의 뒤로 가기는 다른 경로였기 때문이다. Coordinator를 도입할 때 화면 생성 코드를 옮기는 것만으로는 이 문제가 해결되지 않는다. 흐름을 누가 소유하고, 어떤 사건을 종료로 볼지 정해야 한다.
 

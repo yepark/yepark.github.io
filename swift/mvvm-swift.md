@@ -7,9 +7,9 @@ permalink: /swift/mvvm-swift/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-04-09
+date: 2026-11-01
 description: "Observation 모델과 SwiftUI 화면을 실제로 연결하고 로딩·실패·재시도·취소·역순 응답을 검증합니다. MVVM의 책임과 MainActor 재진입, 작업 소유권을 구분합니다."
-first_written: 2021-04-09
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [Swift, iOS, MVVM, Architecture]
 ---
@@ -18,6 +18,9 @@ tags: [Swift, iOS, MVVM, Architecture]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 쓰다 만 초안을 2026년 11월에 새로 써서 처음 공개했다.
 
 프로필을 새로고침했는데 이전 요청이 늦게 도착해 새 이름을 덮었다. 모델에 `@MainActor`를 붙여도 이 문제는 남는다. 동시에 같은 메모리를 고치는 일은 막았지만, 두 요청이 끝나는 순서까지 정한 것은 아니기 때문이다.
 

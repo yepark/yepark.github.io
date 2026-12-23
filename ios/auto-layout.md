@@ -7,9 +7,9 @@ permalink: /ios/auto-layout/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-04-18
+date: 2026-11-01
 description: "UILabel과 UITextField의 완성된 제약 예제로 Hugging·Compression Resistance를 측정하고, 모호한 레이아웃과 필수 제약 충돌을 시뮬레이터 테스트로 구분합니다."
-first_written: 2021-04-18
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [iOS, UIKit, Auto-Layout, Xcode]
 ---
@@ -18,6 +18,9 @@ tags: [iOS, UIKit, Auto-Layout, Xcode]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 쓰다 만 초안을 2026년 11월에 새로 써서 처음 공개했다.
 
 이름 레이블 옆의 입력창을 화면 너비에 맞춰 늘리고 싶다. 너비를 각각 고정하면 화면이 좁아질 때 깨지고, 두 뷰를 같은 우선순위로 두면 어느 쪽을 늘릴지 의도가 불분명하다. Auto Layout에서는 뷰 사이의 관계와 콘텐츠가 유지하려는 크기를 함께 정한다.
 
