@@ -7,9 +7,9 @@ permalink: /ios/unit-test/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-04-17
+date: 2026-11-01
 description: "실행 가능한 Swift 패키지와 iOS 테스트 앱에서 응답 역전·취소·실패 후 재시도와 UI 입력을 검증하고, 의도적으로 버그를 넣어 테스트가 실패하는지도 확인합니다."
-first_written: 2021-04-17
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [iOS, Xcode, XCTest, UI-Test]
 ---
@@ -18,6 +18,9 @@ tags: [iOS, Xcode, XCTest, UI-Test]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 처음 쓴 글을 2026년 11월에 새로 썼다. 지금 본문은 2026년에 다시 쓴 내용이다.
 
 테스트가 성공 응답 하나만 확인하면 “먼저 보낸 느린 요청이 나중 결과를 덮는 버그”를 놓칠 수 있다. 비동기 테스트에서는 입력과 기대값뿐 아니라 **어느 요청을 언제 완료시킬지**를 통제해야 한다. UI 테스트에서는 모델 값이 맞는지에 더해 실제 화면에서 실패와 복구를 볼 수 있어야 한다.
 

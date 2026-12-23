@@ -7,9 +7,9 @@ permalink: /pki/padding/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-04-23
+date: 2026-11-01
 description: "패딩 길이와 블록 경계를 실행하고, 정상 패딩을 유지하는 CBC IV 변조와 AES-GCM의 암호문·태그·nonce·AAD 검증을 비교합니다."
-first_written: 2021-04-23
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [Cryptography, Padding, PKCS7, AES]
 ---
@@ -21,6 +21,9 @@ tags: [Cryptography, Padding, PKCS7, AES]
 <p class="article-listen"><a href="https://notebook.google.com/notebook/b9ac83a4-dcb3-4caf-b693-cfd935ae5172/artifact/56338794-6525-44ed-9ffc-15f948eb2b40" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 16분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 쓰다 만 초안을 2026년 11월에 새로 써서 처음 공개했다.
 
 CBC 복호화가 성공했고 패딩도 정상이면 원문이 안전할까? 이 글의 실험에서는 암호문을 다시 만들지 않고 IV만 바꿔 `role=user`를 `role=root`로 복원시킨다. 패딩 검사는 통과한다. **패딩이 맞다는 사실은 메시지가 변조되지 않았다는 증거가 아니다.**
 

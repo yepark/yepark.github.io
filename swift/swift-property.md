@@ -7,9 +7,9 @@ permalink: /swift/swift-property/
 last_modified_at: 2026-12-15
 seo:
   type: BlogPosting
-date: 2021-04-11
+date: 2026-11-01
 description: "Swift 저장·연산·지연 프로퍼티가 언제 만들어지는지, 부모와 자식의 초기화 순서와 willSet·didSet이 불리는 때를 실행해 확인합니다."
-first_written: 2021-04-11
+first_written: 2026-11-01
 last_modified_date: 2026-12-15
 tags: [Swift, Property]
 ---
@@ -18,6 +18,9 @@ tags: [Swift, Property]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 처음 쓴 글을 2026년 11월에 새로 썼다. 지금 본문은 2026년에 다시 쓴 내용이다.
 
 Swift의 프로퍼티는 타입이나 인스턴스에 값을 연결한다. 값을 직접 저장하는 저장 프로퍼티뿐 아니라, 값을 계산하는 연산 프로퍼티와 변경을 감지하는 프로퍼티 옵저버도 제공한다.
 

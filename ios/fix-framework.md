@@ -7,9 +7,9 @@ permalink: /ios/fix-framework/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2020-08-04
+date: 2026-11-01
 description: "실제 Archive·XCFramework와 앱 번들을 검사하고 임베드 누락을 재현합니다. 레거시 Bitcode 지원 종료와 현재 플랫폼·링크·임베드 오류의 진단 경계도 구분합니다."
-first_written: 2020-08-04
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [iOS, Xcode, Framework, XCFramework]
 redirect_from:
@@ -20,6 +20,9 @@ redirect_from:
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2020년 8월에 처음 쓴 글을 2026년 11월에 새로 썼다. 지금 본문은 2026년에 다시 쓴 내용이다.
 
 앱은 빌드됐는데 실행하자마자 `Library not loaded: @rpath/Greeter.framework/Greeter`로 종료된다. 컴파일러가 모듈을 찾았다는 사실과, 실행할 때 로더가 프레임워크 파일을 찾는다는 사실은 다른 조건이다.
 

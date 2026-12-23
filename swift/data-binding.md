@@ -7,9 +7,9 @@ permalink: /swift/data-binding/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-05-03
+date: 2026-11-01
 description: "MainActor에 격리한 Box에서 초기 값, 다중 구독, 취소 토큰, 콜백 중 구독 변경과 중첩 대입을 구현하고 테스트합니다. Observation·Combine과의 선택 기준도 구분합니다."
-first_written: 2021-05-03
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [Swift, Data-Binding, MVVM, Observation]
 ---
@@ -18,6 +18,9 @@ tags: [Swift, Data-Binding, MVVM, Observation]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 5월에 쓰다 만 초안을 2026년 11월에 새로 써서 처음 공개했다.
 
 화면을 닫았는데 모델이 계속 이전 화면의 클로저를 호출한다. 상태를 담는 `Box`에 listener 하나만 넣으면 값 전달은 만들 수 있지만, 누가 구독을 소유하고 언제 제거하는지는 해결되지 않는다.
 

@@ -10,9 +10,9 @@ permalink: /swift/swift-optional/
 last_modified_at: 2026-11-17
 seo:
   type: BlogPosting
-date: 2021-04-28
+date: 2026-11-01
 description: "Optional의 타입 의미와 if let, guard let, map·flatMap을 값의 수명 범위와 실패 경로 중심으로 설명합니다."
-first_written: 2021-04-28
+first_written: 2026-11-01
 last_modified_date: 2026-11-17
 tags: [Swift, Optional, Optional-Binding]
 ---
@@ -21,6 +21,9 @@ tags: [Swift, Optional, Optional-Binding]
 {: .no_toc }
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 쓰다 만 초안을 2026년 11월에 새로 써서 처음 공개했다.
 
 Swift의 Optional은 값이 있거나 없을 수 있음을 타입으로 표현한다. `String?`은 `String`과 다른 타입이며, 값을 사용하려면 안전하게 꺼내는 과정이 필요하다.
 

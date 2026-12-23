@@ -7,9 +7,9 @@ permalink: /pki/vid-evid/
 last_modified_at: 2026-12-04
 seo:
   type: BlogPosting
-date: 2021-04-25
+date: 2026-11-01
 description: "GPKI 공식 프로파일의 HashContent·EncryptContent 구조로 VID와 EVID의 역할을 구분합니다. 합성 ASN.1 인코딩 실험으로 단순 연결과 DER 입력의 차이를 확인하고 검증 범위를 명시합니다."
-first_written: 2021-04-25
+first_written: 2026-11-01
 last_modified_date: 2026-12-04
 tags: [PKI, Certificate, VID, EVID]
 ---
@@ -21,6 +21,9 @@ tags: [PKI, Certificate, VID, EVID]
 <p class="article-listen"><a href="https://notebook.google.com/notebook/9e33144f-8bc5-4542-9898-448eef946d23/artifact/6c06e130-5e31-48a2-9ceb-9d6fd8b4327a" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
 
 {% include article-toc.md %}
+
+{: .note }
+2021년 4월에 쓰다 만 초안을 2026년 11월에 새로 써서 처음 공개했다.
 
 식별번호와 난수를 붙여 두 번 해시했는데 인증서의 VID와 다르다면, 해시 함수부터 바꾸지 않는다. 입력이 어떤 타입과 순서로 인코딩됐는지 먼저 확인해야 한다. 같은 문자와 난수도 문자열 연결과 ASN.1 DER 인코딩은 다른 바이트를 만든다.
 
