@@ -16,6 +16,8 @@ tags: [iOS, Security, DeviceCheck, App-Attest]
 # App Attest와 attestKey
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/0fc6b13d-7f52-46c2-b42c-660442e0f5d2/artifact/df2443c7-8341-4280-80e6-0e0c4b6bf068" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 20분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 출석 체크를 하면 포인트를 주는 앱이 있다고 생각해 보자. 서버 API는 `POST /rewards/check-in` 하나다. 앱의 네트워크 요청을 복사하면 스크립트로 이 API를 수천 번 호출할 수 있다. 로그인 토큰만으로는 요청을 보낸 쪽이 우리가 배포한 앱인지, 앱을 흉내 내는 프로그램인지 구분하기 어렵다.
