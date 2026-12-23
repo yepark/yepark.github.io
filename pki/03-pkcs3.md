@@ -18,6 +18,9 @@ redirect_from:
 # Diffie–Hellman 키 합의: 공유 비밀 일치와 상대 인증의 차이
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/87683c7b-ef9f-40a5-a291-b269ddcf77bc/artifact/c5028204-e336-487d-8939-60cf99fa6f29" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 14분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 두 프로그램이 같은 공유 비밀을 계산했다. 그것만으로 상대가 원래 접속하려던 서버라는 뜻일까? Diffie–Hellman은 **상대의 공개값과 자신의 비밀값으로 같은 값을 계산하는 방법**이며, 기본 계산만으로 상대의 신원을 확인하지 않는다.

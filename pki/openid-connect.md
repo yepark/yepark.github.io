@@ -17,6 +17,9 @@ tags: [Security, OAuth, OIDC, JWT, Python]
 # OpenID Connect의 ID 토큰 확인하기
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/32e91c65-fd6c-405c-9096-5b0f11b4b356/artifact/50937cd7-936c-4ccf-9ee1-b3f7902a1c2e" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 23분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 노트 앱이 외부 로그인 제공자에서 ID 토큰을 받았다고 하자. 앱은 토큰에 쓰인 사용자 ID를 계정과 연결하기 전에 서명, 발급자, 받을 앱, 만료 시각, 로그인 요청과의 연결을 확인한다.

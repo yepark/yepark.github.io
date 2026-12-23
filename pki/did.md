@@ -17,6 +17,9 @@ tags: [PKI, DID, SSI, Verifiable-Credential, W3C, did-key, did-web, SD-JWT, Open
 # DID: 스펙부터 구현까지, did:key·did:web와 VC 검증
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/ab0f95ec-b0d3-4202-8f86-e91f1c0d4dc5/artifact/058cad47-b930-470f-8b35-f025f94a2fbc" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 25분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [X.509 인증서](/pki/x509/)는 "이 공개 키는 이 이름의 것이다"를 CA(인증 기관)가 서명으로 보증한다. 키를 찾는 일과 그 키를 믿는 근거가 한 문서에 묶여 있다.

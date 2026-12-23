@@ -17,6 +17,9 @@ tags: [PKI, AES, GCM, AEAD, Symmetric]
 # 대칭 암호와 AES-GCM
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/7c1a7e0c-20bd-460c-8550-2ae5239e82f1/artifact/8564ea86-7468-4758-889b-523fb0efde5d" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 RSA나 ECC 같은 공개 키 암호는 키를 나누는 문제를 풀어 주지만 느리고, 한 번에 암호화할 수 있는 길이도 짧다([RSA]({{ '/pki/rsa/' | relative_url }}) 글의 190바이트 제한). 실제 데이터는 거의 전부 **대칭 키 암호**로 암호화한다. HTTPS도, 디스크 암호화도, 메신저의 종단 간 암호화도 마지막에는 대칭 암호가 데이터를 감싼다.

@@ -17,6 +17,9 @@ tags: [PKI, FIDO2, CTAP, CBOR, 보안키, FDO, IoT]
 # FIDO2·CTAP과 임베디드 인증기: CBOR 명령부터 FDO 기기 온보딩까지
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/e5320a2d-431e-471f-bd10-6b1905e36abe/artifact/8ab9a934-d365-4cfb-94e2-46a9784e93fb" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 20분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [FIDO UAF와 U2F](/pki/fido-uaf/)에서 본 것처럼 FIDO의 기본 생각은 "개인 키는 인증기 밖으로 나가지 않는다"이다. FIDO2는 이 생각을 웹 표준으로 옮겼다. 2019년 3월 4일 W3C 발표문은 FIDO2를 W3C의 **WebAuthn**과 FIDO 얼라이언스의 **CTAP**(Client to Authenticator Protocol)의 조합이라고 설명한다.

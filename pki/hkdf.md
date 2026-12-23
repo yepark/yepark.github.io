@@ -17,6 +17,9 @@ tags: [PKI, HKDF, KDF, X25519, RFC5869]
 # HKDF로 공유 비밀에서 용도별 키 나누기
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/508aeea3-c20f-42e8-9731-6465da694234/artifact/a8ea269b-cc91-4b93-9c55-f5fe154af080" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 18분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [Diffie–Hellman 키 합의](/pki/pkcs3/)가 끝나면 양쪽은 같은 바이트열을 손에 쥔다. X25519라면 32바이트다. AES-256 키도 32바이트이니 그대로 넣으면 될까? 길이가 맞는다고 해서 그 값이 바로 쓸 수 있는 키가 되지는 않는다. 키 합의 결과를 용도별 키로 바꾸는 단계가 KDF(키 유도 함수)이고, 그중 가장 널리 쓰이는 것이 HKDF다.
