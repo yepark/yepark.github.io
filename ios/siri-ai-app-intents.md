@@ -10,6 +10,10 @@ last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 last_modified_date: 2026-12-01
+related:
+  - "/ios/foundation-models/"
+  - "/ai/using-ai/mcp/"
+  - "/ai/using-ai/structured-output/"
 ---
 
 # Siri AI와 App Intents

@@ -12,6 +12,10 @@ last_modified_date: 2026-12-18
 seo:
   type: BlogPosting
 tags: [PWA, Service-Worker, Web-App-Manifest, Safari, Chrome]
+related:
+  - "/ios/universal-links/"
+  - "/ios/bg-task-scheduler/"
+  - "/ios/urlsession/"
 ---
 
 # PWA 만들기: 매니페스트와 서비스 워커로 설치·오프라인 지원하고 iOS와 비교하기
