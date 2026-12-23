@@ -1,14 +1,14 @@
 ---
 title: "TLS 1.3 핸드셰이크"
-description: "HTTPS의 바탕인 TLS 1.3이 키를 합의하고 서버를 인증하는 핸드셰이크를 메시지 단위로 설명합니다. 로컬 OpenSSL 서버·클라이언트로 실제 메시지 순서를 관찰하고, TLS 1.2와의 차이, 순방향 비밀성, 0-RTT를 다룹니다."
+description: "HTTPS의 바탕인 TLS 1.3이 키를 합의하고 서버를 인증하는 핸드셰이크를 메시지 단위로 설명합니다. 로컬 OpenSSL 서버·클라이언트로 실제 메시지 순서를 관찰하고, TLS 1.2와의 차이, 순방향 비밀성, HelloRetryRequest, 세션 재개, 0-RTT와 재전송 거절까지 실행 결과로 확인합니다."
 parent: "보안"
 study_group: certificates
 nav_order: 10
 permalink: /pki/tls13/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-23
+last_modified_date: 2026-12-23
 seo:
   type: BlogPosting
 tags: [PKI, TLS, TLS13, HTTPS, Handshake]
@@ -131,6 +131,46 @@ sequenceDiagram
 6. **애플리케이션 데이터** HTTP 같은 데이터를 주고받는다
 {: .logic-flow data-title="클라이언트가 핸드셰이크를 확인하는 흐름"}
 
+## HelloRetryRequest: 미리 보낸 키 공유 값이 맞지 않을 때
+
+1-RTT가 가능한 이유는 클라이언트가 서버가 고를 곡선을 **예상해** 키 공유 값을 미리 보내기 때문이다. 예상이 빗나가면 어떻게 될까? 서버는 P-256만 받게 하고, 클라이언트는 X25519 키 공유 값만 먼저 보내게 해서 확인했다. 아래 실행은 모두 [tls13 실습 스크립트]({{ '/assets/examples/pki/tls13/run.sh' | relative_url }})로 재현할 수 있다(OpenSSL 3.0.13, 인증서는 [X.509 글]({{ '/pki/x509/' | relative_url }})의 `make_certs.sh`로 만든다).
+
+```bash
+openssl s_server -accept 8443 -cert leaf.pem -key leaf.key -tls1_3 -groups P-256 -www
+openssl s_client -connect 127.0.0.1:8443 -servername api.example.test \
+  -CAfile ca.pem -verify_hostname api.example.test -tls1_3 -groups X25519:P-256 -msg
+```
+
+```text
+>>> TLS 1.3, Handshake, ClientHello
+<<< TLS 1.3, Handshake, ServerHello
+>>> TLS 1.3, ChangeCipherSpec
+>>> TLS 1.3, Handshake, ClientHello
+<<< TLS 1.3, Handshake, ServerHello
+<<< TLS 1.3, Handshake, EncryptedExtensions
+<<< TLS 1.3, Handshake, Certificate
+<<< TLS 1.3, Handshake, CertificateVerify
+<<< TLS 1.3, Handshake, Finished
+>>> TLS 1.3, Handshake, Finished
+Server Temp Key: ECDH, prime256v1, 256 bits
+```
+
+`ClientHello`가 두 번 나온다. 첫 번째 `ServerHello`는 사실 **HelloRetryRequest**다. 서버가 "P-256 키 공유 값으로 다시 보내라"고 돌려보낸 것이고, 클라이언트는 P-256 값을 담아 `ClientHello`를 다시 보냈다. 왕복이 한 번 늘어 이 연결은 2-RTT가 됐다.
+
+`-msg` 출력에는 이름이 `ServerHello`로 찍히는데, `-trace`로 그 메시지의 random 값을 보면 정체가 드러난다.
+
+```text
+gmt_unix_time=0xCF21AD74
+random_bytes (len=28): E59A6111BE1D8C021E65B891C2A211167ABB8C5E079E09E2C8A8339C
+
+$ printf 'HelloRetryRequest' | openssl dgst -sha256
+cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c
+```
+
+32바이트 random이 문자열 `HelloRetryRequest`의 SHA-256 값과 똑같다. TLS 1.3은 HelloRetryRequest를 별도 메시지 종류로 만들지 않고, `ServerHello` 형식에 이 고정 random 값을 넣어 구분한다(RFC 8446 4.1.3). OpenSSL이 앞 4바이트를 `gmt_unix_time`으로 해석해 보여 주는 것은 TLS 1.2 시절 필드 이름이 남아 있어서다.
+
+실무에서 보이는 의미는 이렇다. 서버가 선호하는 그룹과 클라이언트가 처음 보내는 키 공유 값이 계속 어긋나면 모든 첫 연결이 한 왕복씩 느려진다. 패킷 캡처에서 `ClientHello`가 두 번 보이면 실패가 아니라 이 재시도일 수 있다.
+
 ## TLS 1.2와 무엇이 달라졌나
 
 | | TLS 1.2 | TLS 1.3 |
@@ -152,6 +192,58 @@ TLS 1.2의 RSA 키 전송에서는 클라이언트가 세션 키를 만드는 �
 
 **0-RTT**에서는 클라이언트가 `ServerHello`를 기다리기 전에 첫 HTTP 요청을 보낼 수 있다. 이 초기 데이터의 암호화 키는 PSK에서 파생되므로 순방향 비밀성이 없다. 다른 연결에서 같은 요청이 다시 전송될 수도 있다. 결제나 상태 변경에는 0-RTT를 쓰지 않는다. `GET`이라도 서버가 실제로 반복 실행해도 되는 동작인지 확인해야 한다.
 
+### 재개와 0-RTT를 직접 확인하기
+
+같은 로컬 서버에 접속해 첫 연결에서 받은 티켓을 파일로 저장하고(`-sess_out`), 두 번째 연결에서 썼다(`-sess_in`).
+
+```text
+-- 첫 연결
+>>> TLS 1.3, Handshake, ClientHello
+<<< TLS 1.3, Handshake, ServerHello
+<<< TLS 1.3, Handshake, EncryptedExtensions
+<<< TLS 1.3, Handshake, Certificate
+<<< TLS 1.3, Handshake, CertificateVerify
+<<< TLS 1.3, Handshake, Finished
+>>> TLS 1.3, ChangeCipherSpec
+>>> TLS 1.3, Handshake, Finished
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+<<< TLS 1.3, Handshake, NewSessionTicket
+<<< TLS 1.3, Handshake, NewSessionTicket
+-- 재개
+>>> TLS 1.3, Handshake, ClientHello
+<<< TLS 1.3, Handshake, ServerHello
+<<< TLS 1.3, Handshake, EncryptedExtensions
+<<< TLS 1.3, Handshake, Finished
+>>> TLS 1.3, ChangeCipherSpec
+>>> TLS 1.3, Handshake, Finished
+Server Temp Key: X25519, 253 bits
+Reused, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+```
+
+티켓은 핸드셰이크가 끝난 **뒤에** `NewSessionTicket`으로 온다. 재개한 연결에는 `Certificate`와 `CertificateVerify`가 없다. 서버 신원은 첫 연결에서 이미 확인했고, 티켓에서 나온 PSK를 가진 것으로 같은 상대임을 보이기 때문이다. 그래도 `Server Temp Key: X25519`가 찍혔다. PSK와 함께 일회용 키 합의도 했다는 뜻이므로(PSK + DHE 방식) 이 연결도 순방향 비밀성을 가진다.
+
+이번에는 서버를 `-early_data`로 띄우고, 티켓으로 `GET` 요청을 `ServerHello` 전에 보냈다. 같은 티켓으로 한 번 더 보내 재전송도 흉내 냈다.
+
+```text
+-- 0-RTT
+>>> TLS 1.3, Handshake, ClientHello
+>>> TLS 1.3, ChangeCipherSpec
+<<< TLS 1.3, Handshake, ServerHello
+<<< TLS 1.3, Handshake, EncryptedExtensions
+<<< TLS 1.3, Handshake, Finished
+>>> TLS 1.3, Handshake, EndOfEarlyData
+>>> TLS 1.3, Handshake, Finished
+Reused, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Early data was accepted
+-- 같은 티켓으로 다시
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Early data was rejected
+```
+
+서버 로그에는 `Early data received:`와 함께 요청 줄 `GET / HTTP/1.0`이 찍혔다. 클라이언트는 `ClientHello` 바로 뒤에 요청을 실어 보냈고, 초기 데이터가 끝났음을 `EndOfEarlyData`로 알렸다.
+
+같은 티켓을 두 번째로 쓰자 이 서버는 초기 데이터를 거절하고 새 전체 핸드셰이크(`New`)로 연결했다. 이 OpenSSL 서버는 같은 티켓으로 온 초기 데이터를 다시 받지 않았다. 하지만 이것은 한 서버 프로세스 안의 결과다. 서버 여러 대가 티켓 키를 공유하는 구성에서 재전송을 막으려면 서버끼리 사용 기록을 나누는 별도 장치가 필요하고, RFC 8446 8장도 재전송 방지를 서버 구현의 책임으로 둔다. 앱 쪽에서는 "0-RTT 요청은 두 번 실행될 수 있다"고 보고 설계하는 편이 안전하다. HTTP에서는 RFC 8470의 `Early-Data` 헤더와 `425 Too Early` 응답으로 서버가 재시도를 요청할 수 있다.
+
 ## iOS에서
 
 `URLSession`은 기본으로 TLS 1.2 이상을 요구하고, 서버가 지원하면 TLS 1.3으로 연결한다. App Transport Security(ATS)는 평문 HTTP와 약한 TLS 설정을 기본으로 막는다. 인증서 검증을 더 엄격하게 하고 싶을 때가 [피닝]({{ '/pki/ssl-pinning/' | relative_url }})이다.
@@ -162,7 +254,9 @@ TLS 1.2의 RSA 키 전송에서는 클라이언트가 세션 키를 만드는 �
 - 키는 일회용 DH(X25519 등)로 합의하고, 서버는 핸드셰이크 전체에 서명해 자신을 증명한다.
 - ServerHello 이후의 핸드셰이크 메시지는 암호화된다. 인증서가 이 범위에 들어간다.
 - 처음 연결할 때는 1-RTT로 핸드셰이크할 수 있고, 데이터는 AEAD로 보호한다. 순방향 비밀성은 키 합의 방식과 데이터 종류에 따라 달라진다.
-- 0-RTT는 재전송될 수 있으므로 안전한 요청에만 쓴다.
+- 미리 보낸 키 공유 값이 서버와 맞지 않으면 HelloRetryRequest로 한 왕복이 늘어난다. 정체는 고정 random 값을 가진 ServerHello다.
+- 재개한 연결에는 인증서 메시지가 없고, PSK와 일회용 키 합의를 함께 쓰면 순방향 비밀성이 유지된다.
+- 0-RTT 요청은 `ServerHello` 전에 나간다. 이 서버는 같은 티켓의 재사용을 거절했지만, 재전송 방지는 서버 구성에 달려 있으므로 안전한 요청에만 쓴다.
 {: .summary}
 
 ## 참고
@@ -173,3 +267,4 @@ TLS 1.2의 RSA 키 전송에서는 클라이언트가 세션 키를 만드는 �
 - [The Illustrated TLS 1.3 Connection](https://tls13.xargs.org/)
 - [Cloudflare: A Detailed Look at RFC 8446 (TLS 1.3)](https://blog.cloudflare.com/rfc-8446-aka-tls-1-3/)
 - [OpenSSL: openssl-s_client](https://docs.openssl.org/3.0/man1/openssl-s_client/)
+- [실습 스크립트 run.sh]({{ '/assets/examples/pki/tls13/run.sh' | relative_url }})와 [실행 결과]({{ '/assets/examples/pki/tls13/out.txt' | relative_url }})
