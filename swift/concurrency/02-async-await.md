@@ -1,17 +1,19 @@
 ---
-title: "async/await와 비동기 함수"
+title: "Swift Concurrency 실행 모델과 async/await"
 parent: Concurrency
 grand_parent: Swift
-nav_order: 2
+nav_order: 1
 permalink: /swift/concurrency/async-await/
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-24
 seo:
   type: BlogPosting
 date: 2026-11-16
-description: "async throws, await, URLSession과 continuation을 호출 순서·오류 처리·취소 관점에서 설명합니다."
+description: "Swift Concurrency의 중단과 재개, Task 실행 단위, 콜백과 async/await의 차이에서 시작해 async throws, await, URLSession과 continuation을 호출 순서·오류 처리·취소 관점에서 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-24
 tags: [Swift, Concurrency, Async-Await, Continuation]
+redirect_from:
+  - /swift/concurrency/why-concurrency/
 ---
 
 # async/await와 비동기 함수
@@ -21,13 +23,164 @@ tags: [Swift, Concurrency, Async-Await, Continuation]
 
 `async`는 함수가 실행 중 중단될 수 있음을 선언하고, `await`는 그 함수를 호출하는 곳에 중단 가능성을 표시한다. 오류까지 발생할 수 있다면 `async throws`로 선언한다.
 
+앱은 네트워크 응답, 파일 읽기, 데이터베이스 조회처럼 **결과가 바로 나오지 않는 일**을 자주 한다. 결과를 기다리는 동안 메인 스레드를 막으면 화면이 멈춘다. 그렇다고 모든 작업을 직접 스레드와 큐로 관리하면 실행 순서, 오류, 취소, 공유 상태를 함께 추적하기가 어려워진다.
+
+Swift Concurrency는 이 문제를 언어 차원에서 다룬다. 핵심 도구는 `async`/`await`, Task, actor다.
+
+{: .note }
+GCD의 `sync`/`async`, Serial/Concurrent Queue가 아직 헷갈린다면 [GCD와 DispatchQueue]({{ '/swift/concurrency/gcd-queue-basics/' | relative_url }})부터 읽는 것을 권한다.
+
+## 먼저 떠올릴 상황
+
+
+새로고침 버튼을 눌렀을 때 서버 응답이 늦어도 스크롤은 계속 움직여야 한다. ‘요청 결과를 기다리는 일’과 ‘화면 이벤트를 처리하는 일’을 함께 진행할 수 있어야 하기 때문이다.
+
+본문의 `Profile`, `requestProfile`, `show`는 앱마다 달라지는 데이터와 동작을 표현한 예시 이름이다. 그대로 복사해 실행할 완성 앱은 아니다. 먼저 호출 순서를 이해하고 다음 편의 구체적인 네트워크 예제로 연결하자.
+
+## 동기 코드가 화면을 멈추는 이유
+
+
+동기 함수는 결과가 나올 때까지 호출한 쪽을 붙잡는다.
+
+```swift
+func loadProfileSynchronously() -> Profile {
+    // 네트워크가 끝날 때까지 현재 스레드를 점유한다고 가정
+    requestProfile()
+}
+
+let profile = loadProfileSynchronously()
+show(profile)
+```
+
+이 코드가 메인 스레드에서 실행되고 네트워크에 2초가 걸리면, 그동안 터치 처리와 화면 그리기도 멈춘다. 오래 걸리는 작업은 **기다리는 동안 실행 자원을 양보**할 수 있어야 한다.
+
+## 콜백으로 해결했을 때의 문제
+
+
+오래된 비동기 API는 완료 클로저로 결과를 돌려주는 경우가 많다.
+
+```swift
+func loadProfile(
+    completion: @escaping (Result<Profile, Error>) -> Void
+) {
+    requestProfile { result in
+        completion(result)
+    }
+}
+
+loadProfile { result in
+    switch result {
+    case .success(let profile):
+        loadPosts(userID: profile.id) { postsResult in
+            switch postsResult {
+            case .success(let posts):
+                show(profile: profile, posts: posts)
+            case .failure(let error):
+                show(error)
+            }
+        }
+    case .failure(let error):
+        show(error)
+    }
+}
+```
+
+콜백 자체가 잘못된 것은 아니다. 하지만 작업이 이어질수록 코드가 안쪽으로 깊어지고, 각 단계의 오류 처리와 취소를 직접 연결해야 한다. 함수가 종료된 뒤 클로저가 실행되므로 값의 수명과 캡처도 따로 생각해야 한다.
+
+## async/await로 같은 흐름 표현하기
+
+
+비동기 함수에는 `async`, 호출 지점에는 `await`를 표시한다.
+
+```swift
+func loadProfile() async throws -> Profile {
+    try await requestProfile()
+}
+
+func loadScreen() async {
+    do {
+        let profile = try await loadProfile()
+        let posts = try await loadPosts(userID: profile.id)
+        show(profile: profile, posts: posts)
+    } catch {
+        show(error)
+    }
+}
+```
+
+코드가 위에서 아래로 읽히고, 반환값과 `throw`를 동기 함수처럼 사용할 수 있다. `await`에서 함수는 잠시 멈출 수 있지만 **스레드를 붙잡고 기다리지는 않는다.** 기다리는 일이 끝나면 런타임이 Task를 다시 실행한다.
+
+`loadScreen()`이 위에서 아래로 진행하는 순서는 이렇다.
+
+1. **프로필 요청** `try await loadProfile()`에서 함수가 중단될 수 있다. 스레드를 붙잡고 기다리지는 않는다
+2. **프로필을 받았나?**
+   - 실패: `throw`된 오류가 `catch`로 가서 `show(error)`를 호출한다
+   - 성공: 런타임이 Task를 다시 실행해 다음 줄로 간다
+3. **게시글 요청** `try await loadPosts(userID: profile.id)`도 같은 방식으로 중단되고 이어진다
+4. **게시글을 받았나?**
+   - 실패: `catch`에서 `show(error)`
+   - 성공: 다음 단계로
+5. **표시** `show(profile: profile, posts: posts)`
+{: .logic-flow data-title="loadScreen이 await마다 이어지는 흐름"}
+
+{: .tip }
+`await`는 “여기서 스레드를 멈춘다”가 아니라 “이 함수가 여기서 중단되고 나중에 이어질 수 있다”는 표시다.
+
+## 비동기와 동시성, 병렬성 구분하기
+
+
+세 용어는 비슷하지만 초점이 다르다.
+
+| 용어 | 뜻 | 예 |
+| --- | --- | --- |
+| 비동기 | 결과를 기다리는 동안 다른 일을 할 수 있음 | 네트워크 응답 기다리기 |
+| 동시성 | 여러 작업의 진행 시간을 겹쳐 관리함 | 사진 여러 장 내려받기 |
+| 병렬성 | 여러 코어가 같은 순간에 실제 계산함 | 큰 이미지 여러 장 처리하기 |
+{: .compare}
+
+`async` 함수를 두 번 순서대로 `await`하면 여전히 순차 실행이다.
+
+```swift
+let profile = try await loadProfile()
+let settings = try await loadSettings()
+```
+
+두 번째 작업은 첫 번째가 끝난 뒤 시작한다. 서로 의존하지 않는 작업을 함께 시작하려면 `async let`이나 TaskGroup이 필요하다. 4편에서 다룬다.
+
+## Task가 실제 실행 단위다
+
+
+모든 비동기 함수는 어떤 Task 안에서 실행된다. 함수가 다른 `async` 함수를 호출해도 자동으로 새 Task가 생기지는 않는다. 호출자와 피호출자는 같은 Task의 흐름을 이어 간다.
+
+```swift
+Task {
+    await loadScreen()
+}
+```
+
+동기 코드에서 비동기 세계로 들어갈 때 `Task`를 만들 수 있다. Task는 우선순위, 취소 상태, task-local 값(그 Task와 자식 Task 안에서만 보이는 값. 요청 ID 같은 로그 정보를 넘길 때 쓴다) 같은 실행 문맥도 가진다.
+
+## Swift Concurrency가 해결하려는 것
+
+
+- 중첩 콜백을 순차 코드처럼 읽게 한다.
+- 부모와 자식 작업의 관계를 만들어 완료와 취소를 추적한다.
+- actor로 공유 가변 상태를 격리한다.
+- `Sendable` 검사로 격리 영역 사이의 위험한 값 전달을 막는다.
+- Swift 6 언어 모드에서는 잠재적인 데이터 경쟁을 컴파일 오류로 찾는다.
+
+{: .warning }
+Swift Concurrency를 사용한다고 모든 코드가 자동으로 빠르거나 안전해지는 것은 아니다. `await` 사이에서 상태가 바뀔 수 있고, 취소는 협력적으로 동작하며, 잘못 만든 무제한 Task는 자원을 과하게 쓸 수 있다. 뒤의 글에서 하나씩 확인한다.
+
 ## 함수 선언과 호출을 나눠 읽기
+
 
 `func` 뒤의 이름은 함수의 이름이고, `async`는 중단 가능성을 가진 함수라는 표시다. 호출하는 쪽은 `await`를 적어 이 지점에서 실행이 잠시 다른 작업에 양보될 수 있음을 드러낸다.
 
 `throws`와 `try`는 오류가 전달될 수 있음을 나타내는 별도의 표시다. 네트워크 예제에서는 ‘응답을 받았는가’, ‘HTTP 상태가 정상인가’, ‘JSON이 모델과 맞는가’를 차례로 확인한다. 하나가 성공해도 다음 단계는 실패할 수 있다.
 
 ## async 함수 선언하기
+
 
 ```swift
 func fetchName() async -> String {
@@ -56,6 +209,7 @@ let user = try await fetchUser()
 
 ## await 전후의 실행 순서
 
+
 한 Task 안의 코드는 기본적으로 순서대로 진행된다.
 
 ```swift
@@ -71,6 +225,7 @@ A가 먼저 출력된다. `fetchUser()`가 성공하면 그 결과로 B를 출�
 또한 중단 전과 재개 후의 스레드가 같다고 가정하면 안 된다. Swift 코드에서는 “어느 스레드인가”보다 “어느 actor에 격리되어 있는가”를 기준으로 안전성을 판단한다.
 
 ## URLSession과 Decodable 예제
+
 
 Foundation의 `URLSession`은 async API를 제공한다.
 
@@ -133,6 +288,7 @@ func printUser(from url: URL) async {
 
 ## async 함수는 어디서 호출할 수 있나
 
+
 `await`는 이미 비동기 문맥인 `async` 함수나 Task 안에서 사용한다.
 
 ```swift
@@ -149,6 +305,7 @@ Task {
 동기 함수에 무조건 `Task`를 추가하기보다, 가능하면 호출 체인을 `async`로 유지한다. 그래야 상위 작업이 완료와 취소를 구조적으로 기다릴 수 있다. 이벤트 핸들러처럼 동기 세계와 맞닿는 경계에서 Task를 만드는 것이 자연스럽다.
 
 ## 순차 실행이 필요한 경우
+
 
 두 번째 작업이 첫 번째 결과를 요구하면 순차 `await`가 맞다.
 
@@ -186,6 +343,7 @@ let result = try await (profile, notices)
 오류와 취소까지 포함한 자세한 규칙은 [구조화된 동시성과 TaskGroup]({{ '/swift/concurrency/parallel-work/' | relative_url }})의 `async let`에서 다룬다. 먼저 데이터 의존성이 있는지 확인한 뒤 병렬화를 선택해야 한다.
 
 ## 콜백 API를 continuation으로 연결하기
+
 
 기존 완료 클로저 API가 async 버전을 제공하지 않는다면 checked continuation을 사용할 수 있다. continuation은 "멈춰 있는 async 함수를 나중에 결과와 함께 다시 이어 가게 하는 핸들"이다. checked 버전은 재개 횟수를 런타임에 검사한다. 재개 없이 마지막 참조가 사라지면 경고를 내고, 두 번 재개하면 프로그램이 종료된다.
 
@@ -348,6 +506,7 @@ API가 지원하는 async 버전이 있다면 그 계약을 먼저 확인하는 
 
 ## async가 필요 없는 함수
 
+
 계산을 바로 끝내고 중단할 이유가 없다면 동기 함수로 둔다.
 
 ```swift
@@ -359,6 +518,7 @@ func displayName(first: String, last: String) -> String {
 “나중에 필요할 것 같아서” 모든 함수에 `async`를 붙이면 호출자까지 불필요하게 비동기화된다. 네트워크, 파일 I/O, actor 전환처럼 실제 중단 지점이 있거나 비동기 API를 호출할 때 사용한다.
 
 ## 주요 API
+
 
 | API | 역할 |
 | --- | --- |
@@ -373,14 +533,21 @@ func displayName(first: String, last: String) -> String {
 
 ## 정리
 
+
 - 비동기 함수는 `async`, 실패도 가능하면 `async throws`로 선언한다.
 - 호출 지점에는 `await`와 필요할 경우 `try`를 쓴다.
 - `await` 전후의 코드 순서는 유지되지만 같은 스레드에서 재개된다고 가정하지 않는다.
 - 의존하는 작업은 순서대로 기다리고, 독립 작업만 함께 실행한다.
 - 콜백 API는 checked continuation으로 연결하되 정확히 한 번 재개한다. 두 번 재개하면 종료되고, 재개하지 않으면 취소해도 끝나지 않는다.
+- 오래 걸리는 작업을 메인 스레드에서 동기로 기다리면 UI가 멈춘다.
+- `async` 함수는 중단될 수 있고, `await`는 그 가능성이 있는 호출 지점이다.
+- `async`/`await`는 콜백 흐름을 반환값과 오류 처리로 다시 표현한다.
+- `async`만 붙인다고 여러 일이 동시에 시작되지는 않는다.
+- 비동기 코드는 Task 안에서 실행된다.
 {: .summary}
 
 ## 다음 편
+
 
 다음 편에서는 Task를 직접 만들고, 결과를 기다리고, 화면이나 검색 조건이 바뀌었을 때 작업을 취소하는 방법을 다룬다.
 
@@ -388,9 +555,11 @@ func displayName(first: String, last: String) -> String {
 
 ## 참고
 
+
 - [The Swift Programming Language: Concurrency](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/)
 - [Swift Evolution SE-0296: Async/await](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0296-async-await.md)
 - [Swift Evolution SE-0300: Continuations](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0300-continuation.md)
 - [Apple · withTaskCancellationHandler](https://developer.apple.com/documentation/swift/withtaskcancellationhandler(operation:oncancel:isolation:))
 - [Apple · Mutex](https://developer.apple.com/documentation/synchronization/mutex)
 - [Apple · withCheckedContinuation](https://developer.apple.com/documentation/swift/withcheckedcontinuation(function:_:))
+- [Swift Evolution SE-0304: Structured Concurrency](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0304-structured-concurrency.md)

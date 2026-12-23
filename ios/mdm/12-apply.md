@@ -1,17 +1,18 @@
 ---
 title: "Apple MDM 신청 방법: 개발자 계정부터 푸시 인증서·ABM 연결까지"
-description: "MDM을 쓰거나 만들려면 Apple에 무엇을 신청해야 하는지 순서대로 정리합니다. Apple Developer Program과 Enterprise Program 조건, MDM Vendor CSR Signing 인증서 요청, 벤더가 서명한 CSR plist(PushCertRequestCSR·PushCertCertificateChain·PushCertSignature)를 Python으로 만들고 검증하는 예제, Apple Push Certificates Portal, ABM 서버 토큰 연결, 갱신과 새로 만들기의 차이를 다룹니다."
+description: "MDM을 쓰거나 만들려면 Apple에 무엇을 신청해야 하는지 순서대로 정리합니다. Apple Developer Program과 Enterprise Program 조건, MDM Vendor CSR Signing 인증서 요청, 벤더가 서명한 CSR plist(PushCertRequestCSR·PushCertCertificateChain·PushCertSignature)를 Python으로 만들고 검증하는 예제, Apple Push Certificates Portal, ABM 서버 토큰 연결, 매년 갱신해야 하는 인증서·토큰의 갱신 달력, 갱신과 새로 만들기의 차이를 다룹니다."
 parent: Apple MDM
 grand_parent: iOS
 nav_order: 12
 permalink: /ios/mdm/apply/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-24
+last_modified_date: 2026-12-24
 seo:
   type: BlogPosting
 tags: [iOS, MDM, APNs, Push-Certificate, ABM, Apple-Developer-Program]
+redirect_from:
 ---
 
 # Apple MDM 신청 방법: 개발자 계정부터 푸시 인증서·ABM 연결까지
@@ -23,9 +24,10 @@ MDM 서버 코드를 다 짰다고 해서 기기를 관리할 수 있는 것은 
 
 이 글은 "Apple에 무엇을, 어떤 순서로 신청하나"를 따라간다. 누가 어떤 계정을 가져야 하는지, 벤더가 고객의 CSR에 어떻게 서명하는지, 포털에 무엇을 올리고 무엇을 내려받는지 Apple 문서를 기준으로 정리하고, 서명된 요청 파일은 Python으로 직접 만들어 검증해 본다.
 
-이미 다룬 내용은 다시 쓰지 않고 링크한다. 푸시 인증서가 통신에서 하는 역할은 [1편]({{ '/ios/mdm/architecture/' | relative_url }}), DEP API는 [2편]({{ '/ios/mdm/enrollment/' | relative_url }}), ABM·ASM 가입과 기관 확인은 [9편]({{ '/ios/mdm/abm-asm/' | relative_url }}), 갱신 달력과 운영은 [7편]({{ '/ios/mdm/operations/' | relative_url }})에 있다.
+이미 다룬 내용은 다시 쓰지 않고 링크한다. 푸시 인증서가 통신에서 하는 역할은 [MDM 구조와 등록]({{ '/ios/mdm/enrollment/' | relative_url }}#인증서-세-종류), DEP API는 [1편]({{ '/ios/mdm/enrollment/' | relative_url }}), ABM·ASM 가입과 기관 확인은 [5편]({{ '/ios/mdm/abm-asm/' | relative_url }}), 서버 운영은 [MDM 명령, 감독 모드와 서버 운영]({{ '/ios/mdm/commands/' | relative_url }}#서버-보안)에 있고, 갱신 달력은 이 글 [아래](#갱신-달력)에 있다.
 
 ## 먼저 역할부터 나눈다
+
 
 "MDM 신청"이라는 말에는 서로 다른 세 입장이 섞여 있다. 내가 어디에 해당하는지에 따라 필요한 계정이 다르다.
 
@@ -46,6 +48,7 @@ Apple의 [MDM Vendor CSR Signing 인증서 안내](https://developer.apple.com/h
 {: .compare}
 
 ## 전체 순서
+
 
 벤더나 자체 MDM 기관 기준으로, 처음부터 기기가 등록될 때까지의 순서다. 상용 MDM 고객은 4단계부터 시작한다.
 
@@ -75,6 +78,7 @@ flowchart LR
 
 ## 1단계: Apple 개발자 프로그램 가입
 
+
 벤더 인증서는 Apple Developer Program이나 Apple Developer Enterprise Program의 **Account Holder**만 요청할 수 있다. 둘 중 어느 쪽이든 된다. 두 프로그램의 조건을 Apple 페이지에서 확인한 대로 비교하면 이렇다.
 
 | 항목 | Apple Developer Program (기관) | Apple Developer Enterprise Program |
@@ -102,6 +106,7 @@ flowchart LR
 
 ## 2단계: MDM Vendor CSR Signing 인증서 요청
 
+
 [인증서 종류 안내](https://developer.apple.com/help/account/certificates/certificates-overview)의 표에서 이 인증서는 "요청이 있을 때 제공(available by request)"으로 적혀 있다. 다른 인증서처럼 개발자 계정의 인증서 화면에서 바로 만들 수 있는 것이 아니다.
 
 절차는 짧다. [요청 안내 페이지](https://developer.apple.com/help/account/certificates/mdm-vendor-csr-signing-certificate)가 적고 있는 것은 "Apple Developer Program 또는 Enterprise Program의 Account Holder라면 [연락하라](https://developer.apple.com/contact/)"가 전부다. 별도의 신청서 양식이나 심사 기준은 공개돼 있지 않다.
@@ -114,6 +119,7 @@ flowchart LR
 Apple 문서가 이 페이지에서 요구하는 자격은 "Account Holder"뿐이다. 개인 회원 계정이 받아들여지는지, 어떤 기관이 거절되는지는 문서에 없다. 판단은 연락을 받은 Apple이 한다.
 
 ## 3단계: 푸시 인증서 발급의 전체 사슬
+
 
 이 부분이 신청 과정에서 가장 헷갈린다. 고객, 벤더, Apple 세 곳이 차례로 서명하거나 발급하기 때문이다. 기준 문서는 Apple의 [Setting up push notifications for your device management customers](https://developer.apple.com/documentation/devicemanagement/setting-up-push-notifications-for-your-device-management-customers)다.
 
@@ -177,9 +183,10 @@ plist에는 키가 세 개 들어간다. 형식은 Apple 문서의 Property list
 
 등록된 기기는 MDM 프로파일의 `Topic`으로 어느 서버의 푸시를 들을지 정한다. Apple의 [device-management 저장소](https://github.com/apple/device-management)의 `mdm/profiles/com.apple.mdm.yaml`은 `Topic`에 대해 "푸시 인증서의 subject에 같은 토픽이 있어야 하고, `com.apple.mgmt.` 접두사로 시작해야 하며, 페이로드를 업데이트할 때 바뀌면 거부된다"고 적고 있다.
 
-토픽은 우리가 정하는 값이 아니다. 포털이 발급한 인증서의 subject에 들어 있다. Intune 문서는 "인증서마다 고유한 UID가 있고, 인증서 세부 정보의 subject에서 볼 수 있다"고 설명한다. 흔히 보는 형태는 [1편]({{ '/ios/mdm/architecture/' | relative_url }})에 적은 `com.apple.mgmt.External.<UUID>`다. 그래서 서버는 인증서를 받으면 subject의 UID를 읽어 토픽으로 저장하고, 등록 프로파일의 `Topic`에 그대로 넣는다.
+토픽은 우리가 정하는 값이 아니다. 포털이 발급한 인증서의 subject에 들어 있다. Intune 문서는 "인증서마다 고유한 UID가 있고, 인증서 세부 정보의 subject에서 볼 수 있다"고 설명한다. 흔히 보는 형태는 [MDM 구조와 등록]({{ '/ios/mdm/enrollment/' | relative_url }}#인증서-세-종류)에 적은 `com.apple.mgmt.External.<UUID>`다. 그래서 서버는 인증서를 받으면 subject의 UID를 읽어 토픽으로 저장하고, 등록 프로파일의 `Topic`에 그대로 넣는다.
 
 ## 예제 실행: 서명된 요청을 만들고 포털처럼 검사하기
+
 
 [전체 소스 다운로드](/assets/examples/ios/mdm-apply.zip)를 풀고 `mdm-apply` 폴더에서 실행한다. Python 3.13.18과 cryptography 50.0.1에서 확인했다. 파일 하나([push_csr_demo.py](/assets/examples/ios/mdm-apply/push_csr_demo.py))가 고객, 벤더, 포털, ABM 역할을 차례로 흉내 낸다.
 
@@ -299,7 +306,8 @@ ABM에 올릴 파일: dep_public_key.pem ( 1038 바이트, 개인 키는 서버�
 
 ## 4단계: ABM·ASM에 MDM 서버 연결
 
-푸시 인증서만 있으면 프로파일 수동 등록은 할 수 있다. 기기가 처음 켜질 때 자동으로 등록되는 ADE를 쓰려면 ABM이나 ASM에 서버를 연결해야 한다. 가입, 기관 확인(Apple Business는 가입 뒤 60일 안에 두 가지 방법으로), 역할은 [9편]({{ '/ios/mdm/abm-asm/' | relative_url }})에 자세히 정리했다. 여기서는 서버를 붙이는 순서만 본다.
+
+푸시 인증서만 있으면 프로파일 수동 등록은 할 수 있다. 기기가 처음 켜질 때 자동으로 등록되는 ADE를 쓰려면 ABM이나 ASM에 서버를 연결해야 한다. 가입, 기관 확인(Apple Business는 가입 뒤 60일 안에 두 가지 방법으로), 역할은 [5편]({{ '/ios/mdm/abm-asm/' | relative_url }})에 자세히 정리했다. 여기서는 서버를 붙이는 순서만 본다.
 
 Apple의 [Authenticating for Automated Device Enrollment](https://developer.apple.com/documentation/devicemanagement/authenticating-for-automated-device-enrollment) 문서가 적은 순서다.
 
@@ -327,11 +335,38 @@ Apple Business의 [외부 기기 관리 서비스 연결](https://support.apple.
 
 ## 5단계: 기기 배정과 기본 서버
 
-서버를 연결했다고 기기가 그 서버로 가지는 않는다. ABM에서 **기기 일련번호를 서버에 배정**해야 한다. 한 대씩, 조건으로 묶어 여러 대를, 또는 기기 종류별 **기본 서버**를 정해 앞으로 들어올 기기를 자동으로 배정한다. 기본 배정은 저장한 뒤 들어오는 기기에만 적용되고, 배정을 바꿔도 이미 등록된 기기의 현재 등록은 그대로라는 점은 [9편의 배정 절]({{ '/ios/mdm/abm-asm/' | relative_url }})에 정리했다. 배정이 끝나면 서버는 DEP API로 기기 목록을 받아 등록 설정을 지정한다([2편]({{ '/ios/mdm/enrollment/' | relative_url }})).
+
+서버를 연결했다고 기기가 그 서버로 가지는 않는다. ABM에서 **기기 일련번호를 서버에 배정**해야 한다. 한 대씩, 조건으로 묶어 여러 대를, 또는 기기 종류별 **기본 서버**를 정해 앞으로 들어올 기기를 자동으로 배정한다. 기본 배정은 저장한 뒤 들어오는 기기에만 적용되고, 배정을 바꿔도 이미 등록된 기기의 현재 등록은 그대로라는 점은 [5편의 배정 절]({{ '/ios/mdm/abm-asm/' | relative_url }})에 정리했다. 배정이 끝나면 서버는 DEP API로 기기 목록을 받아 등록 설정을 지정한다([1편]({{ '/ios/mdm/enrollment/' | relative_url }})).
+
+## 갱신 달력
+
+
+| 대상 | 어디서 받나 | 유효 기간 | 만료되면 |
+| --- | --- | --- | --- |
+| APNs MDM 푸시 인증서 | Apple Push Certificates Portal | 1년 | 기기를 깨울 수 없다. 명령이 전달되지 않는다 |
+| ADE 서버 토큰 (`.p7m`) | ABM의 MDM 서버 설정 | 1년 | 새 기기 배정·등록 설정 변경 불가. 이미 등록된 기기 관리는 계속됨 |
+| Apps and Books 콘텐츠 토큰 | ABM의 앱 및 도서 설정 | 1년 | 앱 라이선스 배정·회수 불가 |
+| 기기 ID 인증서 | 서버의 SCEP·ACME | 서버가 정함 | 기기가 서버에 인증하지 못한다 |
+| 서버 TLS 인증서 | 일반 CA | 일반 TLS와 같음 | 기기가 서버에 접속하지 못한다 |
+{: .compare}
+
+### APNs 인증서는 "갱신"만 한다
+
+가장 위험한 것은 APNs MDM 푸시 인증서다. 인증서 안의 **토픽**이 등록된 모든 기기에 기록돼 있기 때문이다.
+
+- **같은 Apple 계정으로, 같은 인증서를 "갱신(Renew)"** 하면 토픽이 유지된다. 기기는 아무것도 모른 채 계속 관리된다.
+- 다른 계정으로 새로 만들거나 "새 인증서 생성"을 누르면 토픽이 바뀐다. 서버는 기존 기기에 푸시를 보낼 수 없고, **모든 기기를 다시 등록**해야 한다. ADE 기기라면 초기화가 필요할 수 있다.
+
+그래서 푸시 인증서는 개인 계정이 아니라 퇴사해도 남는 **기관 공용 관리형 Apple 계정**으로 만들고, 그 계정과 만료일을 문서로 남긴다. 만료 30일 전, 7일 전에 알림을 보내도록 서버에 날짜를 저장해 둔다.
+
+### 기기 ID 인증서 갱신
+
+기기 ID 인증서가 만료되면 기기는 서버에 자신을 증명하지 못한다. 서버는 만료 전에 새 인증서를 발급하는 프로파일(SCEP·ACME 페이로드를 담은 등록 프로파일의 갱신본)을 `InstallProfile`로 다시 보내 교체한다. 등록 프로파일은 `PayloadIdentifier`를 같게 유지해야 "교체"로 처리된다. 기존 인증서가 만료된 뒤에는 명령을 받을 수 없으므로, 반드시 **만료 전에** 교체한다.
 
 ## 1년 뒤: 갱신인가, 새로 만들기인가
 
-푸시 인증서는 1년짜리다. "같은 계정으로 갱신해야 토픽이 유지된다"는 원칙은 [7편]({{ '/ios/mdm/operations/' | relative_url }})에 적었다. 여기서는 신청 절차 쪽에서 빠진 부분만 더한다.
+
+푸시 인증서는 1년짜리다. "같은 계정으로 갱신해야 토픽이 유지된다"는 원칙은 위 [갱신 달력](#갱신-달력)에 적었다. 여기서는 신청 절차 쪽에서 빠진 부분만 더한다.
 
 **갱신에도 새 CSR과 벤더 서명이 필요하다.** Intune 문서의 갱신 순서는 MDM 화면에서 새 CSR을 내려받고, 포털에서 갱신할 인증서를 찾아 **Renew**를 누른 뒤, 그 새 CSR 파일을 올리는 것이다. 처음 발급 때와 같은 서명 사슬을 한 번 더 거친다. 그래서 벤더는 서명 도구를 1년에 한 번 쓰는 일회성 스크립트가 아니라, 고객이 언제든 쓸 수 있는 상시 기능으로 유지해야 한다.
 
@@ -359,6 +394,7 @@ Apple Business의 [외부 기기 관리 서비스 연결](https://support.apple.
 
 ## 신청 점검표
 
+
 | 언제 | 누가 | 무엇을 | 어디서 |
 | --- | --- | --- | --- |
 | 시작 전 | 벤더·자체 MDM 기관 | D-U-N-S 번호, 기관 도메인 웹사이트, 2단계 인증 Apple 계정 준비 | Dun & Bradstreet, 자사 |
@@ -371,6 +407,7 @@ Apple Business의 [외부 기기 관리 서비스 연결](https://support.apple.
 {: .compare}
 
 ## 흔한 실수
+
 
 | 실수 | 결과 | 바로잡기 |
 | --- | --- | --- |
@@ -387,6 +424,7 @@ Apple Business의 [외부 기기 관리 서비스 연결](https://support.apple.
 
 ## 정리
 
+
 - 상용 MDM 고객은 개발자 계정이 필요 없다. 벤더와 자체 MDM 기관은 Apple Developer Program 또는 Enterprise Program의 Account Holder로 MDM Vendor CSR Signing 인증서를 요청해야 한다.
 - Developer Program 기관 가입은 법인, D-U-N-S 번호, 기관 도메인 웹사이트가 필요하고 연회비는 99 USD다. Enterprise Program은 299 USD에 직원 100명 이상과 별도 심사가 붙는다.
 - 벤더 인증서는 "요청이 있을 때 제공"되며, 공개된 절차는 Account Holder가 Apple에 연락하는 것뿐이다.
@@ -397,6 +435,7 @@ Apple Business의 [외부 기기 관리 서비스 연결](https://support.apple.
 {: .summary}
 
 ## 참고
+
 
 - [Apple: Setting up push notifications for your device management customers](https://developer.apple.com/documentation/devicemanagement/setting-up-push-notifications-for-your-device-management-customers)
 - [Apple: Requesting access to an MDM Vendor CSR Signing Certificate](https://developer.apple.com/help/account/certificates/mdm-vendor-csr-signing-certificate)

@@ -7,8 +7,8 @@ nav_order: 6
 permalink: /ios/mdm/ddm/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-24
+last_modified_date: 2026-12-24
 seo:
   type: BlogPosting
 tags: [iOS, MDM, DDM, Declarative-Device-Management, Software-Update, Status-Channel, Python]
@@ -36,7 +36,7 @@ tags: [iOS, MDM, DDM, Declarative-Device-Management, Software-Update, Status-Cha
 | 형식 | plist | JSON (전달은 기존 MDM 체크인 위에서) |
 {: .compare}
 
-[1편]({{ '/ios/mdm/architecture/' | relative_url }})의 명령 방식은 서버가 대기열에 명령을 넣고, 푸시로 기기를 깨우고, 기기가 하나씩 가져가 결과를 돌려주는 구조다. 상태를 알고 싶으면 조회 명령을 또 넣어야 한다.
+[1편]({{ '/ios/mdm/enrollment/' | relative_url }}#통신-흐름-깨우고-가져간다)의 명령 방식은 서버가 대기열에 명령을 넣고, 푸시로 기기를 깨우고, 기기가 하나씩 가져가 결과를 돌려주는 구조다. 상태를 알고 싶으면 조회 명령을 또 넣어야 한다.
 
 ```mermaid
 sequenceDiagram
@@ -69,7 +69,7 @@ sequenceDiagram
 
 SwiftUI의 선언형 UI와 생각이 같다. [SwiftUI]({{ '/swiftui/declarative-view/' | relative_url }})에서 "상태가 이러면 화면은 이렇다"를 적어 두면 프레임워크가 화면을 맞추듯, DDM에서는 "기기는 이래야 한다"를 적어 두면 운영체제가 기기를 맞춘다.
 
-DDM은 새 프로토콜이 아니다. Apple 문서는 DDM을 "기존 MDM 프로토콜에 더한 것"이라고 설명한다. 등록, 푸시, 기기 인증서는 모두 [2편]({{ '/ios/mdm/enrollment/' | relative_url }})과 [7편]({{ '/ios/mdm/operations/' | relative_url }})에서 본 그대로이고, DDM 메시지는 기존 체크인 엔드포인트로 오간다.
+DDM은 새 프로토콜이 아니다. Apple 문서는 DDM을 "기존 MDM 프로토콜에 더한 것"이라고 설명한다. 등록, 푸시, 기기 인증서는 모두 [1편]({{ '/ios/mdm/enrollment/' | relative_url }})과 [8편]({{ '/ios/mdm/apply/' | relative_url }}#갱신-달력)에서 본 그대로이고, DDM 메시지는 기존 체크인 엔드포인트로 오간다.
 
 ## 지원 현황
 
@@ -229,7 +229,7 @@ Apple 문서는 서버가 DDM을 켤 때 `server-capabilities` 선언을 보내�
 
 암호 구성(`passcode.settings.yaml`)도 키마다 합치는 규칙이 있다. `MinimumLength`(0~16)는 `number-max`라 여러 구성 중 가장 큰 값이, `MaximumFailedAttempts`(2~11)는 `number-min`이라 가장 작은 값이 이긴다. 범위 밖 값은 스키마 위반이다.
 
-모든 설정이 선언으로 나와 있지는 않다. `com.apple.configuration.legacy`(iOS 15.0)는 `ProfileURL`에 기존 [구성 프로파일]({{ '/ios/mdm/profiles/' | relative_url }}) 주소를 넣어 기기가 그 프로파일을 받아 설치하게 한다. 기존 프로파일을 버리지 않고도 조건식과 상태 보고를 쓸 수 있어 옮기는 중간 단계에서 유용하다.
+모든 설정이 선언으로 나와 있지는 않다. `com.apple.configuration.legacy`(iOS 15.0)는 `ProfileURL`에 기존 [구성 프로파일]({{ '/ios/mdm/mdm-policy-profiles/' | relative_url }}) 주소를 넣어 기기가 그 프로파일을 받아 설치하게 한다. 기존 프로파일을 버리지 않고도 조건식과 상태 보고를 쓸 수 있어 옮기는 중간 단계에서 유용하다.
 
 ### 소프트웨어 업데이트 강제
 
@@ -285,7 +285,7 @@ DDM은 기존 MDM 명령 `DeclarativeManagement`로 켠다. 스키마 `mdm/comma
 
 `Data`를 풀면 `{"SyncTokens":{"DeclarationsToken":"26bd873cf1577a0a","Timestamp":"2026-12-17T09:00:00Z"}}`이다. Apple 저장소의 예제(`examples/mdm/commands/declarativemanagement/example1.plist`)도 같은 모양의 `SyncTokens`(`Timestamp`, `DeclarationsToken`)를 담는다. 기기는 일반 명령처럼 `Acknowledged`로 응답한다(`example2.plist`).
 
-서버가 선언을 바꾼 뒤 기기에 알릴 때도 같은 명령을 다시 보낸다. 명령은 [4편]({{ '/ios/mdm/commands/' | relative_url }})의 대기열과 푸시를 그대로 탄다.
+서버가 선언을 바꾼 뒤 기기에 알릴 때도 같은 명령을 다시 보낸다. 명령은 [2편]({{ '/ios/mdm/commands/' | relative_url }})의 대기열과 푸시를 그대로 탄다.
 
 ### 2. 체크인 메시지
 
@@ -301,7 +301,7 @@ DDM은 기존 MDM 명령 `DeclarativeManagement`로 켠다. 스키마 `mdm/comma
 | `UserShortName`, `UserID` 등 | 채널별 | macOS 사용자 채널, Shared iPad 사용자 채널 |
 {: .compare}
 
-요청은 plist지만 **응답 본문은 JSON**이다. 서버는 `UDID`나 `EnrollmentID`로 기기를 찾되, 그 값이 요청에 쓰인 기기 ID 인증서의 기기와 같은지 확인해야 한다([7편]({{ '/ios/mdm/operations/' | relative_url }}#요청-검증)).
+요청은 plist지만 **응답 본문은 JSON**이다. 서버는 `UDID`나 `EnrollmentID`로 기기를 찾되, 그 값이 요청에 쓰인 기기 ID 인증서의 기기와 같은지 확인해야 한다([2편]({{ '/ios/mdm/commands/' | relative_url }}#요청-검증)).
 
 ### 3. 엔드포인트와 응답
 

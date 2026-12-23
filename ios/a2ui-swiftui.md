@@ -528,7 +528,7 @@ A2UI는 아직 빠르게 바뀌는 중이다. 2026-11-26 기준 저장소의 `sp
 ## 함께 읽기
 
 - [Foundation Models](/ios/foundation-models/): 앱 안에서 Apple 언어 모델을 부르는 방법
-- [DivKit](/ios/divkit/): 다른 JSON 형식으로 UIKit에 서버 주도 카드를 그리는 방법
+- [DivKit](/ios/divkit-playground-events/#부록-uikit에서-json-두-개를-바꿔-끼우기): 다른 JSON 형식으로 UIKit에 서버 주도 카드를 그리는 방법
 - [Siri AI와 App Intents](/ios/siri-ai-app-intents/): 시스템 AI가 앱 기능을 부르는 방법
 - [LangChain](/ai/using-ai/langchain/): 에이전트 쪽을 만드는 Python 도구
 

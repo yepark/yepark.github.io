@@ -7,8 +7,8 @@ nav_order: 9
 permalink: /ios/mdm/abm-asm/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-24
+last_modified_date: 2026-12-24
 seo:
   type: BlogPosting
 tags: [iOS, MDM, ABM, ASM, Apple-Business, Managed-Apple-Account]
@@ -19,7 +19,7 @@ tags: [iOS, MDM, ABM, ASM, Apple-Business, Managed-Apple-Account]
 
 {% include article-toc.md %}
 
-회사가 iPad 200대를 샀다고 하자. 상자를 직원에게 나눠 주면, 직원이 전원을 켜는 순간 회사 MDM 서버에 자동으로 등록되어야 한다([2편]({{ '/ios/mdm/enrollment/' | relative_url }})의 ADE). 그런데 Apple은 "이 200대가 이 회사 것이고, 이 회사의 MDM 서버는 저것"이라는 사실을 어떻게 알까?
+회사가 iPad 200대를 샀다고 하자. 상자를 직원에게 나눠 주면, 직원이 전원을 켜는 순간 회사 MDM 서버에 자동으로 등록되어야 한다([1편]({{ '/ios/mdm/enrollment/' | relative_url }})의 ADE). 그런데 Apple은 "이 200대가 이 회사 것이고, 이 회사의 MDM 서버는 저것"이라는 사실을 어떻게 알까?
 
 그 정보를 적어 두는 곳이 **ABM(Apple Business Manager)**과 **ASM(Apple School Manager)**이다. 기관이 웹 브라우저로 들어가 쓰는 Apple의 관리 포털이다. 회사는 ABM을, 학교는 ASM을 쓴다.
 
@@ -65,10 +65,10 @@ flowchart LR
 
 | 대상 | ABM·ASM에 적히는 것 | MDM 서버로 이어지는 통로 | 자세히 |
 | --- | --- | --- | --- |
-| 기기 | 일련번호, 주문 번호, 구입처 | 기기 배정 + 서버 토큰 (ADE) | 이 글, [2편]({{ '/ios/mdm/enrollment/' | relative_url }}) |
-| 앱·도서 | 라이선스 수량 | 콘텐츠 토큰 (Apps and Books) | [5편]({{ '/ios/mdm/apps/' | relative_url }}) |
-| 계정 | 관리형 Apple 계정, 역할 | 계정 기반 등록, 사용자 배정 라이선스 | 이 글, [2편]({{ '/ios/mdm/enrollment/' | relative_url }}) |
-| MDM 서버 | 이름, 공개 키 인증서, 서버 토큰 | — | 이 글, [7편]({{ '/ios/mdm/operations/' | relative_url }}) |
+| 기기 | 일련번호, 주문 번호, 구입처 | 기기 배정 + 서버 토큰 (ADE) | 이 글, [1편]({{ '/ios/mdm/enrollment/' | relative_url }}) |
+| 앱·도서 | 라이선스 수량 | 콘텐츠 토큰 (Apps and Books) | [7편]({{ '/ios/mdm/mam/' | relative_url }}#라이선스-apps-and-books) |
+| 계정 | 관리형 Apple 계정, 역할 | 계정 기반 등록, 사용자 배정 라이선스 | 이 글, [1편]({{ '/ios/mdm/enrollment/' | relative_url }}) |
+| MDM 서버 | 이름, 공개 키 인증서, 서버 토큰 | — | 이 글, [8편]({{ '/ios/mdm/apply/' | relative_url }}#갱신-달력) |
 
 **기기 관리 서비스(device management service)**는 Apple 설명서가 MDM 서버를 부르는 이름이다. 이 글에서는 "MDM 서버"와 같은 뜻으로 쓴다.
 
@@ -177,7 +177,7 @@ ABM·ASM이 기기를 MDM 서버에 넘기려면, 먼저 그 서버를 등록해
 6. 그 토큰을 MDM 서버에 올린다.
 {: .steps}
 
-[기기 관리 서비스 소개](https://support.apple.com/guide/business/intro-to-device-management-services-axm659f6bd48/web) 문서에 따르면 공개 키 인증서는 `.pem` 또는 `.der`이고, 서버마다 따로 하나씩 필요하다. 서비스 토큰은 그 공개 키로 암호화돼 내려오므로 해당 서버만 열 수 있다. 토큰 안의 자격 증명으로 서버가 기기 목록을 받는 과정은 [2편의 DEP API]({{ '/ios/mdm/enrollment/' | relative_url }})에서 다뤘다.
+[기기 관리 서비스 소개](https://support.apple.com/guide/business/intro-to-device-management-services-axm659f6bd48/web) 문서에 따르면 공개 키 인증서는 `.pem` 또는 `.der`이고, 서버마다 따로 하나씩 필요하다. 서비스 토큰은 그 공개 키로 암호화돼 내려오므로 해당 서버만 열 수 있다. 토큰 안의 자격 증명으로 서버가 기기 목록을 받는 과정은 [1편의 DEP API]({{ '/ios/mdm/enrollment/' | relative_url }})에서 다뤘다.
 
 이름에는 규칙이 있다. 서로 겹치면 안 되고, `Unassigned`나 `Reassigned`는 쓸 수 없다. 도메인 이름 형식일 필요는 없다. 공개 키 인증서 파일은 250개를 넘게 올릴 수 없다.
 
@@ -189,7 +189,7 @@ ABM·ASM이 기기를 MDM 서버에 넘기려면, 먼저 그 서버를 등록해
 - 토큰을 내려받은 사용자가 **관리형 Apple 계정 암호를 바꿨을 때**
 - 토큰을 내려받은 사용자가 기관을 떠났을 때(보안 조치)
 
-갱신 달력과 만료 때 생기는 일은 [7편]({{ '/ios/mdm/operations/' | relative_url }})에 정리했다.
+갱신 달력과 만료 때 생기는 일은 [8편]({{ '/ios/mdm/apply/' | relative_url }}#갱신-달력)에 정리했다.
 
 서비스 편집 화면에서는 이름, 연결된 기기 종류, 기기 해제 허용, **마지막 접속 IP**, 인증서, 토큰을 보고 바꿀 수 있다. 배정된 기기의 일련번호를 `.csv`로 내려받을 수도 있다.
 
@@ -341,7 +341,7 @@ Apple Business에서 "위치(Locations)"는 다른 뜻이다. 지도에 나오�
 
 ### 계정 기반 등록과의 관계
 
-관리형 Apple 계정이 있으면 사용자가 설정 앱에서 그 계정으로 로그인해 MDM 등록을 시작할 수 있다. 이것이 계정 기반 등록이고, 등록 흐름은 [2편]({{ '/ios/mdm/enrollment/' | relative_url }})에서 다뤘다. ABM·ASM 쪽에서 할 일은 도메인 확인, 관리형 Apple 계정 준비, 그리고 앞에서 본 기기 종류별 **기본 배정**이다.
+관리형 Apple 계정이 있으면 사용자가 설정 앱에서 그 계정으로 로그인해 MDM 등록을 시작할 수 있다. 이것이 계정 기반 등록이고, 등록 흐름은 [1편]({{ '/ios/mdm/enrollment/' | relative_url }})에서 다뤘다. ABM·ASM 쪽에서 할 일은 도메인 확인, 관리형 Apple 계정 준비, 그리고 앞에서 본 기기 종류별 **기본 배정**이다.
 
 ## ASM에만 있는 것
 
@@ -379,7 +379,7 @@ SFTP로 갱신할 때는 **바뀌지 않은 파일까지 매번 모두** 올려�
 
 ## 앱 라이선스: 콘텐츠 토큰
 
-앱·도서 라이선스를 MDM 서버로 넘기는 통로는 **콘텐츠 토큰**이다. 라이선스 배정 방식은 [5편]({{ '/ios/mdm/apps/' | relative_url }})에서 다뤘으니, 여기서는 ABM·ASM 쪽 규칙만 적는다. ([콘텐츠 토큰 관리](https://support.apple.com/guide/business/manage-content-tokens-axme0f8659ec/web))
+앱·도서 라이선스를 MDM 서버로 넘기는 통로는 **콘텐츠 토큰**이다. 라이선스 배정 방식은 [7편]({{ '/ios/mdm/mam/' | relative_url }}#라이선스-apps-and-books)에서 다뤘으니, 여기서는 ABM·ASM 쪽 규칙만 적는다. ([콘텐츠 토큰 관리](https://support.apple.com/guide/business/manage-content-tokens-axme0f8659ec/web))
 
 - 토큰은 조직 단위(ASM은 위치)마다 내려받는다.
 - 만든 지 **1년** 뒤 만료된다.
@@ -428,7 +428,7 @@ ABM·ASM은 MDM 서버용 DEP API와 별도로, **기관이 직접 쓰는 API**�
 {: .logic-flow data-title="API 인증과 토큰 갱신 흐름"}
 
 {: .note }
-DEP API([2편]({{ '/ios/mdm/enrollment/' | relative_url }}))는 **MDM 서버**가 서버 토큰으로 "내게 배정된 기기"를 다루는 API다. Apple Business API·ASM API는 **기관**이 API 계정으로 "기관 전체의 기기와 배정"을 다루는 API다. 주체가 다르다.
+DEP API([1편]({{ '/ios/mdm/enrollment/' | relative_url }}))는 **MDM 서버**가 서버 토큰으로 "내게 배정된 기기"를 다루는 API다. Apple Business API·ASM API는 **기관**이 API 계정으로 "기관 전체의 기기와 배정"을 다루는 API다. 주체가 다르다.
 
 ## 실무에서는
 
@@ -447,7 +447,7 @@ DEP API([2편]({{ '/ios/mdm/enrollment/' | relative_url }}))는 **MDM 서버**�
 **MDM 서버 이름에 용도를 적는다.** 예를 들어 `MDM-Prod-iOS`, `MDM-Test-Mac`처럼 운영·시험과 기기 종류를 이름에 넣는다. 배정 화면에서 서버를 이름으로 고르기 때문에, 비슷한 이름은 잘못 배정하는 원인이 된다. 시험용 서버를 따로 두면 기본 배정을 바꾸기 전에 몇 대로 먼저 확인할 수 있다.
 
 {: .tip }
-**토큰은 전용 계정으로 받고 달력에 적는다.** 서버 토큰과 콘텐츠 토큰은 1년마다 만료되고, 내려받은 사람의 암호가 바뀌거나 그 사람이 떠나면 바꿔야 한다. 개인 관리자 계정 대신 토큰 관리 전용 관리형 Apple 계정을 쓰고, 만료일을 [7편]({{ '/ios/mdm/operations/' | relative_url }})의 갱신 달력에 함께 적어 둔다.
+**토큰은 전용 계정으로 받고 달력에 적는다.** 서버 토큰과 콘텐츠 토큰은 1년마다 만료되고, 내려받은 사람의 암호가 바뀌거나 그 사람이 떠나면 바꿔야 한다. 개인 관리자 계정 대신 토큰 관리 전용 관리형 Apple 계정을 쓰고, 만료일을 [8편]({{ '/ios/mdm/apply/' | relative_url }}#갱신-달력)의 갱신 달력에 함께 적어 둔다.
 
 {: .tip }
 **기기 해제는 서버에 맡기지 않는다.** 해제는 되돌리기 어렵고, 해제 뒤에는 활성화 잠금도 관리할 수 없다. MDM 서버의 기기 해제 옵션은 필요할 때만 켜고, 해제는 활성화 잠금을 먼저 처리한 뒤 사람이 직접 한다.
@@ -466,7 +466,7 @@ DEP API([2편]({{ '/ios/mdm/enrollment/' | relative_url }}))는 **MDM 서버**�
 
 ## 다음 편
 
-[10편]({{ '/ios/mdm/uem/' | relative_url }})에서는 시야를 Apple 밖으로 넓힌다. Apple, Android, Windows 기기를 한 콘솔에서 관리하는 UEM에서 무엇이 같고 무엇이 다른지 살펴본다.
+[6편]({{ '/ios/mdm/uem/' | relative_url }})에서는 시야를 Apple 밖으로 넓힌다. Apple, Android, Windows 기기를 한 콘솔에서 관리하는 UEM에서 무엇이 같고 무엇이 다른지 살펴본다.
 
 ## 참고
 

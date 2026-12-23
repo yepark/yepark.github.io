@@ -7,8 +7,8 @@ nav_order: 10
 permalink: /ios/mdm/uem/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-24
+last_modified_date: 2026-12-24
 seo:
   type: BlogPosting
 tags: [MDM, UEM, EMM, MAM, Android-Enterprise, Windows-MDM, Intune]
@@ -19,7 +19,7 @@ tags: [MDM, UEM, EMM, MAM, Android-Enterprise, Windows-MDM, Intune]
 
 {% include article-toc.md %}
 
-어느 회사의 IT 담당자가 관리하는 기기를 세어 보자. 직원 iPhone 300대, 영업팀 Android 폰 150대, 사무실 Windows 노트북 400대, 디자인팀 Mac 80대, 교육실 Chromebook 40대. 이 연재의 1~7편에서 본 Apple MDM은 이 중 iPhone과 Mac만 맡는다. 나머지는 각자 다른 방식으로 관리된다.
+어느 회사의 IT 담당자가 관리하는 기기를 세어 보자. 직원 iPhone 300대, 영업팀 Android 폰 150대, 사무실 Windows 노트북 400대, 디자인팀 Mac 80대, 교육실 Chromebook 40대. 이 연재에서 본 Apple MDM은 이 중 iPhone과 Mac만 맡는다. 나머지는 각자 다른 방식으로 관리된다.
 
 운영체제마다 관리 콘솔이 따로 있으면 "화면 잠금 암호 6자리 이상"이라는 같은 규칙을 다섯 곳에서 다섯 번 설정해야 한다. 퇴사자가 생기면 다섯 곳을 돌며 기기를 회수해야 한다.
 
@@ -42,7 +42,7 @@ flowchart LR
 
 ### MDM: 기기를 관리한다
 
-**MDM(Mobile Device Management)**은 서버가 기기에 설정을 넣고, 상태를 묻고, 잠금·초기화 같은 명령을 내리는 방식이다. 관리 대상의 단위가 **기기 한 대 전체**다. Apple MDM의 동작은 [1편]({{ '/ios/mdm/architecture/' | relative_url }})부터 자세히 봤다.
+**MDM(Mobile Device Management)**은 서버가 기기에 설정을 넣고, 상태를 묻고, 잠금·초기화 같은 명령을 내리는 방식이다. 관리 대상의 단위가 **기기 한 대 전체**다. Apple MDM의 동작은 [1편]({{ '/ios/mdm/enrollment/' | relative_url }})부터 자세히 봤다.
 
 Microsoft Intune 문서는 MDM을 이렇게 설명한다. 기기를 등록하면 "Intune이 설정, 보안, 앱을 포함한 기기 전체를 관리하고, 기기를 잃어버리면 초기화할 수 있다."
 
@@ -52,7 +52,7 @@ Microsoft Intune 문서는 MDM을 이렇게 설명한다. 기기를 등록하면
 
 NIST SP 800-124 Rev. 2(4.2.2절)는 MAM의 핵심 차이를 이렇게 적는다. MAM은 MDM과 달리 기기 소유자가 기기를 기관 관리에 등록하지 않아도 되고, 기관 프로파일 설치를 받아들이지 않아도 된다. 그리고 BYOD 기관에서 MDM 대신 MAM을 쓰면 개인 기기에 대한 사용자의 사생활 걱정을 덜 수 있다고 적는다.
 
-MAM은 [11편]({{ '/ios/mdm/mam/' | relative_url }})에서 따로 자세히 다룬다.
+MAM은 [7편]({{ '/ios/mdm/mam/' | relative_url }})에서 따로 자세히 다룬다.
 
 ### MCM, MIM: 그 밖의 관리 제품
 
@@ -107,7 +107,7 @@ flowchart TB
 
 ### Apple: MDM 프로토콜과 DDM
 
-이 연재에서 본 내용이다. Apple 기기에는 관리 기능이 운영체제에 내장돼 있어서 별도 관리 앱을 깔지 않는다. 서버는 [APNs로 기기를 깨우고]({{ '/ios/mdm/architecture/' | relative_url }}), 기기가 서버에 접속해 plist 형식의 명령을 가져간다. 최근에는 원하는 상태를 선언하는 [DDM]({{ '/ios/mdm/ddm/' | relative_url }})으로 옮겨 가고 있다.
+이 연재에서 본 내용이다. Apple 기기에는 관리 기능이 운영체제에 내장돼 있어서 별도 관리 앱을 깔지 않는다. 서버는 [APNs로 기기를 깨우고]({{ '/ios/mdm/enrollment/' | relative_url }}#통신-흐름-깨우고-가져간다), 기기가 서버에 접속해 plist 형식의 명령을 가져간다. 최근에는 원하는 상태를 선언하는 [DDM]({{ '/ios/mdm/ddm/' | relative_url }})으로 옮겨 가고 있다.
 
 Apple의 배포 안내서는 "한 기기에는 한 번에 하나의 등록 프로파일만 있을 수 있다"고 적는다.
 
@@ -202,12 +202,12 @@ NIST SP 800-124 Rev. 2와 Intune 문서가 공통으로 드는 기능을 묶으�
 
 | 기능 | 하는 일 | Apple 쪽에서 본 글 |
 | --- | --- | --- |
-| 등록 | 기기를 관리 서버에 연결한다. 회사 기기는 자동으로, 개인 기기는 사용자가 직접 | [2편]({{ '/ios/mdm/enrollment/' | relative_url }}) |
-| 구성·정책 | Wi-Fi, VPN, 인증서, 암호 규칙, 기능 제한을 넣는다 | [3편]({{ '/ios/mdm/profiles/' | relative_url }}) |
-| 원격 명령 | 잠금, 초기화, 정보 조회 | [4편]({{ '/ios/mdm/commands/' | relative_url }}) |
-| 앱 관리 | 앱 배포·삭제, 앱 설정, 업무 앱 데이터 보호 | [5편]({{ '/ios/mdm/apps/' | relative_url }}), [11편]({{ '/ios/mdm/mam/' | relative_url }}) |
-| OS 업데이트 | 버전과 설치 기한을 정한다 | [6편]({{ '/ios/mdm/ddm/' | relative_url }}) |
-| 인벤토리·보고 | 기기 목록, OS 버전, 설치된 앱, 정책 적용 상태 | [4편]({{ '/ios/mdm/commands/' | relative_url }}), [6편]({{ '/ios/mdm/ddm/' | relative_url }}) |
+| 등록 | 기기를 관리 서버에 연결한다. 회사 기기는 자동으로, 개인 기기는 사용자가 직접 | [1편]({{ '/ios/mdm/enrollment/' | relative_url }}) |
+| 구성·정책 | Wi-Fi, VPN, 인증서, 암호 규칙, 기능 제한을 넣는다 | [4편]({{ '/ios/mdm/mdm-policy-profiles/' | relative_url }}) |
+| 원격 명령 | 잠금, 초기화, 정보 조회 | [2편]({{ '/ios/mdm/commands/' | relative_url }}) |
+| 앱 관리 | 앱 배포·삭제, 앱 설정, 업무 앱 데이터 보호 | [7편]({{ '/ios/mdm/mam/' | relative_url }}) |
+| OS 업데이트 | 버전과 설치 기한을 정한다 | [3편]({{ '/ios/mdm/ddm/' | relative_url }}) |
+| 인벤토리·보고 | 기기 목록, OS 버전, 설치된 앱, 정책 적용 상태 | [2편]({{ '/ios/mdm/commands/' | relative_url }}), [3편]({{ '/ios/mdm/ddm/' | relative_url }}) |
 | 규정 준수와 조치 | 규칙에 맞는지 판정하고, 어긋나면 알림·잠금·회수 | 아래 |
 | ID·접근 제어 연동 | 준수 결과를 로그인 시스템에 넘겨 접근을 허용·차단 | 아래 |
 
@@ -281,7 +281,7 @@ Windows에서는 등록할 때 고르는 메뉴에 따라 결과가 크게 갈�
 ### UEM을 고를 때
 
 {: .tip }
-**실무에서는** 기능 목록보다 "우리 기기 비율에서 가장 많은 플랫폼의 새 OS 기능을 얼마나 빨리 지원하는가"를 먼저 본다. 이유: UEM은 운영체제의 관리 통로를 빌려 쓰므로, 운영체제가 새 관리 기능(예: Apple의 새 DDM 선언)을 내놓아도 UEM 콘솔이 그 기능을 화면에 올려 주기 전에는 쓸 수 없다. 6편에서 본 것처럼 Apple은 일부 기존 MDM 기능을 DDM으로 옮기고 있어서, 지원이 늦으면 바뀐 방식으로 갈아타는 시점도 늦어진다.
+**실무에서는** 기능 목록보다 "우리 기기 비율에서 가장 많은 플랫폼의 새 OS 기능을 얼마나 빨리 지원하는가"를 먼저 본다. 이유: UEM은 운영체제의 관리 통로를 빌려 쓰므로, 운영체제가 새 관리 기능(예: Apple의 새 DDM 선언)을 내놓아도 UEM 콘솔이 그 기능을 화면에 올려 주기 전에는 쓸 수 없다. 3편에서 본 것처럼 Apple은 일부 기존 MDM 기능을 DDM으로 옮기고 있어서, 지원이 늦으면 바뀐 방식으로 갈아타는 시점도 늦어진다.
 
 **실무에서는** 규정 준수 결과를 우리가 쓰는 ID 서비스(로그인 시스템)에 넘길 수 있는지를 꼭 확인한다. 이유: 위에서 본 것처럼 UEM의 큰 가치는 "준수 기기만 접근"인데, 이 연결이 없으면 UEM은 설정 배포 도구에 그친다.
 
@@ -320,7 +320,7 @@ Windows 쪽은 출발점이 공식으로 나와 있다. Microsoft는 BitLocker, 
 
 ## 다음 편 예고
 
-[11편]({{ '/ios/mdm/mam/' | relative_url }})에서는 기기를 등록하지 않고 업무 앱만 관리하는 MAM을 자세히 본다. 앱 보호 정책이 앱 안의 데이터를 어떻게 지키는지, Apple의 관리형 앱과는 무엇이 다른지 다룬다.
+[7편]({{ '/ios/mdm/mam/' | relative_url }})에서는 기기를 등록하지 않고 업무 앱만 관리하는 MAM을 자세히 본다. 앱 보호 정책이 앱 안의 데이터를 어떻게 지키는지, Apple의 관리형 앱과는 무엇이 다른지 다룬다.
 
 ## 참고
 

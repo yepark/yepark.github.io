@@ -18,7 +18,7 @@ Swift에서 오래 걸리는 일을 멈추지 않고 기다리고, 여러 작업
 
 ## 어디서부터 읽을까
 
-- **GCD를 써 본 적이 있다면** [GCD와 DispatchQueue](/swift/concurrency/gcd-queue-basics/)에서 큐의 두 질문(기다리는가, 한 번에 하나인가)을 정리하고 시작한다. GCD가 처음이면 [실행 모델](/swift/concurrency/why-concurrency/)부터 읽는다.
+- **GCD를 써 본 적이 있다면** [GCD와 DispatchQueue](/swift/concurrency/gcd-queue-basics/)에서 큐의 두 질문(기다리는가, 한 번에 하나인가)을 정리하고 시작한다. GCD가 처음이면 [실행 모델과 async/await](/swift/concurrency/async-await/)부터 읽는다.
 - **화면에 서버 데이터를 보여 주는 것이 목표라면** [async와 await](/swift/concurrency/async-await/)를 읽고 [MainActor](/swift/concurrency/main-actor/)로 넘어가는 것이 가장 짧은 길이다.
 - **검색창처럼 앞의 작업을 버려야 한다면** [Task 취소](/swift/concurrency/task-cancellation/)를, **여러 요청을 한꺼번에 보내야 한다면** [`async let`과 TaskGroup](/swift/concurrency/parallel-work/)을 본다.
 - **Swift 6으로 올렸더니 오류가 쏟아진다면** [actor](/swift/concurrency/actor/)와 [MainActor](/swift/concurrency/main-actor/)를 확인한 뒤 [Sendable](/swift/concurrency/sendable-swift-6/)을 읽는다.

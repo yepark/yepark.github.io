@@ -1,17 +1,19 @@
 ---
 title: "MDM 프로파일과 정책 프로파일"
-description: "기기를 MDM 서버에 묶는 com.apple.mdm 페이로드의 키(ServerURL, Topic, AccessRights 비트, ServerCapabilities, 피닝)와 바꿀 수 없는 값, 그리고 암호 정책·제한 프로파일의 키와 감독·사용자 등록 조건을 Apple 공식 스키마로 검사한 Python 예제로 설명합니다."
+description: "Apple 구성 프로파일(.mobileconfig)의 구조와 주요 페이로드, 식별자 규칙, 설치·교체·제거 동작, 서명과 민감 정보 처리, 그리고 기기를 MDM 서버에 묶는 com.apple.mdm 페이로드의 키(ServerURL, Topic, AccessRights 비트, ServerCapabilities, 피닝)와 바꿀 수 없는 값, 암호 정책·제한 프로파일의 키와 감독·사용자 등록 조건을 Apple 공식 스키마로 검사한 Python 예제로 설명합니다."
 parent: Apple MDM
 grand_parent: iOS
 nav_order: 8
 permalink: /ios/mdm/mdm-policy-profiles/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-24
+last_modified_date: 2026-12-24
 seo:
   type: BlogPosting
 tags: [iOS, MDM, Configuration-Profile, Passcode, Restrictions]
+redirect_from:
+  - /ios/mdm/profiles/
 ---
 
 # MDM 프로파일과 정책 프로파일
@@ -25,12 +27,13 @@ tags: [iOS, MDM, Configuration-Profile, Passcode, Restrictions]
 - **정책 프로파일**: "암호는 6자리 이상", "회사 문서는 개인 앱으로 못 보낸다" 같은 규칙집이다.
 {: .card-grid}
 
-계약서가 먼저 있어야 규칙집을 보낼 수 있고, 계약서를 찢으면 그 계약으로 받은 규칙집도 함께 사라진다. 이 글은 이 두 가지를 키 하나하나까지 살펴본다. 프로파일의 일반 구조, 공통 키, 설치·제거 명령, 서명은 [3편]({{ '/ios/mdm/profiles/' | relative_url }})에서 다뤘으므로 여기서는 반복하지 않는다.
+계약서가 먼저 있어야 규칙집을 보낼 수 있고, 계약서를 찢으면 그 계약으로 받은 규칙집도 함께 사라진다. 이 글은 이 두 가지를 키 하나하나까지 살펴본다. 프로파일의 일반 구조, 공통 키, 설치·제거 명령, 서명은 이 글 앞부분에서 먼저 정리한다.
 
 {: .note }
 이 글의 키 이름, 타입, 범위, 지원 OS 버전, 감독 여부는 Apple이 공개한 스키마 저장소 [apple/device-management](https://github.com/apple/device-management)의 `release` 브랜치(커밋 `9e7fdbe`, 2026-10-26, README 기준 iOS 27.2에 대응)의 YAML 파일을 직접 읽어 확인했다. 예제 프로파일은 실제 기기에 설치해 보지 않았다. 기기 동작에 대한 설명은 Apple 문서에 적힌 내용이다.
 
 ## 먼저 결과부터: 프로파일 네 개
+
 
 이 글의 예제 스크립트는 프로파일 네 개와 DDM 선언 하나를 만든다.
 
@@ -60,7 +63,88 @@ out/supervised.mobileconfig: OK
 
 마지막 네 줄은 macOS의 `plutil -lint`가 plist 형식을 검사한 결과다. 형식 검사만으로는 키 이름 오타를 잡지 못하므로, 스크립트에 Apple 스키마로 키를 검사하는 기능도 넣었다. 검사 결과는 각 절에서 보여 준다.
 
+## 구조: 바깥 상자와 페이로드
+
+
+프로파일은 바깥 상자(`Configuration`) 안에 설정 단위인 **페이로드(payload)**를 여러 개 담는 구조다.
+
+```text
+Configuration (프로파일 전체)
+ ├─ PayloadIdentifier: com.example.office
+ ├─ PayloadUUID, PayloadDisplayName ...
+ └─ PayloadContent
+     ├─ com.apple.wifi.managed          (Wi-Fi)
+     ├─ com.apple.applicationaccess     (제한)
+     └─ com.apple.mobiledevice.passwordpolicy (암호 정책)
+```
+
+모든 페이로드는 공통 키 네 개를 가진다.
+
+| 키 | 뜻 | 규칙 |
+| --- | --- | --- |
+| `PayloadType` | 페이로드 종류 | Apple이 정한 값 |
+| `PayloadIdentifier` | 사람이 읽는 식별자 | 역도메인 형식. 같은 식별자의 프로파일을 다시 설치하면 **교체**된다 |
+| `PayloadUUID` | 고유 식별자 | 내용을 바꿀 때마다 새로 만드는 것이 안전하다 |
+| `PayloadVersion` | 형식 버전 | 보통 `1` |
+
+`PayloadIdentifier`가 같으면 기기는 "같은 프로파일의 새 버전"으로 보고 이전 것을 지운 뒤 새것을 설치한다. 식별자를 바꾸면 이전 프로파일이 남은 채로 하나 더 설치돼 설정이 겹친다. 서버는 프로파일마다 식별자를 고정해 두고 내용만 바꿔 보내는 방식으로 관리한다.
+
+기기가 프로파일을 받았을 때 따라가는 판단은 이렇다.
+
+1. **프로파일 수신** 서버가 보낸 프로파일의 `PayloadIdentifier`를 확인한다
+2. **같은 식별자의 프로파일이 이미 있나?**
+   - 예: 같은 프로파일의 새 버전으로 보고 이전 것을 지운다
+   - 아니오: 식별자가 다르면 이전 프로파일이 남은 채로 하나 더 설치돼 설정이 겹친다
+3. **설치** 새 프로파일이 설치된다
+{: .logic-flow data-title="PayloadIdentifier에 따른 교체와 추가"}
+
+## 자주 쓰는 페이로드
+
+
+| 페이로드 | `PayloadType` | 하는 일 |
+| --- | --- | --- |
+| Wi-Fi | `com.apple.wifi.managed` | SSID, 암호, 802.1X 기업 인증 |
+| VPN | `com.apple.vpn.managed` | IKEv2 등 VPN 설정, 앱별 VPN |
+| 루트 인증서 | `com.apple.security.root` | 사내 CA 인증서 신뢰 |
+| PKCS #12 | `com.apple.security.pkcs12` | 개인 키와 인증서 묶음 설치 |
+| SCEP / ACME | `com.apple.security.scep` / `.acme` | 기기가 키를 만들고 인증서를 발급받음 |
+| 암호 정책 | `com.apple.mobiledevice.passwordpolicy` | 길이, 복잡도, 실패 횟수 |
+| 제한 | `com.apple.applicationaccess` | 카메라, 스크린샷, 앱 설치, AirDrop 등 |
+| 메일 / Exchange | `com.apple.mail.managed` / `com.apple.eas.account` | 업무 메일 계정 |
+| 웹 콘텐츠 필터 | `com.apple.webcontent-filter` | 유해 사이트 차단 |
+| 관리형 도메인 | `com.apple.domains` | 이 도메인에서 받은 파일은 관리형 앱에서만 열게 함 |
+| 알림 | `com.apple.notificationsettings` | 앱별 알림 허용·스타일 |
+| 등록 | `com.apple.mdm` | MDM 등록 ([1편]({{ '/ios/mdm/enrollment/' | relative_url }})) |
+
+## MDM으로 설치하고 지우기
+
+
+MDM 서버는 프로파일을 명령으로 보낸다.
+
+| 명령 | 하는 일 |
+| --- | --- |
+| `InstallProfile` | 프로파일 데이터(`Payload` 키에 바이트로)를 보내 설치 |
+| `RemoveProfile` | `Identifier`로 지정한 프로파일 제거 |
+| `ProfileList` | 설치된 프로파일 목록 조회 |
+
+MDM으로 설치한 프로파일은 MDM으로만 지울 수 있고, 관리 프로파일(등록 프로파일)이 제거되면 그 MDM이 설치한 프로파일도 함께 사라진다. 사용자가 직접 설치한 프로파일과 MDM이 설치한 프로파일은 별개로 취급된다.
+
+## 서명과 민감 정보
+
+
+프로파일에는 Wi-Fi 암호나 인증서 개인 키 같은 민감한 값이 들어갈 수 있다. 세 가지를 지킨다.
+
+1. **서명**: 프로파일 전체를 [CMS(PKCS #7)]({{ '/pki/pkcs7/' | relative_url }})로 서명하면 설치 화면에 서명자가 표시되고, 전송 중 변조를 막을 수 있다. 수동 배포하는 프로파일은 반드시 서명한다.
+2. **암호화**: 기기별로 보내는 프로파일은 그 기기의 ID 인증서로 페이로드를 암호화할 수 있다. 그 기기만 열 수 있다.
+3. **개인 키를 직접 넣지 않기**: PKCS #12로 개인 키를 넣는 대신 SCEP·ACME 페이로드로 기기가 직접 키를 만들게 하면, 서버와 전송 경로에 개인 키가 존재하지 않는다.
+
+## 프로파일 방식의 한계
+
+
+프로파일은 "설치한 순간의 설정"을 넣는 방식이다. 설정이 지금도 제대로 적용돼 있는지 알려면 서버가 `ProfileList` 같은 명령으로 주기적으로 물어봐야 하고, 여러 조건(예: "OS 17 이상이고 이 앱이 깔린 기기에만")을 조합하려면 서버가 직접 판단해 보내고 지워야 한다. 기기 수만 대에서 이런 폴링은 부담이 크다. 이 한계를 줄이려고 나온 것이 [DDM]({{ '/ios/mdm/ddm/' | relative_url }})이다. DDM에서도 기존 프로파일을 그대로 쓸 수 있는 "레거시 프로파일 구성"이 있어 단계적으로 옮길 수 있다.
+
 ## MDM 프로파일: 기기와 서버의 계약서
+
 
 ### 무엇을 하나
 
@@ -200,7 +284,7 @@ Apple 스키마 `mdm/profiles/com.apple.mdm.yaml`에 정의된 iOS 키를 정리
 {: .question }
 처음에 `AccessRights`를 최소로 잡았다가 나중에 초기화(8) 권한이 필요해지면 어떻게 될까? 스키마에 따르면 업데이트로 권한을 추가할 수 없다. 그러니 처음 등록할 때 필요한 권한을 정해 두어야 한다.
 
-사용자 등록에서는 이 키가 `mode: ignored`다. 기기가 이 값을 보지 않는다. 사용자 등록에서 서버가 할 수 있는 일은 운영체제가 따로 정한다([2편]({{ '/ios/mdm/enrollment/' | relative_url }}#4-사용자-등록-개인-기기byod)).
+사용자 등록에서는 이 키가 `mode: ignored`다. 기기가 이 값을 보지 않는다. 사용자 등록에서 서버가 할 수 있는 일은 운영체제가 따로 정한다([1편]({{ '/ios/mdm/enrollment/' | relative_url }}#4-사용자-등록-개인-기기byod)).
 
 ### ServerCapabilities: 서버가 할 줄 아는 것
 
@@ -212,14 +296,14 @@ Apple 스키마 `mdm/profiles/com.apple.mdm.yaml`에 정의된 iOS 키를 정리
 | `com.apple.mdm.bootstraptoken` | 서버가 부트스트랩 토큰 보관(escrow)을 지원한다. 이 값이 있어야 기기가 부트스트랩 토큰을 만들어 서버에 보낸다. iOS 26+, macOS 11+, visionOS 26+ |
 | `com.apple.mdm.token` | 서버가 `Get-Token` 체크인 메시지를 지원한다 |
 
-DDM을 쓸 수 있다는 표시는 이 목록에 없다. DDM은 `DeclarativeManagement` 명령으로 켠다([6편]({{ '/ios/mdm/ddm/' | relative_url }})).
+DDM을 쓸 수 있다는 표시는 이 목록에 없다. DDM은 `DeclarativeManagement` 명령으로 켠다([3편]({{ '/ios/mdm/ddm/' | relative_url }})).
 
 {: .warning }
 업데이트 때 `com.apple.mdm.per-user-connections`를 넣거나 빼면 오류이고 업데이트가 거부된다. 나중에 Shared iPad를 관리할 계획이 있다면 처음부터 넣어 둔다.
 
 ### 업데이트할 때 바꿀 수 없는 값
 
-MDM 프로파일도 같은 `PayloadIdentifier`로 다시 보내면 교체된다. 기기 ID 인증서를 갱신할 때 이렇게 한다([7편]({{ '/ios/mdm/operations/' | relative_url }})). 그런데 스키마에는 "업데이트 때 바뀌면 오류이고 거부된다"는 메모가 붙은 키가 있다.
+MDM 프로파일도 같은 `PayloadIdentifier`로 다시 보내면 교체된다. 기기 ID 인증서를 갱신할 때 이렇게 한다([기기 ID 인증서 갱신]({{ '/ios/mdm/apply/' | relative_url }}#기기-id-인증서-갱신)). 그런데 스키마에는 "업데이트 때 바뀌면 오류이고 거부된다"는 메모가 붙은 키가 있다.
 
 | 키 | 업데이트 때 규칙 |
 | --- | --- |
@@ -255,7 +339,7 @@ MDM 프로파일 업데이트 한 번을 이 규칙에 비춰 보면 이렇다.
 | ACME | `com.apple.security.acme` | 16.0+ | `DirectoryURL`, `ClientIdentifier`, `KeySize`, `KeyType`, `HardwareBound`, `Subject` | 기기 |
 | PKCS #12 | `com.apple.security.pkcs12` | 4.0+ | `PayloadContent` (데이터) | 서버 |
 
-SCEP는 키 값들을 `PayloadContent` 사전 안에 넣고, ACME는 페이로드에 바로 넣는다는 점이 다르다. 예제는 [2편]({{ '/ios/mdm/enrollment/' | relative_url }})과 같은 SCEP를 썼다. PKCS #12는 서버가 만든 개인 키가 파일에 담겨 전송되므로, 기기가 키를 직접 만드는 SCEP나 ACME를 쓰는 것이 낫다는 점은 [3편]({{ '/ios/mdm/profiles/' | relative_url }}#서명과-민감-정보)에서 설명했다.
+SCEP는 키 값들을 `PayloadContent` 사전 안에 넣고, ACME는 페이로드에 바로 넣는다는 점이 다르다. 예제는 [1편]({{ '/ios/mdm/enrollment/' | relative_url }})과 같은 SCEP를 썼다. PKCS #12는 서버가 만든 개인 키가 파일에 담겨 전송되므로, 기기가 키를 직접 만드는 SCEP나 ACME를 쓰는 것이 낫다는 점은 [앞의 서명과 민감 정보](#서명과-민감-정보)에서 설명했다.
 
 ### 스키마로 검사한 결과
 
@@ -265,6 +349,7 @@ SCEP는 키 값들을 `PayloadContent` 사전 안에 넣고, ACME는 페이로�
 $ python3 make_policy_profiles.py ~/device-management
 ...
 ## enroll.mobileconfig
+
 - com.apple.security.root (iOS 4.0, multiple=True)
   PayloadCertificateFileName  <string>  iOS 4.0  sup=False UE=allowed dep=-
   PayloadContent              <data>    iOS 4.0  sup=False UE=allowed dep=-
@@ -296,7 +381,7 @@ Apple Platform Deployment 가이드의 "Intro to device management" 페이지는
 
 같은 페이지에 "Removing the enrollment profile also removes associated configurations and legacy configuration profiles."라는 문장도 있다. 즉 계약서(MDM 프로파일)를 찢으면 그 계약으로 받은 정책 프로파일, DDM 구성, 관리형 앱이 함께 사라진다. `CheckOutWhenRemoved`가 `true`면 기기가 이때 서버에 `CheckOut`을 보내려고 **시도**하므로, 서버는 그 기기를 "관리 해제됨"으로 표시할 수 있다. "시도"이므로 네트워크가 끊겨 있으면 서버가 이 메시지를 받지 못할 수 있다.
 
-ADE로 등록한 기기는 사용자가 등록 프로파일을 지울 수 있게 할지, 관리 서비스만 지울 수 있게 할지 고를 수 있다고 같은 페이지에 적혀 있다. 이 선택이 [2편]({{ '/ios/mdm/enrollment/' | relative_url }}#dep-api)의 `is_mdm_removable`이다.
+ADE로 등록한 기기는 사용자가 등록 프로파일을 지울 수 있게 할지, 관리 서비스만 지울 수 있게 할지 고를 수 있다고 같은 페이지에 적혀 있다. 이 선택이 [1편]({{ '/ios/mdm/enrollment/' | relative_url }}#dep-api)의 `is_mdm_removable`이다.
 
 ### 등록 방식에 따라 무엇이 달라지나
 
@@ -308,11 +393,12 @@ ADE로 등록한 기기는 사용자가 등록 프로파일을 지울 수 있게
 | `EnrollmentMode` | 쓰지 않음 | 쓰지 않음 | `ADDE` | `BYOD` |
 | `AssignedManagedAppleID` | 쓰지 않음 | 쓰지 않음 | 필수 | 필수 |
 | `RequiredAppIDForMDM` | 무시됨 | 무시됨 | 사용 가능 | 사용 가능 |
-| 감독 모드 | 아니오 | 예 ([4편]({{ '/ios/mdm/commands/' | relative_url }})) | 아니오 | 아니오 |
+| 감독 모드 | 아니오 | 예 ([2편]({{ '/ios/mdm/commands/' | relative_url }})) | 아니오 | 아니오 |
 
 `ADDE`는 Account-Driven Device Enrollment(계정 기반 기기 등록)의 줄임말이다. 감독 여부는 등록 방식이 정하고, 감독 여부가 다음 절의 제한 키 중 어떤 것이 적용되는지를 정한다.
 
 ## 정책 프로파일 1: 암호 정책
+
 
 ### 키와 범위
 
@@ -351,6 +437,7 @@ PASSCODE = {
 
 ```text
 ## passcode.mobileconfig
+
 - com.apple.mobiledevice.passwordpolicy (iOS 4.0, multiple=True)
   forcePIN           <boolean>  iOS 4.0  sup=False UE=ignored dep=27.0
   allowSimple        <boolean>  iOS 4.0  sup=False UE=ignored dep=27.0
@@ -369,6 +456,7 @@ PASSCODE = {
 이 페이로드는 Shared iPad에서는 `forbidden`(설치 불가)이다.
 
 ## 정책 프로파일 2: 제한
+
 
 ### 제한 키를 목적별로 묶어 보기
 
@@ -395,7 +483,7 @@ PASSCODE = {
 | `allowCloudDocumentSync` | 5.0+ | **예** (iOS 13+) | 불가 | `false`: iCloud 문서·키값 동기화를 끈다 |
 | `forceEncryptedBackup` | 4.0+ | 아니오 | 가능 | `true`: 모든 백업을 암호화한다 |
 
-**관리형 앱(managed app)**은 MDM이 설치한 앱이다([5편]({{ '/ios/mdm/apps/' | relative_url }})). `allowOpenFromManagedToUnmanaged`는 회사 서류함과 개인 서류함 사이에 벽을 세우는 것과 같다. 회사 메일의 첨부 파일을 개인 클라우드 앱으로 넘기지 못한다.
+**관리형 앱(managed app)**은 MDM이 설치한 앱이다([앱 설치]({{ '/ios/mdm/mam/' | relative_url }}#설치-installapplication)). `allowOpenFromManagedToUnmanaged`는 회사 서류함과 개인 서류함 사이에 벽을 세우는 것과 같다. 회사 메일의 첨부 파일을 개인 클라우드 앱으로 넘기지 못한다.
 
 **기기 기능**: 회사 기기에서 쓰지 않을 기능을 끈다.
 
@@ -444,6 +532,7 @@ PASSCODE = {
 
 ```text
 ## dlp.mobileconfig
+
 - com.apple.applicationaccess (iOS 4.0, multiple=True)
   allowOpenFromManagedToUnmanaged <boolean> iOS 7.0  sup=False UE=allowed   dep=-
   requireManagedPasteboard        <boolean> iOS 15.0 sup=False UE=allowed   dep=-
@@ -452,6 +541,7 @@ PASSCODE = {
   allowUntrustedTLSPrompt         <boolean> iOS 5.0  sup=False UE=forbidden dep=-
 
 ## supervised.mobileconfig
+
 - com.apple.applicationaccess (iOS 4.0, multiple=True)
   allowAirDrop                    <boolean> iOS 7.0  sup=True  UE=forbidden dep=-
   allowEraseContentAndSettings    <boolean> iOS 8.0  sup=True  UE=forbidden dep=-
@@ -474,7 +564,7 @@ PASSCODE = {
 
 ### 기기는 실수를 알려 주지 않는다
 
-[3편]({{ '/ios/mdm/profiles/' | relative_url }})에서 말했듯 키 이름이 틀리면 기기는 대부분 조용히 무시한다. 그래서 스크립트에 일부러 틀린 값을 넣어 검사기가 잡는지 확인했다.
+앞에서 말했듯 키 이름이 틀리면 기기는 대부분 조용히 무시한다. 그래서 스크립트에 일부러 틀린 값을 넣어 검사기가 잡는지 확인했다.
 
 ```python
 bad = {
@@ -488,6 +578,7 @@ bad = {
 
 ```text
 ## 틀린 예제 검사
+
   com.apple.applicationaccess: 스키마에 없는 키 allowScreenshot
   com.apple.mobiledevice.passwordpolicy.minLength=20: 범위 {'min': 0, 'max': 16}
   com.apple.mobiledevice.passwordpolicy.maxInactivity: <integer> 아님
@@ -497,7 +588,8 @@ bad = {
 
 ## DDM으로 같은 정책 쓰기
 
-[6편]({{ '/ios/mdm/ddm/' | relative_url }})의 DDM에는 암호 정책 구성 `com.apple.configuration.passcode.settings`가 있다. 스키마 기준 iOS 15.0부터 쓸 수 있고, 감독·기기·사용자·로컬 등록 모두에서 허용된다. 스크립트는 위의 암호 정책을 이 선언으로 옮겨 적는다.
+
+[3편]({{ '/ios/mdm/ddm/' | relative_url }})의 DDM에는 암호 정책 구성 `com.apple.configuration.passcode.settings`가 있다. 스키마 기준 iOS 15.0부터 쓸 수 있고, 감독·기기·사용자·로컬 등록 모두에서 허용된다. 스크립트는 위의 암호 정책을 이 선언으로 옮겨 적는다.
 
 ```json
 {
@@ -534,6 +626,7 @@ DDM 쪽의 큰 차이는 **합치는 규칙이 키마다 적혀 있다**는 점�
 
 ```text
 ## com.apple.configuration.passcode.settings (iOS 15.0, apply=combined)
+
   RequirePasscode              combine=boolean-or
   MinimumLength                combine=number-max
   MaximumFailedAttempts        combine=number-min
@@ -554,13 +647,14 @@ Apple의 방향은 스키마에 이렇게 나타나 있다.
 
 ## 실무에서는
 
+
 여기부터는 Apple 문서가 아니라 글쓴이의 판단이다. 이유를 함께 적는다.
 
 {: .tip }
 **목적별로 프로파일을 나눈다.** 예제처럼 암호, 데이터 유출 방지, 회사 기기 제한을 따로 둔다. 이유는 세 가지다. (1) 하나를 고쳐도 다른 정책은 다시 설치되지 않는다. (2) 개인 기기에는 `passcode`와 `dlp`만, 회사 기기에는 셋 다 보내는 식으로 대상별로 조합할 수 있다. (3) 같은 제한 키를 두 페이로드에서 관리하지 말라는 Apple의 경고를 지키기 쉽다. 키마다 "주인 프로파일"이 하나씩 정해지기 때문이다.
 
 {: .tip }
-**`PayloadIdentifier`는 고정하고, `PayloadUUID`는 내용에서 만든다.** 식별자가 같아야 교체로 처리된다([3편]({{ '/ios/mdm/profiles/' | relative_url }})). 예제의 `stable_uuid()`는 식별자와 내용의 SHA-256 해시로 UUIDv5를 만든다. 같은 내용이면 몇 번을 다시 만들어도 같은 UUID가, 값이 하나라도 바뀌면 새 UUID가 나온다. 서버가 "이 기기에 설치된 UUID"와 비교만 해도 다시 보낼지 판단할 수 있다.
+**`PayloadIdentifier`는 고정하고, `PayloadUUID`는 내용에서 만든다.** 식별자가 같아야 교체로 처리된다([구조: 바깥 상자와 페이로드](#구조-바깥-상자와-페이로드)). 예제의 `stable_uuid()`는 식별자와 내용의 SHA-256 해시로 UUIDv5를 만든다. 같은 내용이면 몇 번을 다시 만들어도 같은 UUID가, 값이 하나라도 바뀌면 새 UUID가 나온다. 서버가 "이 기기에 설치된 UUID"와 비교만 해도 다시 보낼지 판단할 수 있다.
 
 직접 확인한 결과다.
 
@@ -579,7 +673,7 @@ Apple의 방향은 스키마에 이렇게 나타나 있다.
 **테스트 기기는 감독 상태로 하나, 비감독으로 하나, 사용자 등록으로 하나 둔다.** 같은 제한 프로파일이 세 종류 기기에서 다르게 적용되기 때문이다. 이 글의 표는 스키마를 읽은 것이고, 이 글을 쓰면서 실제 기기로 확인하지는 않았다. 새 OS가 나오면 deprecated 표시가 바뀌므로 스키마 저장소의 `CHANGES.md`도 함께 본다.
 
 {: .tip }
-**설치 뒤에는 명령으로 확인한다.** 보낸 것과 기기에 있는 것이 같은지는 [4편]({{ '/ios/mdm/commands/' | relative_url }})의 조회 명령으로 본다.
+**설치 뒤에는 명령으로 확인한다.** 보낸 것과 기기에 있는 것이 같은지는 [2편]({{ '/ios/mdm/commands/' | relative_url }})의 조회 명령으로 본다.
 
 | 명령 | 확인할 것 (스키마의 응답 키) |
 | --- | --- |
@@ -591,6 +685,7 @@ Apple의 방향은 스키마에 이렇게 나타나 있다.
 
 ## 정리
 
+
 - MDM 프로파일의 `com.apple.mdm` 페이로드는 서버 주소(`ServerURL`), 푸시 토픽(`Topic`), 기기 ID(`IdentityCertificateUUID`) 세 가지가 필수이고, 기기에 하나만 설치된다.
 - `AccessRights`는 13개 권한의 비트 합(전부 8191)이다. 업데이트로 권한을 추가할 수 없고, 사용자 등록에서는 무시된다.
 - `ServerURL`, `CheckInURL`, `Topic` 등은 업데이트로 바꿀 수 없다. 바꾸려면 다시 등록해야 한다.
@@ -599,13 +694,20 @@ Apple의 방향은 스키마에 이렇게 나타나 있다.
 - 제한 키 172개 중 117개는 감독 전용이고, 사용자 등록에서 쓸 수 있는 것은 26개다. 같은 제한 키를 여러 페이로드에서 관리하지 않는다.
 - DDM 암호 구성은 키마다 합치는 규칙(`number-max`, `number-min`, `boolean-or`)이 정해져 있다.
 - 목적별로 프로파일을 나누고, 식별자는 고정하고, 스키마로 키를 검사하고, `ProfileList`·`SecurityInfo`로 결과를 확인한다.
+- 구성 프로파일은 설정 페이로드 여러 개를 담은 plist XML 파일(`.mobileconfig`)이다.
+- `PayloadIdentifier`가 같으면 교체, 다르면 추가로 설치된다. 서버는 식별자를 고정해 관리한다.
+- 같은 제한 페이로드라도 감독 모드에서만 적용되는 키가 있다.
+- MDM으로 설치한 프로파일은 MDM으로만 지울 수 있고, 관리 해제 시 함께 제거된다.
+- 민감한 값은 서명·암호화하고, 개인 키는 SCEP·ACME로 기기에서 만들게 한다.
 {: .summary}
 
 ## 다음 편 예고
 
+
 다음 편에서는 기기와 앱 라이선스, 관리형 Apple 계정을 한곳에서 다루는 Apple Business Manager와 Apple School Manager를 살펴본다.
 
 ## 실습 소스
+
 
 - [make_policy_profiles.py]({{ '/assets/examples/ios/mdm/make_policy_profiles.py' | relative_url }}): MDM 프로파일, 암호·제한 프로파일, DDM 암호 선언을 만들고 `plutil -lint`로 검사한다. Apple 스키마 폴더를 인자로 주면 PyYAML로 키 이름·타입·범위·지원 OS·감독 여부를 검사한다
 
@@ -621,6 +723,7 @@ venv/bin/python make_policy_profiles.py device-management
 
 ## 참고
 
+
 - [apple/device-management (GitHub)](https://github.com/apple/device-management): `mdm/profiles/com.apple.mdm.yaml`, `com.apple.mobiledevice.passwordpolicy.yaml`, `com.apple.applicationaccess.yaml`, `declarative/declarations/configurations/passcode.settings.yaml`, `mdm/commands/profile.list.yaml`, `information.security.yaml`
 - [Apple Developer: MDM](https://developer.apple.com/documentation/devicemanagement/mdm)
 - [Apple Developer: Passcode](https://developer.apple.com/documentation/devicemanagement/passcode)
@@ -629,3 +732,6 @@ venv/bin/python make_policy_profiles.py device-management
 - [Apple Platform Deployment: Restrictions for iPhone and iPad](https://support.apple.com/guide/deployment/restrictions-for-iphone-and-ipad-dep0f7dd3d8/web)
 - [Apple Platform Deployment: Passcode payload settings](https://support.apple.com/guide/deployment/passcode-payload-settings-dep4d6a472a/web)
 - [Apple Platform Deployment: User Enrollment and device management](https://support.apple.com/guide/deployment/user-enrollment-and-device-management-dep23db2037d/web)
+- [Apple Developer: Configuring multiple devices using profiles](https://developer.apple.com/documentation/devicemanagement/configuring-multiple-devices-using-profiles)
+- [Apple Developer: Profile-Specific Payload Keys](https://developer.apple.com/documentation/devicemanagement/profile-specific-payload-keys)
+- [Apple Platform Deployment 가이드](https://support.apple.com/guide/deployment/welcome/web)

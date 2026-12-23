@@ -497,7 +497,7 @@ func loadImage() async throws -> Image {
 
 이제 “기다리는 동안 앱을 멈추지 않는 것”과 “여러 작업을 함께 관리하는 것”이 서로 다른 문제라는 기반이 생겼다. 다음 편에서는 콜백과 GCD 중심 코드가 Swift의 `async`/`await`, Task, actor로 어떻게 바뀌었는지 살펴본다.
 
-→ [Swift Concurrency 실행 모델]({{ '/swift/concurrency/why-concurrency/' | relative_url }})
+→ [Swift Concurrency 실행 모델]({{ '/swift/concurrency/async-await/' | relative_url }})
 
 ## 참고
 

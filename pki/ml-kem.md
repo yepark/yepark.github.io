@@ -1,17 +1,19 @@
 ---
-title: "ML-KEM 직접 돌려 보기: 크기, 암묵적 거부, HKDF 연결"
-description: "cryptography 50.0.1로 ML-KEM-768·1024를 실행해 키와 암호문 크기를 재고, 암호문을 변조해도 예외 없이 다른 공유 비밀이 나오는 암묵적 거부와 HKDF·AES-GCM으로 이어 쓰는 방법을 확인합니다."
+title: "PQC와 ML-KEM 직접 돌려 보기: 크기, 암묵적 거부, HKDF 연결"
+description: "양자 컴퓨터가 RSA·ECDH에 주는 위협과 NIST 표준화 배경, 격자 암호의 직관을 먼저 보고, cryptography 50.0.1로 ML-KEM-768·1024를 실행해 키와 암호문 크기를 재고, 암호문을 변조해도 예외 없이 다른 공유 비밀이 나오는 암묵적 거부와 HKDF·AES-GCM으로 이어 쓰는 방법을 확인합니다. Apple 플랫폼에서의 PQC와 구현 시 주의할 점도 정리합니다."
 parent: "보안"
 study_group: crypto
-nav_order: 7.1
+nav_order: 7
 permalink: /pki/ml-kem/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-24
+last_modified_date: 2026-12-24
 seo:
   type: BlogPosting
 tags: [PKI, PQC, ML-KEM, FIPS203, KEM, HKDF]
+redirect_from:
+  - /pki/pqc-kyber/
 ---
 
 # ML-KEM 직접 돌려 보기: 크기, 암묵적 거부, HKDF 연결
@@ -19,11 +21,58 @@ tags: [PKI, PQC, ML-KEM, FIPS203, KEM, HKDF]
 
 {% include article-toc.md %}
 
-양자 컴퓨터가 왜 위협인지, 격자 암호가 어떤 직관 위에 서 있는지는 [PQC와 ML-KEM(Kyber)](/pki/pqc-kyber/)에서 다뤘다. 이 글은 그 다음 단계다. ML-KEM을 실제 라이브러리로 돌려서 무엇이 오가고, 몇 바이트이고, 잘못된 입력에는 어떻게 반응하는지 눈으로 확인한다.
+양자 컴퓨터가 왜 위협인지, 격자 암호가 어떤 직관 위에 서 있는지를 먼저 보고, 그다음 단계로 넘어간다. ML-KEM을 실제 라이브러리로 돌려서 무엇이 오가고, 몇 바이트이고, 잘못된 입력에는 어떻게 반응하는지 눈으로 확인한다.
 
 ML-KEM은 NIST가 2024년 8월 13일 최종본으로 발표한 FIPS 203에 정의된 키 캡슐화 방식이다. 예제는 Python의 cryptography 50.0.1로 실행했고, 모든 출력은 실제 실행 결과다.
 
+## 양자 컴퓨터가 위협이 되는 이유
+
+
+쇼어 알고리즘은 1994년에 발표됐다. 양자 컴퓨터가 충분한 큐비트를 갖추면 RSA-2048을 몇 시간 안에 풀 수 있다는 이론적 근거다. 이 글을 쓰는 시점에도 이 규모의 양자 컴퓨터는 존재하지 않지만, 준비하지 않는 것은 위험하다.
+
+**"지금 수집해서 나중에 복호화"(Harvest Now, Decrypt Later)** 전략이 현실적인 위협이다. 공격자가 오늘 암호화된 트래픽을 대량으로 저장해 두고, 양자 컴퓨터가 실용화되는 시점에 과거 데이터를 복호화할 수 있다. 비밀이 10년 이상 유지되어야 하는 데이터는 지금 당장 PQC로 보호해야 한다.
+
+## NIST PQC 표준화 결과
+
+
+NIST가 2024년 확정한 세 가지 표준은 각각 역할이 다르다.
+
+| 표준 이름 | 원래 이름 | 역할 | 기반 수학 |
+| --- | --- | --- | --- |
+| ML-KEM (FIPS 203) | CRYSTALS-Kyber | 키 캡슐화(KEM) | 모듈 격자 (Module-LWE) |
+| ML-DSA (FIPS 204) | CRYSTALS-Dilithium | 전자서명 | 모듈 격자 |
+| SLH-DSA (FIPS 205) | SPHINCS+ | 전자서명 | 해시 함수 |
+{: .compare}
+
+ML-KEM은 키 교환과 암호화에, ML-DSA와 SLH-DSA는 전자서명에 쓰인다. 이 글은 ML-KEM에 집중한다.
+
+## 격자 암호의 직관적 이해
+
+
+ML-KEM의 안전성은 **LWE(Learning With Errors)** 문제에 기반한다. 직관적으로 설명하면 이렇다.
+
+정확한 선형 방정식 시스템은 풀기 쉽다.
+
+```text
+3x + 5y = 23
+7x + 2y = 32
+→ x, y를 쉽게 구할 수 있다.
+```
+
+여기에 **작은 무작위 오차**를 더하면 풀기가 급격히 어려워진다.
+
+```text
+3x + 5y + 오차₁ ≈ 23
+7x + 2y + 오차₂ ≈ 32
+→ 오차의 범위만 알고 x, y는 모른다면 답을 찾기 매우 어렵다.
+```
+
+오차가 있는 상태에서 원래 비밀(x, y)을 복구하는 것이 LWE 문제다. 이 문제는 고전 컴퓨터와 양자 컴퓨터 모두 효율적으로 풀기 어렵다는 것이 현재까지의 분석 결과다.
+
+**Module-LWE**는 LWE의 숫자 하나하나를 다항식으로 바꾸고, 그 다항식들로 작은 행렬을 만든 변형이다. 보안성을 유지하면서 키 크기와 연산 속도를 현실적인 수준으로 줄였다.
+
 ## 키 합의와 키 캡슐화의 차이
+
 
 먼저 용어 두 개를 정리한다.
 
@@ -58,6 +107,7 @@ sequenceDiagram
 
 ## 예제 실행
 
+
 [전체 소스 다운로드](/assets/examples/pki/ml-kem.zip)를 풀고 `ml-kem` 폴더에서 실행한다. Python 3.13.18, cryptography 50.0.1에서 확인했다. 이 cryptography 빌드는 OpenSSL 4.0.2를 내장하고 있어, 시스템 OpenSSL 버전과 상관없이 ML-KEM을 쓸 수 있다.
 
 ```bash
@@ -79,6 +129,7 @@ ML-KEM-512 클래스 있음: False
 FIPS 203은 ML-KEM-512, 768, 1024 세 가지를 정의하지만 cryptography는 768과 1024만 제공한다. cryptography 문서의 ML-KEM 페이지에도 이 두 가지만 나온다. 그래서 아래에서 ML-KEM-512의 크기는 실행 결과가 아니라 FIPS 203 표의 값만 적는다.
 
 ## 키 생성, 캡슐화, 역캡슐화
+
 
 코드의 핵심은 세 줄이다. 보내는 쪽은 받은 바이트로 캡슐화 키를 다시 만든 뒤 캡슐화한다.
 
@@ -118,6 +169,7 @@ ss_receiver = dk.decapsulate(ct)                   # 받는 쪽: 같은 공유 �
 
 ## 크기 비교: 측정값과 FIPS 203 표
 
+
 FIPS 203 표 3의 크기와 이번 실행에서 잰 값을 나란히 놓았다.
 
 | 파라미터 세트 | 보안 범주 | 캡슐화 키 | 역캡슐화 키 (FIPS 203) | 암호문 | 공유 비밀 |
@@ -143,6 +195,7 @@ ML-KEM-768은 X25519보다 약 35배 많은 바이트를 보낸다. 대부분의
 
 ## 개인 키가 64바이트인 이유
 
+
 표에서는 ML-KEM-768의 역캡슐화 키가 2400바이트인데, 실행 결과의 `private_bytes_raw()`는 64바이트였다. 둘 다 맞는 값이다.
 
 FIPS 203의 키 생성은 32바이트 난수 두 개(`d`와 `z`)에서 시작한다. 이 64바이트 시드를 정해진 절차로 펼치면 2400바이트의 역캡슐화 키가 나온다. FIPS 203은 시드를 저장해 두었다가 필요할 때 다시 펼쳐도 된다고 하고, 이때 시드도 역캡슐화 키와 같은 수준으로 보호해야 한다고 적는다. cryptography 문서는 `private_bytes_raw()`와 `private_bytes()`가 64바이트 시드 형태만 돌려주며 펼친 키는 내보내지 않는다고 설명한다.
@@ -161,6 +214,7 @@ PKCS#8 DER 길이: 86 바이트 (시드 64바이트 + ASN.1 머리)
 `from_seed_bytes()`로 시드를 다시 불러오면 공개 키도, 역캡슐화 결과도 원래 키와 같다. 실무에서 신경 쓸 점은 다른 라이브러리와 키를 주고받을 때다. 상대가 2400바이트 펼친 키를 기대하는지, 64바이트 시드를 기대하는지 형식을 맞춰야 한다.
 
 ## 암호문을 변조하면: 암묵적 거부
+
 
 이제 일부러 망가뜨린다. 정상 암호문의 첫 바이트 한 비트를 뒤집어 역캡슐화한다.
 
@@ -194,6 +248,7 @@ ML-KEM-1024 암호문을 768 키에: ValueError
 
 ## 다른 개인 키로 열면
 
+
 잘못된 개인 키로 역캡슐화해도 결과는 같은 모양이다.
 
 ```text
@@ -205,6 +260,7 @@ ML-KEM-1024 암호문을 768 키에: ValueError
 다른 키로 풀면 재암호화 결과가 원래 암호문과 맞지 않으므로 역시 거부용 값이 나온다. 앱 입장에서는 변조된 암호문과 잘못된 키를 역캡슐화 단계에서 구분할 수 없다. 둘 다 "정상처럼 보이는 다른 32바이트"다.
 
 ## 실패는 어디서 드러나는가: HKDF와 AES-GCM
+
 
 FIPS 203은 32바이트 공유 비밀을 대칭 키로 바로 써도 된다고 하면서, 추가로 키를 유도할 때는 승인된 방법으로 하라고 적는다. 실제 프로토콜은 방향별 키, 용도별 키처럼 여러 키가 필요하므로 [HKDF](/pki/hkdf/)로 나누는 것이 보통이다. 예제는 공유 비밀에서 HKDF로 AES-256-GCM 키 하나를 뽑는다.
 
@@ -249,6 +305,7 @@ flowchart LR
 
 ## 속도: 이 실행 환경에서 잰 값
 
+
 마지막으로 연산 하나에 걸리는 시간을 쟀다. 연산마다 500회를 7번 반복하고 그 중앙값을 적었다. 이 글을 쓴 Linux 컨테이너(Intel Xeon 2.10GHz, vCPU 4개)에서 잰 값이고, 같은 컨테이너에서도 실행할 때마다 수십 퍼센트씩 흔들렸다. 다른 기기의 성능을 예측하는 값이 아니라, 같은 조건에서 두 방식의 대략적인 비율을 보는 용도다.
 
 ```text
@@ -270,7 +327,58 @@ X25519 교환: 중앙값 46.2 µs (최소 44.2)
 
 이 환경에서는 키 생성만 X25519보다 느렸고, 캡슐화와 역캡슐화는 X25519와 비슷하거나 빨랐다. 어느 쪽이든 마이크로초 단위라서, 실제 서비스에서는 연산 시간보다 앞에서 본 바이트 크기 증가가 더 먼저 체감될 가능성이 높다.
 
+## RSA·ECDH와의 비교
+
+
+| 항목 | RSA-2048 | ECDH-P256 | ML-KEM-768 |
+| --- | --- | --- | --- |
+| 보안 수준 | 112비트 | 128비트 | 192비트급 (NIST 보안 범주 3) |
+| 공개 키 크기 | 256바이트 | 64바이트 | **1,184바이트** |
+| 암호문 크기 | 256바이트 | 64바이트 | **1,088바이트** |
+| 개인 키 크기 | 1,218바이트 | 32바이트 | **2,400바이트** |
+| 양자 내성 | ❌ | ❌ | ✅ |
+| 기반 가정 | 소인수분해 | 이산 로그 | Module-LWE |
+{: .compare}
+
+키와 암호문이 RSA·ECDH에 비해 훨씬 크다. TLS 핸드셰이크 같은 곳에서 패킷 크기 증가로 이어진다. 이 오버헤드를 감수하더라도 양자 위협을 차단하는 것이 PQC 도입의 판단 기준이다.
+
+{% include viz/bars.html title="공개 키 크기" data="RSA-2048:256|ECDH-P256:64|ML-KEM-768:1184" unit="바이트" note="위 비교표의 값" %}
+
+ML-KEM 뒤의 숫자는 보안 수준을 고르는 파라미터 세트 이름이다. NIST는 대략 AES-128급(ML-KEM-512), AES-192급(ML-KEM-768), AES-256급(ML-KEM-1024) 세 가지를 정의했고, 실제 서비스에서는 ML-KEM-768을 가장 많이 쓴다.
+
+## Apple 플랫폼에서의 PQC
+
+
+Apple은 2024년 iOS 17.4와 macOS 14.4부터 iMessage에 **PQ3 프로토콜**을 도입했다. ML-KEM의 전신인 Kyber를 키 교환에 사용해 Harvest Now, Decrypt Later 공격에 대응한다.
+
+또한 iOS 26·macOS 26부터 Apple CryptoKit에서 ML-KEM을 직접 쓸 수 있다.
+
+```swift
+import CryptoKit
+
+// 키 생성 (iOS 26·macOS 26 이상)
+let privateKey = try MLKEM768.PrivateKey()
+let publicKey = privateKey.publicKey
+
+// 캡슐화 (송신자): 공유 비밀과 캡슐(암호문)을 함께 만든다
+let result = try publicKey.encapsulate()
+let sharedSecret = result.sharedSecret
+let ciphertext = result.encapsulated
+
+// 역캡슐화 (수신자): 캡슐에서 같은 공유 비밀을 꺼낸다
+let recoveredSecret = try privateKey.decapsulate(ciphertext)
+precondition(sharedSecret == recoveredSecret)
+print("공유 비밀 일치:", sharedSecret == recoveredSecret)
+```
+
+macOS 27.2.1과 Swift 6.4.2에서 실행한 결과다.
+
+```text
+공유 비밀 일치: true
+```
+
 ## 흔한 실수
+
 
 | 실수 | 왜 문제인가 | 대신 할 일 |
 | --- | --- | --- |
@@ -283,7 +391,23 @@ X25519 교환: 중앙값 46.2 µs (최소 44.2)
 | ML-KEM-512를 이 라이브러리에서 찾는다 | cryptography 50.0.1에는 768과 1024만 있다 | 파라미터 세트를 프로토콜에서 정하고, 지원 여부를 먼저 확인한다 |
 {: .compare}
 
+## 구현 시 주의할 점
+
+
+**직접 구현하지 않는다.**  
+격자 암호는 오차 샘플링, 반올림, NTT 연산 등에서 생긴 구현 오류가 보안에 영향을 줄 수 있다. Apple CryptoKit처럼 ML-KEM을 제공하는 라이브러리를 사용한다. OpenSSL은 3.5에서 ML-KEM 지원을 추가했다. [OpenSSL의 ML-KEM 문서](https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/)
+
+**키 크기 증가를 미리 반영한다.**  
+TLS 핸드셰이크 버퍼, 인증서 저장 필드, 네트워크 패킷 크기를 ML-KEM의 큰 키에 맞게 조정해야 한다. 특히 UDP 기반 프로토콜은 단편화 문제가 생길 수 있다.
+
+**전자서명은 별도로 교체한다.**  
+ML-KEM은 키 교환·암호화만 담당한다. RSA나 ECDSA 기반 전자서명은 ML-DSA나 SLH-DSA로 별도 전환해야 한다.
+
+**하이브리드로 시작한다.**  
+ML-KEM만 단독으로 쓰기보다, 기존 ECDH와 하이브리드 구성으로 시작하면 PQC 구현 오류가 있더라도 ECDH가 보호막 역할을 한다.
+
 ## 정리
+
 
 - ML-KEM은 받는 쪽만 키 쌍을 만들고, 보내는 쪽은 캡슐화 키로 공유 비밀과 암호문을 만든다.
 - ML-KEM-768은 한 번의 교환에 2272바이트가 오간다. X25519의 64바이트보다 크지만 공유 비밀은 똑같이 32바이트다.
@@ -294,8 +418,13 @@ X25519 교환: 중앙값 46.2 µs (최소 44.2)
 
 ## 참고
 
+
 - [NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final)
 - [FIPS 203 PDF (표 2, 표 3, 7.3절 입력 검사, 6.3절 암묵적 거부)](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf)
 - [cryptography의 ML-KEM 문서](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mlkem/)
-- [PQC와 ML-KEM(Kyber)](/pki/pqc-kyber/)
 - [HKDF로 공유 비밀에서 용도별 키 나누기](/pki/hkdf/)
+- [NIST Post-Quantum Cryptography Standardization](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- [RFC 10024: TLS 1.3의 PQ/T 하이브리드 키 합의](https://www.rfc-editor.org/info/rfc10024)
+- [Apple Security Research: iMessage PQ3](https://security.apple.com/blog/imessage-pq3/)
+- [Apple CryptoKit MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768)
+- [Cloudflare Blog: Post-Quantum Cryptography](https://blog.cloudflare.com/post-quantum-cryptography-ga/)

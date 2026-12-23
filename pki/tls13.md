@@ -91,7 +91,7 @@ sequenceDiagram
 
 ### 2. ServerHello
 
-서버는 암호 조합 하나를 고르고, 자신의 일회용 DH 공개 값을 보낸다. 위 실행에서는 **X25519** 곡선이 선택됐다(`Server Temp Key: X25519`). 최신 브라우저와 서버는 여기에 양자 내성 [ML-KEM]({{ '/pki/pqc-kyber/' | relative_url }})을 섞은 X25519MLKEM768을 쓰기도 한다.
+서버는 암호 조합 하나를 고르고, 자신의 일회용 DH 공개 값을 보낸다. 위 실행에서는 **X25519** 곡선이 선택됐다(`Server Temp Key: X25519`). 최신 브라우저와 서버는 여기에 양자 내성 [ML-KEM]({{ '/pki/ml-kem/' | relative_url }})을 섞은 X25519MLKEM768을 쓰기도 한다.
 
 이 순간 양쪽은 서로의 공개 값과 자신의 비밀 값으로 **같은 공유 비밀**을 계산할 수 있다. 이 비밀에서 HKDF(HMAC 기반 키 유도 함수, [해시와 HMAC]({{ '/pki/hash-hmac/' | relative_url }}))로 핸드셰이크용 키와 데이터용 키를 뽑는다. **ServerHello 뒤에 오는 핸드셰이크 메시지는 암호화된다.** 서버 인증서도 여기에 포함된다. 위 예제의 SNI는 앞서 평문 `ClientHello`에 실렸으므로 접속할 서버 이름은 여전히 보인다.
 

@@ -1,17 +1,19 @@
 ---
-title: "MAM: 기기 대신 앱과 업무 데이터 관리하기"
-description: "MDM과 MAM(Mobile Application Management)의 차이, BYOD에서 MAM이 필요한 이유, Apple의 관리형 앱·Managed Open In·관리형 붙여넣기·앱별 VPN·앱 구성과 피드백·DDM 앱 선언과 ManagedApp 프레임워크, Intune 앱 보호 정책(MAM-WE), AppConfig, Android 관리형 구성과 업무 프로필, 선택적 초기화를 공식 문서와 스키마로 정리하고 UserDefaults로 앱 구성을 읽는 Swift 예제를 실행합니다."
+title: "앱 배포와 MAM: 라이선스·설치부터 업무 데이터 관리까지"
+description: "ABM의 Apps and Books(예전 VPP) 앱 라이선스 배정, InstallApplication 명령과 관리형 앱 구성, 맞춤형 앱과 사내 앱 배포에서 시작해, MDM과 MAM(Mobile Application Management)의 차이, BYOD에서 MAM이 필요한 이유, Apple의 관리형 앱·Managed Open In·관리형 붙여넣기·앱별 VPN·앱 구성과 피드백·DDM 앱 선언과 ManagedApp 프레임워크, Intune 앱 보호 정책(MAM-WE), AppConfig, Android 관리형 구성과 업무 프로필, 선택적 초기화를 공식 문서와 스키마로 정리하고 UserDefaults로 앱 구성을 읽는 Swift 예제를 실행합니다."
 parent: Apple MDM
 grand_parent: iOS
 nav_order: 11
 permalink: /ios/mdm/mam/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-24
+last_modified_date: 2026-12-24
 seo:
   type: BlogPosting
 tags: [iOS, MDM, MAM, Managed-Open-In, Managed-App-Configuration, Intune, AppConfig]
+redirect_from:
+  - /ios/mdm/apps/
 ---
 
 # MAM: 기기 대신 앱과 업무 데이터 관리하기
@@ -33,16 +35,149 @@ tags: [iOS, MDM, MAM, Managed-Open-In, Managed-App-Configuration, Intune, AppCon
 | 대표 기능 | 기기 암호 정책, Wi-Fi·VPN, 기기 잠금·초기화 | 앱 PIN, 복사·붙여넣기 제한, 다른 이름으로 저장 제한, 업무 데이터만 지우기 |
 | 잘 맞는 기기 | 회사 소유 기기 | 개인 기기(BYOD) |
 
-**BYOD(Bring Your Own Device)**는 직원이 자기 기기를 업무에 쓰는 방식이다. MDM·MAM·EMM·UEM이 서로 어떤 관계인지 큰 그림은 [10편 UEM]({{ '/ios/mdm/uem/' | relative_url }})에 정리했다. 이 글은 그중 MAM만 깊게 본다.
+**BYOD(Bring Your Own Device)**는 직원이 자기 기기를 업무에 쓰는 방식이다. MDM·MAM·EMM·UEM이 서로 어떤 관계인지 큰 그림은 [6편 UEM]({{ '/ios/mdm/uem/' | relative_url }})에 정리했다. 이 글은 그중 MAM만 깊게 본다.
 
 MAM을 구현하는 방법은 크게 두 갈래다.
 
 1. **운영체제가 제공하는 앱 단위 관리.** Apple은 MDM에 등록된 기기에서 "관리형 앱"과 "비관리 앱" 사이에 경계를 긋는다. 기기는 등록하지만, 개인 기기라면 [사용자 등록]({{ '/ios/mdm/enrollment/' | relative_url }})으로 업무 영역만 관리한다.
 2. **앱 안에 넣은 SDK로 하는 관리.** Microsoft Intune 앱 보호 정책처럼 앱에 넣은 라이브러리가 정책을 받아 스스로 지킨다. 기기 등록이 없어도 된다.
 
+## 라이선스: Apps and Books
+
+
+ABM(Apple Business Manager)에는 **앱 및 도서(Apps and Books)** 메뉴가 있다. 예전 이름은 **VPP(Volume Purchase Program)**이고, API와 문서에는 지금도 VPP라는 이름이 남아 있다. 기관은 여기서 앱 라이선스를 대량으로 산다. 무료 앱도 "0원 라이선스"를 받아야 MDM으로 배정할 수 있다.
+
+MDM 서버는 ABM에서 받은 **콘텐츠 토큰**(`sToken`, 유효 기간 1년)으로 Apps and Books API에 접속해 라이선스를 관리한다.
+
+| API 작업 | 하는 일 |
+| --- | --- |
+| 자산 조회 | 기관이 가진 앱 라이선스 목록과 남은 수량 |
+| 배정(associate) | 라이선스를 기기 일련번호 또는 사용자에게 붙인다 |
+| 회수(disassociate) | 라이선스를 떼어 다른 기기에 다시 쓸 수 있게 한다 |
+| 알림 | 배정 결과를 비동기로 받는다 |
+
+### 기기 배정과 사용자 배정
+
+| 방식 | 라이선스가 붙는 곳 | Apple 계정 | 어울리는 경우 |
+| --- | --- | --- | --- |
+| 기기 배정 | 기기 일련번호 | 필요 없음 | 회사 소유 기기, 공용 기기 |
+| 사용자 배정 | 사용자(관리형 Apple 계정 등) | 필요 | 한 사람이 여러 기기를 쓰는 경우, BYOD |
+{: .compare}
+
+회사 기기에는 대부분 **기기 배정**을 쓴다. 사용자가 App Store에 로그인하지 않아도 앱이 설치되고, 기기를 회수하면 라이선스를 떼어 다른 기기에 붙일 수 있다.
+
+## 설치: InstallApplication
+
+
+라이선스를 배정한 뒤 MDM 서버는 기기에 설치 명령을 보낸다.
+
+```xml
+<dict>
+  <key>CommandUUID</key>
+  <string>0002-INSTALL-MESSENGER</string>
+  <key>Command</key>
+  <dict>
+    <key>RequestType</key>
+    <string>InstallApplication</string>
+    <key>iTunesStoreID</key>
+    <integer>1234567890</integer>
+    <key>ManagementFlags</key>
+    <integer>1</integer>
+    <key>Options</key>
+    <dict>
+      <key>PurchaseMethod</key>
+      <integer>1</integer>
+    </dict>
+  </dict>
+</dict>
+```
+
+| 키 | 뜻 |
+| --- | --- |
+| `iTunesStoreID` | App Store 앱 ID |
+| `ManagementFlags` | `1`이면 관리 해제 시 앱과 데이터를 삭제 |
+| `PurchaseMethod` | `1`이면 Apps and Books 라이선스로 설치 |
+
+감독된 기기에서는 사용자 확인 없이 설치되고, 비감독 기기에서는 "이 앱을 설치하시겠습니까?" 확인 창이 뜬다. 설치는 비동기라서 명령 응답(`Acknowledged`)은 "설치를 시작했다"는 뜻일 뿐이다. 실제 설치 완료는 `ManagedApplicationList`나 `InstalledApplicationList`로 다시 확인한다.
+
+라이선스 배정부터 설치 확인까지의 흐름은 이렇다.
+
+1. **라이선스 배정** 콘텐츠 토큰으로 Apps and Books API를 써서 라이선스를 기기나 사용자에게 붙인다
+2. **설치 명령** `InstallApplication`을 보낸다. `PurchaseMethod`가 `1`이면 Apps and Books 라이선스로 설치한다
+3. **감독된 기기인가?**
+   - 예: 사용자 확인 없이 설치된다
+   - 아니오: "이 앱을 설치하시겠습니까?" 확인 창이 뜬다
+4. **`Acknowledged` 응답** 설치를 시작했다는 뜻일 뿐이다
+5. **설치 확인** `ManagedApplicationList`나 `InstalledApplicationList`로 실제 설치 완료를 다시 확인한다
+{: .logic-flow data-title="앱 설치 흐름"}
+
+## 관리형 앱
+
+
+MDM이 설치했거나, 사용자가 이미 설치한 앱을 MDM이 관리 대상으로 넘겨받은 앱을 **관리형 앱(managed app)**이라고 한다. 관리형 앱에는 다음 기능이 따라온다.
+
+- 관리 해제 시 앱과 데이터 삭제
+- 관리형 앱 구성 전달 (아래)
+- 업무 데이터가 개인 앱으로 넘어가지 않게 제한 (관리형 앱 ↔ 비관리 앱 사이의 열기·복사 제한)
+- 앱별 VPN 연결
+- 백업 제외
+
+## 관리형 앱 구성: 앱에 설정 값 넣기
+
+
+업무 앱을 처음 켰을 때 사용자가 서버 주소나 회사 코드를 직접 입력하게 하면 불편하고 실수도 많다. **관리형 앱 구성(Managed App Configuration)**을 쓰면 MDM이 앱에 설정 값을 넣어 줄 수 있다.
+
+서버는 앱 설치 명령의 `Configuration` 키나 `Settings` 명령으로 사전(dictionary)을 보낸다.
+
+```xml
+<key>Configuration</key>
+<dict>
+  <key>serverURL</key>
+  <string>https://api.example.com</string>
+  <key>tenantID</key>
+  <string>sales-kr</string>
+</dict>
+```
+
+앱은 `UserDefaults`의 정해진 키로 이 값을 읽는다.
+
+```swift
+let config = UserDefaults.standard.dictionary(forKey: "com.apple.configuration.managed")
+let serverURL = config?["serverURL"] as? String
+
+// 값이 바뀌면 알림을 받는다
+NotificationCenter.default.addObserver(
+    forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+) { _ in
+    let updated = UserDefaults.standard.dictionary(forKey: "com.apple.configuration.managed")
+    // 설정 다시 적용
+}
+```
+
+앱은 반대로 `com.apple.feedback.managed` 키에 값을 써서 MDM 서버에 상태를 알릴 수 있다(Managed App Feedback). 서버는 `ManagedApplicationFeedback` 명령으로 이 값을 읽는다.
+
+키 이름과 값의 형식은 앱 개발사가 정한다. 여러 MDM 제품에서 같은 형식을 쓰도록 AppConfig Community가 XML 스키마 형식을 제안하고 있다. 관리형 앱 구성은 **암호나 토큰 같은 비밀을 넣는 용도가 아니다.** `UserDefaults`에 평문으로 저장되므로, 비밀은 인증서나 앱의 로그인 절차로 전달한다.
+
+## 맞춤형 앱과 사내 앱
+
+
+| 방식 | 대상 | 배포 |
+| --- | --- | --- |
+| 공개 App Store 앱 | 누구나 | Apps and Books 라이선스 |
+| 맞춤형 앱(Custom App) | 특정 기관 전용 앱 | 개발사가 App Store Connect에서 특정 기관의 ABM에만 공개. 심사는 받지만 공개 검색에 안 보임 |
+| 사내 앱(In-house) | 자사 직원 전용 | Apple Developer Enterprise Program으로 서명한 앱을 MDM이 `InstallEnterpriseApplication` 명령으로 배포 |
+
+새로 시작한다면 맞춤형 앱이 일반적이다. Apple Developer Enterprise Program은 가입 조건이 엄격하고, 인증서 만료나 해지 시 모든 사내 앱이 동시에 실행되지 않는 위험이 있다.
+
+## 앱 업데이트
+
+
+Apps and Books로 설치한 앱은 App Store 자동 업데이트 설정을 따른다. 특정 버전에서 문제가 생겨 업데이트를 막거나, 반대로 즉시 업데이트를 강제하고 싶다면 `InstallApplication`을 다시 보내 업데이트를 시작하거나, 앱 자동 업데이트 제한을 쓴다. 최신 OS에서는 앱 관리도 [DDM]({{ '/ios/mdm/ddm/' | relative_url }})의 앱 관리 구성으로 옮겨 가고 있다.
+
 ## Apple의 앱 단위 관리
 
-[5편]({{ '/ios/mdm/apps/' | relative_url }})에서 앱 라이선스, `InstallApplication`, 관리형 앱 구성의 기본을 다뤘다. 여기서는 "관리형 앱"이라는 경계가 실제로 무엇을 막고 지우는지를 본다.
+
+위에서 앱 라이선스, `InstallApplication`, 관리형 앱 구성의 기본을 다뤘다. 여기서는 "관리형 앱"이라는 경계가 실제로 무엇을 막고 지우는지를 본다.
 
 ### 관리형과 비관리: 경계부터
 
@@ -57,7 +192,7 @@ Apple의 모든 앱 단위 제한은 이 경계를 기준으로 동작한다. "�
 | 상황 | 동작 | 근거 |
 | --- | --- | --- |
 | 서버가 `RemoveApplication` 명령을 보냄 | 앱과 앱 데이터를 함께 지움 | `RemoveApplication` 스키마 설명 |
-| MDM 관리 해제(프로파일 제거) | `InstallApplication`의 `ManagementFlags`가 `1`이면 앱 삭제 | [5편]({{ '/ios/mdm/apps/' | relative_url }}) |
+| MDM 관리 해제(프로파일 제거) | `InstallApplication`의 `ManagementFlags`가 `1`이면 앱 삭제 | [위 설치 절](#설치-installapplication) |
 | 계정 기반 등록(사용자 등록 포함)의 관리 해제 | 관리형 앱을 **항상** 지움 | Apple Platform Deployment 가이드 |
 
 반대로 사용자가 마음대로 지우지 못하게 할 수도 있다. `InstallApplication`의 `Attributes` 안에 `Removable`을 `false`로 넣으면(iOS 14부터), 그 앱이 관리형인 동안 사용자가 삭제할 수 없다. DDM 앱 선언에서는 `InstallBehavior.Install`을 `Required`로 두면 같은 효과가 난다(아래에서 다룬다).
@@ -69,7 +204,7 @@ Apple의 모든 앱 단위 제한은 이 경계를 기준으로 동작한다. "�
 
 **Managed Open In**은 관리형 앱·계정과 비관리 앱·계정 사이에서 문서가 오가는 방향을 정하는 기능이다. 공유 시트의 "다른 앱에서 열기"를 생각하면 된다. 회사 메일 첨부 파일을 개인 클라우드 앱으로 여는 길을 막는다.
 
-설정은 [구성 프로파일]({{ '/ios/mdm/profiles/' | relative_url }})의 제한(`com.apple.applicationaccess`) 페이로드에 들어간다. 아래 키와 버전은 Apple의 공식 스키마 저장소 [apple/device-management](https://github.com/apple/device-management)의 `mdm/profiles/com.apple.applicationaccess.yaml`에서 확인한 값이다.
+설정은 [구성 프로파일]({{ '/ios/mdm/mdm-policy-profiles/' | relative_url }})의 제한(`com.apple.applicationaccess`) 페이로드에 들어간다. 아래 키와 버전은 Apple의 공식 스키마 저장소 [apple/device-management](https://github.com/apple/device-management)의 `mdm/profiles/com.apple.applicationaccess.yaml`에서 확인한 값이다.
 
 | 키 | 기본값 | iOS | 뜻 |
 | --- | --- | --- | --- |
@@ -121,7 +256,7 @@ Apple 문서가 설명하는 제한 대상은 문서 열기, 공유 확장, 붙�
 
 ### 앱 구성과 피드백: 서버와 앱이 주고받는 사전
 
-[5편]({{ '/ios/mdm/apps/' | relative_url }})에서 본 것처럼 MDM은 앱의 `UserDefaults` 안 `com.apple.configuration.managed` 키에 사전을 넣고, 앱은 `com.apple.feedback.managed` 키에 사전을 써서 서버에 상태를 알린다. 이 방식은 2013년 Apple 샘플 코드 ManagedAppConfig(iOS 7)에 처음 나왔다.
+[위 관리형 앱 구성](#관리형-앱-구성-앱에-설정-값-넣기)에서 본 것처럼 MDM은 앱의 `UserDefaults` 안 `com.apple.configuration.managed` 키에 사전을 넣고, 앱은 `com.apple.feedback.managed` 키에 사전을 써서 서버에 상태를 알린다. 이 방식은 2013년 Apple 샘플 코드 ManagedAppConfig(iOS 7)에 처음 나왔다.
 
 서버 쪽에서 쓰는 명령은 이렇다.
 
@@ -172,7 +307,7 @@ Apple 문서가 설명하는 제한 대상은 문서 열기, 공유 확장, 붙�
 | `AppConfig.Passwords` / `Identities` / `Certificates` | 암호·인증서 ID·인증서를 담은 자격 증명 자산과, 앱이 꺼낼 때 쓸 식별자 |
 | `LegacyAppConfigAssetReference` (iOS 18.4부터) | 예전 `UserDefaults` 방식으로 구성을 넣을 때 쓰는 자산 |
 
-가장 큰 변화는 **비밀 값**이다. [5편]({{ '/ios/mdm/apps/' | relative_url }})에서 본 `UserDefaults` 방식은 평문이라 암호나 토큰을 넣으면 안 됐다. DDM의 `AppConfig`는 암호, 인증서 ID(identity), 인증서를 자격 증명 자산으로 따로 보낸다. 앱은 iOS 18.4에 나온 **ManagedApp 프레임워크**로 이것을 받는다.
+가장 큰 변화는 **비밀 값**이다. [위 관리형 앱 구성](#관리형-앱-구성-앱에-설정-값-넣기)에서 본 `UserDefaults` 방식은 평문이라 암호나 토큰을 넣으면 안 됐다. DDM의 `AppConfig`는 암호, 인증서 ID(identity), 인증서를 자격 증명 자산으로 따로 보낸다. 앱은 iOS 18.4에 나온 **ManagedApp 프레임워크**로 이것을 받는다.
 
 ManagedApp 문서에 나온 동작은 이렇다.
 
@@ -197,6 +332,7 @@ Apple 문서는 이전 기간을 위한 길도 적어 둔다. 같은 데이터 �
 **APFS 볼륨**은 하나의 저장 장치 안에 나뉜 독립된 저장 공간이다. 키를 파기하면 그 안의 데이터는 더 이상 읽을 수 없게 된다. 개인 데이터는 다른 키로 보호되므로 건드리지 않는다.
 
 ## SDK 기반 MAM: 기기 등록 없이 앱만
+
 
 Apple의 방식은 결국 기기를 어떤 형태로든 MDM에 **등록**해야 한다. 등록 자체를 원하지 않는 직원이나, 협력사 직원처럼 회사가 등록을 요구하기 어려운 경우가 있다. 이때 쓰는 것이 앱 안에 넣은 SDK로 하는 MAM이다. 대표적인 예가 Microsoft Intune이다.
 
@@ -259,6 +395,7 @@ Microsoft 문서에 따르면 Intune 앱 보호 정책의 데이터 보호 설�
 
 ## AppConfig: 회사마다 다르지 않은 앱 구성
 
+
 앱 개발사 입장에서 보면, 고객사마다 쓰는 MDM 제품이 다르다. 제품마다 앱 구성 방식이 다르면 개발사는 SDK를 여러 개 넣어야 한다.
 
 **AppConfig Community**는 스스로를 "모바일 운영체제의 **기본 기능**을 중심으로 도구와 모범 사례를 제공하는 커뮤니티"라고 소개한다. 홈페이지는 앱 개발사에게 주는 이점으로 "독점 SDK의 필요를 줄이는 것"을 든다. iOS 안내 페이지의 내용은 이렇다.
@@ -274,6 +411,7 @@ Apple의 ManagedApp 문서도 구성 명세를 만들 때 표나 `appconfig.org`
 
 ## Android에서는
 
+
 Android 공식 개발자 문서에 나온 대응 기능만 짧게 정리한다.
 
 **관리형 구성(managed configurations)**은 IT 관리자가 원격으로 앱 설정을 넣는 기능이다. 예전 이름은 앱 제한(application restrictions)이다. iOS의 `com.apple.configuration.managed`에 해당한다.
@@ -286,6 +424,7 @@ Android 공식 개발자 문서에 나온 대응 기능만 짧게 정리한다.
 **업무 프로필(work profile)**은 Android 5.0(API 21)부터 있는, 한 기기 안에 IT 관리자가 통제하는 별도 프로필이다. 관리자는 업무 프로필에서 쓸 앱과 기기 기능을 정하고, 사용자는 개인 프로필에서 개인 앱을 그대로 쓴다. 두 프로필은 저장 공간이 분리되어 있어서 한쪽의 파일 URI가 다른 쪽에서는 유효하지 않고, 대부분의 인텐트는 기본적으로 프로필 경계를 넘지 않는다. Apple 사용자 등록의 분리된 업무 영역과 비슷한 자리다.
 
 ## 선택적 초기화와 전체 초기화
+
 
 MAM에서 가장 많이 쓰는 동작이 **선택적 초기화(selective wipe)**다. 퇴사자나 분실 기기에서 업무 데이터만 지우고 개인 데이터는 남긴다.
 
@@ -305,6 +444,7 @@ Intune 문서는 MAM 선택적 초기화가 앱에서 회사 데이터를 지우
 
 ## Apple 기본 기능 vs SDK 기반 MAM
 
+
 | | Apple 기본 기능 (관리형 앱) | SDK 기반 MAM (예: Intune APP) |
 | --- | --- | --- |
 | 기기 등록 | 필요 (BYOD는 사용자 등록) | 필요 없음 |
@@ -323,6 +463,7 @@ Intune 문서는 MAM 선택적 초기화가 앱에서 회사 데이터를 지우
 두 방식은 둘 중 하나를 고르는 관계가 아니다. Microsoft 문서도 MDM과 앱 보호 정책을 함께 쓰는 구성을 설명하고, 등록된 기기에는 덜 엄격한 정책을, 등록 안 된 기기에는 더 엄격한 정책을 따로 걸 수 있다고 적는다.
 
 ## iOS 개발자: MAM 친화적인 앱 만들기
+
 
 회사 고객에게 앱을 파는 개발사라면, 앱이 MDM·MAM 환경에서 잘 동작해야 한다. Apple 문서와 샘플에서 확인되는 일은 다섯 가지다.
 
@@ -434,6 +575,7 @@ Swift 6.4.3에서 `-swift-version 6`(Swift 6 언어 모드)으로 빌드해도 �
 
 ## 실무에서는
 
+
 아래는 공식 문서의 사실이 아니라 필자의 판단이다.
 
 {: .tip }
@@ -453,6 +595,7 @@ Swift 6.4.3에서 `-swift-version 6`(Swift 6 언어 모드)으로 빌드해도 �
 
 ## 정리
 
+
 - **MDM**은 기기 전체를, **MAM**은 업무 앱과 그 안의 데이터만 관리한다. 개인 기기(BYOD)에서 사생활을 지키면서 업무 데이터를 보호하는 방법이다.
 - Apple은 **관리형 앱·계정**과 비관리 앱·계정 사이에 경계를 긋는다. 관리형 앱은 서버 명령이나 관리 해제로 데이터와 함께 지울 수 있다.
 - **Managed Open In**(`allowOpenFromManagedToUnmanaged` 등), **관리형 붙여넣기**(`requireManagedPasteboard`, iOS 15), AirDrop 제한이 업무 데이터가 개인 앱으로 가는 길을 막는다.
@@ -462,19 +605,26 @@ Swift 6.4.3에서 `-swift-version 6`(Swift 6 언어 모드)으로 빌드해도 �
 - **Intune 앱 보호 정책**은 SDK로 기기 등록 없이 앱 PIN, 복사·저장 제한, 조건부 실행, 선택적 초기화를 한다. 대신 Wi-Fi·VPN·인증서 배포는 할 수 없다.
 - **AppConfig**는 운영체제 기본 구성 방식 위에 키 정의 파일 형식을 맞추는 약속이다. Android는 **관리형 구성**과 **업무 프로필**이 대응한다.
 - 앱 개발자는 구성을 검증하고, 변경을 감지하고(피드백 쓰기도 알림을 부른다), 피드백을 남기고, 비밀 값은 다른 길로 받는다.
+- 기관은 ABM의 Apps and Books(예전 VPP)에서 앱 라이선스를 사고, MDM 서버가 콘텐츠 토큰으로 API를 써서 기기나 사용자에게 배정한다.
+- 회사 기기에는 Apple 계정이 필요 없는 기기 배정이 편하다.
+- `InstallApplication` 응답은 설치 시작일 뿐이므로 설치 결과는 따로 조회한다.
+- 관리형 앱은 관리 해제 시 삭제, 데이터 유출 제한, 앱별 VPN, 앱 구성 전달을 받을 수 있다.
+- 관리형 앱 구성은 `com.apple.configuration.managed` 키로 앱에 설정을 넣는 방법이며, 비밀 값에는 쓰지 않는다.
 {: .summary}
 
 ## 함께 읽기
 
-- [5편 앱 배포와 관리형 앱]({{ '/ios/mdm/apps/' | relative_url }}): 앱 라이선스, `InstallApplication`, 관리형 앱 구성의 기본
-- [6편 DDM]({{ '/ios/mdm/ddm/' | relative_url }}): 선언, 자산, 상태 보고의 구조
-- [10편 UEM]({{ '/ios/mdm/uem/' | relative_url }}): MDM, MAM, EMM, UEM의 관계와 여러 운영체제 비교
+
+- [3편 DDM]({{ '/ios/mdm/ddm/' | relative_url }}): 선언, 자산, 상태 보고의 구조
+- [6편 UEM]({{ '/ios/mdm/uem/' | relative_url }}): MDM, MAM, EMM, UEM의 관계와 여러 운영체제 비교
 
 ## 실습 소스
+
 
 - [managed_config.swift]({{ '/assets/examples/ios/mdm/managed_config.swift' | relative_url }}): 관리형 앱 구성을 읽고 검증한 뒤 피드백을 쓰는 과정을 임시 `UserDefaults` suite로 시뮬레이션한다
 
 ## 참고
+
 
 - [apple/device-management (GitHub)](https://github.com/apple/device-management): `com.apple.applicationaccess`, `com.apple.vpn.managed.applayer`, `InstallApplication`, `RemoveApplication`, `Settings`, `ManagedApplicationFeedback`, `app.managed` 스키마
 - [Apple Developer: Configuring managed apps and extensions](https://developer.apple.com/documentation/devicemanagement/configuring-managed-apps-and-extensions)
@@ -493,3 +643,6 @@ Swift 6.4.3에서 `-swift-version 6`(Swift 6 언어 모드)으로 빌드해도 �
 - [AppConfig Community](https://www.appconfig.org/), [AppConfig: iOS](https://www.appconfig.org/ios.html)
 - [Android Developers: Set up managed configurations](https://developer.android.com/work/managed-configurations)
 - [Android Developers: Work profiles](https://developer.android.com/work/managed-profiles)
+- [Apple Developer: App, Book, and Subscription Management](https://developer.apple.com/documentation/devicemanagement/app-book-and-subscription-management)
+- [Apple Developer: Install Application command](https://developer.apple.com/documentation/devicemanagement/install-application-command)
+- [Apple Developer: Distributing custom apps for business](https://developer.apple.com/custom-apps/)
