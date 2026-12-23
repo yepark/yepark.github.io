@@ -12,6 +12,10 @@ last_modified_date: 2026-12-18
 seo:
   type: BlogPosting
 tags: [TWA, PWA, Android, Digital-Asset-Links, Bubblewrap]
+related:
+  - "/ios/universal-links/"
+  - "/ios/app-attest/"
+  - "/pki/x509/"
 ---
 
 # TWA로 PWA를 Android 앱으로 내기: Digital Asset Links 검증과 Bubblewrap

@@ -1,0 +1,107 @@
+{%- comment -%}
+  글 끝의 "이어서 읽을 글". 최대 4편.
+  1) front matter의 related(주소 목록)가 있으면 그것을 먼저 쓴다.
+  2) 같은 상위 묶음·같은 study_group 안에서 다음 글 2편, 이전 글 1편, 나머지 순서.
+  3) 태그가 겹치는 다른 글로 채운다.
+  4) 그래도 모자라면 같은 상위 묶음의 다른 글로 채운다.
+  본문에 이미 링크가 있는 글과 지금 글은 뺀다.
+{%- endcomment -%}
+{%- assign rp_limit = 4 -%}
+{%- assign rp_sep = "||" -%}
+{%- assign rp_seen = rp_sep | append: page.url | append: rp_sep -%}
+{%- assign rp_list = "" -%}
+{%- assign rp_count = 0 -%}
+
+{%- comment -%} 1) 직접 지정 {%- endcomment -%}
+{%- for u in page.related -%}
+  {%- if rp_count >= rp_limit -%}{%- break -%}{%- endif -%}
+  {%- assign key = rp_sep | append: u | append: rp_sep -%}
+  {%- unless rp_seen contains key -%}
+    {%- assign rp_seen = rp_seen | append: u | append: rp_sep -%}
+    {%- assign rp_list = rp_list | append: u | append: rp_sep -%}
+    {%- assign rp_count = rp_count | plus: 1 -%}
+  {%- endunless -%}
+{%- endfor -%}
+
+{%- comment -%} 2) 같은 묶음의 앞뒤 글 {%- endcomment -%}
+{%- assign rp_pool = site.html_pages | where: 'parent', page.parent | where_exp: 'p', 'p.has_children != true' | sort: 'nav_order' -%}
+{%- if page.study_group -%}
+  {%- assign rp_group = rp_pool | where: 'study_group', page.study_group -%}
+{%- else -%}
+  {%- assign rp_group = rp_pool -%}
+{%- endif -%}
+{%- assign rp_size = rp_group.size -%}
+{%- assign rp_index = -1 -%}
+{%- for p in rp_group -%}
+  {%- if p.url == page.url -%}{%- assign rp_index = forloop.index0 -%}{%- endif -%}
+{%- endfor -%}
+{%- if rp_index >= 0 and rp_size > 1 -%}
+  {%- assign rp_order = "" -%}
+  {%- assign n1 = rp_index | plus: 1 | modulo: rp_size -%}
+  {%- assign n2 = rp_index | plus: 2 | modulo: rp_size -%}
+  {%- assign b1 = rp_index | plus: rp_size | minus: 1 | modulo: rp_size -%}
+  {%- assign rp_order = rp_order | append: n1 | append: "," | append: n2 | append: "," | append: b1 -%}
+  {%- for i in (0..rp_size) -%}{%- if i < rp_size -%}{%- assign rp_order = rp_order | append: "," | append: i -%}{%- endif -%}{%- endfor -%}
+  {%- assign rp_indexes = rp_order | split: "," -%}
+  {%- for s in rp_indexes -%}
+    {%- if rp_count >= rp_limit -%}{%- break -%}{%- endif -%}
+    {%- assign i = s | plus: 0 -%}
+    {%- assign cand = rp_group[i] -%}
+    {%- assign key = rp_sep | append: cand.url | append: rp_sep -%}
+    {%- assign href = 'href="' | append: cand.url | append: '"' -%}
+    {%- unless rp_seen contains key or content contains href -%}
+      {%- assign rp_seen = rp_seen | append: cand.url | append: rp_sep -%}
+      {%- assign rp_list = rp_list | append: cand.url | append: rp_sep -%}
+      {%- assign rp_count = rp_count | plus: 1 -%}
+    {%- endunless -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- comment -%} 3) 태그가 겹치는 다른 글 {%- endcomment -%}
+{%- if rp_count < rp_limit and page.tags -%}
+  {%- assign rp_all = site.html_pages | where_exp: 'p', 'p.seo.type == "BlogPosting"' | sort: 'last_modified_date' | reverse -%}
+  {%- for cand in rp_all -%}
+    {%- if rp_count >= rp_limit -%}{%- break -%}{%- endif -%}
+    {%- assign key = rp_sep | append: cand.url | append: rp_sep -%}
+    {%- assign href = 'href="' | append: cand.url | append: '"' -%}
+    {%- if rp_seen contains key or content contains href -%}{%- continue -%}{%- endif -%}
+    {%- assign shared = 0 -%}
+    {%- for t in page.tags -%}
+      {%- if t != "Python" and cand.tags contains t -%}{%- assign shared = shared | plus: 1 -%}{%- endif -%}
+    {%- endfor -%}
+    {%- if shared > 0 -%}
+      {%- assign rp_seen = rp_seen | append: cand.url | append: rp_sep -%}
+      {%- assign rp_list = rp_list | append: cand.url | append: rp_sep -%}
+      {%- assign rp_count = rp_count | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- comment -%} 4) 그래도 모자라면 같은 상위 묶음의 다른 글 {%- endcomment -%}
+{%- if rp_count < rp_limit -%}
+  {%- for cand in rp_pool -%}
+    {%- if rp_count >= rp_limit -%}{%- break -%}{%- endif -%}
+    {%- assign key = rp_sep | append: cand.url | append: rp_sep -%}
+    {%- assign href = 'href="' | append: cand.url | append: '"' -%}
+    {%- if rp_seen contains key or content contains href -%}{%- continue -%}{%- endif -%}
+    {%- assign rp_seen = rp_seen | append: cand.url | append: rp_sep -%}
+    {%- assign rp_list = rp_list | append: cand.url | append: rp_sep -%}
+    {%- assign rp_count = rp_count | plus: 1 -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if rp_count > 0 -%}
+{%- assign rp_urls = rp_list | split: rp_sep -%}
+<nav class="series-nav related-posts" aria-label="이어서 읽을 글">
+  <h2 id="related-posts">이어서 읽을 글</h2>
+  <ul class="series-list">
+    {%- for u in rp_urls -%}
+    {%- if u == "" -%}{%- continue -%}{%- endif -%}
+    {%- assign chapter = site.html_pages | where: 'url', u | first -%}
+    {%- if chapter -%}
+    <li><a href="{{ chapter.url | relative_url }}"><span class="series-list__text"><span class="series-list__title">{{ chapter.title | escape }}</span>{% assign intro = site.data.article_intros[chapter.url] %}{% if intro %}<span class="series-list__intro">{{ intro | escape }}</span>{% endif %}</span><span class="series-list__arrow" aria-hidden="true">→</span></a></li>
+    {%- endif -%}
+    {%- endfor -%}
+  </ul>
+</nav>
+{%- endif -%}

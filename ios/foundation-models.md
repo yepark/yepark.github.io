@@ -10,6 +10,11 @@ last_modified_at: 2026-12-01
 seo:
   type: BlogPosting
 last_modified_date: 2026-12-01
+related:
+  - "/ios/siri-ai-app-intents/"
+  - "/ai/using-ai/structured-output/"
+  - "/ai/using-ai/llm-basics/"
+  - "/ai/using-ai/sampling-parameters/"
 ---
 
 # Foundation Models

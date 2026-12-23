@@ -14,6 +14,9 @@ layout: default
     {% include series-list.html heading="전체 글" %}
   {% endunless %}
 {% endif %}
+{% if page.seo.type == 'BlogPosting' and page.has_children != true %}
+  {% include related-posts.html %}
+{% endif %}
 {% include article-sponsor.html %}
 {% include article-ad.html %}
 </article>
