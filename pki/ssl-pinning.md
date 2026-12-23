@@ -19,6 +19,9 @@ tags: [iOS, Swift, SSL, TLS, Pinning, URLSession]
 # TLS 인증서 검증과 피닝
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/39878e5c-7fb7-4ec8-978c-0db16c78ba6f/artifact/12230ada-e69f-48a5-b3ac-52eed5c59c66" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 14분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 HTTPS 연결은 암호화할 통로를 만드는 것과 접속 대상의 신원을 확인하는 것을 함께 수행한다. 인증서 검증은 서버의 이름·유효 기간·용도·발급 경로가 정책에 맞는지 판단한다. 피닝은 이 기본 검증에 앱이 정한 인증서 또는 공개 키 조건을 추가한다.

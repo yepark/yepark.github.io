@@ -19,6 +19,9 @@ redirect_from:
 # ML-KEM 직접 돌려 보기: 크기, 암묵적 거부, HKDF 연결
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/c637ccdb-60cf-4dc5-a12c-beeeff9d6901/artifact/cd65ebaa-a548-4f85-8c91-256d48695116" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 양자 컴퓨터가 왜 위협인지, 격자 암호가 어떤 직관 위에 서 있는지를 먼저 보고, 그다음 단계로 넘어간다. ML-KEM을 실제 라이브러리로 돌려서 무엇이 오가고, 몇 바이트이고, 잘못된 입력에는 어떻게 반응하는지 눈으로 확인한다.

@@ -17,6 +17,9 @@ tags: [PKI, PQC, ML-DSA, FIPS204, 전자서명, Dilithium]
 # ML-DSA(FIPS 204)로 양자 내성 전자서명 만들기
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d2b13c5c-249f-48d7-8231-d8748d31776f/artifact/afcede03-21d6-4e3c-81e4-7242cb11b35c" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [ML-KEM](/pki/ml-kem/)은 두 쪽이 공유 비밀을 만드는 일을 양자 컴퓨터로부터 지킨다. 하지만 인터넷 보안에는 다른 축이 하나 더 있다. "이 데이터는 정말 그 사람이 만들었고, 중간에 바뀌지 않았다"를 증명하는 전자서명이다. 인증서, 앱 업데이트, 펌웨어, 로그인 토큰이 모두 서명에 기대고 있다.

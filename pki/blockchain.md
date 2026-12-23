@@ -17,6 +17,9 @@ tags: [PKI, 블록체인, Blockchain, 해시, 머클트리, 합의알고리즘]
 # 블록체인의 해시 체인·머클 증명과 합의의 경계
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/fb358dfd-0b95-4580-9bf5-f0de748810ae/artifact/a27f38e4-3cc5-410f-8af5-ed4b56f0c4a1" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 블록의 해시를 연결하면 기록 변경을 알아낼 수 있다. 그렇다면 관리자가 과거 기록과 이후 해시를 모두 다시 계산하면 어떻게 될까? 이번 예제는 그 새 체인을 정상이라고 판정했다. **해시 연결의 일관성 검사와, 어느 기록을 신뢰할지 결정하는 것은 다른 문제**이기 때문이다.

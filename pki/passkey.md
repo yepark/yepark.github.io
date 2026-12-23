@@ -17,6 +17,9 @@ tags: [Security, Passkey, WebAuthn, FIDO2, iOS, Python]
 # 패스키: WebAuthn 등록·로그인 검증과 iOS 구현
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/8641bdb4-8bbc-492a-87d8-59464ae81326/artifact/2e8d9065-80d9-42f9-a28f-1803d9b752ae" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 비밀번호 로그인은 서버와 사용자가 같은 비밀을 나눠 가진다. 서버는 [Argon2id](/pki/argon2id-password-storage/) 같은 해시로 그 비밀을 지키고, 사용자는 그 비밀을 가짜 사이트에 입력하지 않기를 바랄 뿐이다. 패스키는 이 구조를 바꾼다. 서버는 공개 키만 갖고, 비밀 키는 사용자의 기기 밖으로 나가지 않는다. 로그인은 서버가 낸 문제(challenge)에 기기가 서명하는 일이 된다.

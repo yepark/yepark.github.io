@@ -17,6 +17,9 @@ tags: [PKI, PQC, ML-KEM, ML-DSA, 하이브리드, X25519MLKEM768, TLS1.3, HKDF]
 # 하이브리드와 단독 양자 내성 암호: X25519MLKEM768과 이중 서명
 {: .no_toc }
 
+<!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
+<p class="article-listen"><a href="https://notebook.google.com/notebook/cd10a464-7218-4e12-a66b-bf464aa4292e/artifact/f68db397-5f93-4c22-801b-89a65ae1f844" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 양자 내성 암호(PQC)로 옮겨 갈 때 가장 먼저 부딪히는 질문이 있다. 기존 알고리즘을 버리고 새 알고리즘만 쓸 것인가, 아니면 둘을 함께 쓸 것인가. 앞의 것을 **단독(pure, standalone) 방식**, 뒤의 것을 **하이브리드(hybrid) 방식**이라고 부른다.
