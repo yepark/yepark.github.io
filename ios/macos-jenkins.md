@@ -35,14 +35,6 @@ Jenkins는 코드를 가져와 명령을 실행하고 결과를 기록하는 서
 
 먼저 같은 Mac의 터미널에서 `xcodebuild`가 성공하는지 확인한다. 그다음 Jenkins 실행 계정의 Xcode 경로, Keychain, 인증서, 파일 접근 권한을 맞춘다. 수동 빌드가 실패하는 상태에서 Jenkins 설정만 바꾸면 원인을 분리하기 어렵다.
 
-1. **수동 빌드 확인** 같은 Mac의 터미널에서 `xcodebuild`를 실행한다
-2. **수동 빌드가 성공하나?**
-   - 아니오: Jenkins 설정만 바꾸면 원인을 분리하기 어렵다. 수동 빌드부터 맞춘다
-   - 예: 다음 단계로
-3. **실행 계정 맞추기** Jenkins 실행 계정의 Xcode 경로, Keychain, 인증서, 파일 접근 권한을 맞춘다
-4. **자동화** Jenkins가 코드를 가져와 같은 빌드·테스트 명령을 일정한 조건에서 반복하고 결과를 기록한다
-{: .logic-flow data-title="Jenkins 자동 빌드를 붙이는 순서"}
-
 ## 설치 전 확인
 
 Jenkins를 실행하려면 지원되는 Java 런타임이 필요하다. 지원 버전은 Jenkins 릴리스에 따라 달라지므로 [Java 지원 정책](https://www.jenkins.io/doc/book/platform-information/support-policy-java/)을 먼저 확인한다. 2026년 11월 기준 최신 Jenkins 계열은 Java 21 또는 Java 25를 사용한다.

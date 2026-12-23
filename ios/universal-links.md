@@ -23,14 +23,6 @@ tags: [iOS, Swift, SwiftUI, Universal-Links]
 
 웹사이트에는 연결을 허락할 앱과 URL 경로를 적는다. 앱에는 연결할 도메인을 등록하고, 받은 URL을 어느 화면으로 보낼지 정한다. 먼저 Swift에서 주소를 확인하는 코드를 실행해 보자.
 
-1. **링크 누르기** 메모 앱에서 `https://notes.example.com/articles/42`를 누른다
-2. **연결된 앱이 설치되어 있나?**
-   - 예: 시스템이 링크를 앱에 넘긴다
-   - 아니오: 기본 브라우저에서 같은 링크를 연다
-3. **앱이 URL 확인** 받은 URL을 어느 화면으로 보낼지 정한다
-4. **글 열기** 앱이 42번 글을 연다
-{: .logic-flow data-title="Universal Link를 눌렀을 때의 흐름"}
-
 ## Swift에서 글 번호를 읽기
 
 예제 앱은 `notes.example.com`의 `/articles/숫자` 경로만 처리한다. `URLComponents`는 전체 주소를 호스트, 경로, 쿼리 같은 부분으로 나눠 준다. 예제의 규칙은 HTTPS, 지정한 호스트, 양의 정수 ID다. 쿼리와 프래그먼트는 이 화면에서 쓰지 않으므로 거절한다.
