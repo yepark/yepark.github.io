@@ -20,8 +20,6 @@ redirect_from:
 # CMS 서명과 PKCS #9 속성: 원문 무결성과 인증서 신뢰 검증
 {: .no_toc }
 
-<p class="article-listen"><a href="https://notebook.google.com/notebook/362bd1a5-8001-4ace-adaf-ae68edd5ae81/artifact/cb1e5706-1b0a-4c46-9860-39392ba19b20" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 14분 · AI가 만든 오디오</span></p>
-
 {% include article-toc.md %}
 
 CMS 파일의 서명이 맞으면 보낸 사람도 믿을 수 있을까? 파일 안에 인증서가 들어 있어도 그 인증서를 신뢰하기로 결정한 것은 아니다. 반대로 인증서를 신뢰하더라도 지금 받은 **정확한 원문 바이트**가 그 서명에 연결되는지는 별도 확인해야 한다.

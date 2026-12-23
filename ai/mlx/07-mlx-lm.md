@@ -426,11 +426,7 @@ Mac의 GPU에서 이 모델이 얼마나 빠른지, 메모리를 얼마나 쓰�
 - `nn.quantize(..., bits=4)`로 이 모델의 가중치 바이트가 380,160에서 60,480으로 줄었다.
 {: .summary}
 
-## 다음 편
-
-다음 편은 아직 준비 중이다.
-
-함께 읽으면 좋은 글:
+## 함께 읽으면 좋은 글
 
 - [MLX로 작은 신경망 만들기]({{ '/ai/mlx/neural-network/' | relative_url }}) — `nn.Module`, `nn.Linear`, 파라미터 트리
 - [MLX 지연 평가와 성능 측정]({{ '/ai/mlx/lazy-evaluation/' | relative_url }}) — `mx.eval`, `mx.async_eval`과 측정 방법

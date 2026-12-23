@@ -17,8 +17,6 @@ tags: [Cryptography, Padding, PKCS7, AES]
 # PKCS #7 패딩 검증이 CBC 변조를 막지 못하는 이유
 {: .no_toc }
 
-<p class="article-listen"><a href="https://notebook.google.com/notebook/b9ac83a4-dcb3-4caf-b693-cfd935ae5172/artifact/56338794-6525-44ed-9ffc-15f948eb2b40" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 16분 · AI가 만든 오디오</span></p>
-
 {% include article-toc.md %}
 
 CBC 복호화가 성공했고 패딩도 정상이면 원문이 안전할까? 이 글의 실험에서는 암호문을 다시 만들지 않고 IV만 바꿔 `role=user`를 `role=root`로 복원시킨다. 패딩 검사는 통과한다. **패딩이 맞다는 사실은 메시지가 변조되지 않았다는 증거가 아니다.**

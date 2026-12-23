@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "앱 배포와 관리형 앱"
 description: "ABM의 Apps and Books(예전 VPP)로 앱 라이선스를 사고 기기·사용자에 배정하는 방법, InstallApplication 명령과 관리형 앱, 관리형 앱 구성(Managed App Configuration), 맞춤형 앱과 사내 앱 배포를 설명합니다."
 parent: Apple MDM

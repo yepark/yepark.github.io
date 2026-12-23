@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "SwiftUI에서 글자 크기와 VoiceOver 지원하기"
 description: "Dynamic Type에서 큰 글자에 맞춰 행을 세로로 배치하고, 아이콘 버튼의 VoiceOver 이름과 값이 바뀌는지 확인합니다."
 parent: SwiftUI

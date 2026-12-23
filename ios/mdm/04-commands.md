@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "MDM 명령과 감독 모드"
 description: "MDM 명령의 요청·응답 형식과 조회·보안·잠금·초기화·분실 모드 명령, 명령 대기열과 NotNow 처리, 감독(Supervised) 모드가 추가로 허용하는 관리 기능과 활성화 잠금 처리를 설명합니다. Apple 문서의 명령별 조건과 AccessRights로 보낼 수 있는 명령을 계산해 봅니다."
 parent: Apple MDM

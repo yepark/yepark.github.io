@@ -17,8 +17,6 @@ tags: [PKI, Web3, Ethereum, 지갑, BIP-39, BIP-32, EIP-712, SIWE, ERC-4337, 패
 # Web3 지갑의 키와 서명: 니모닉에서 SIWE·계정 추상화까지
 {: .no_toc }
 
-<p class="article-listen"><a href="https://notebook.google.com/notebook/2a21e9a8-f3d5-4c45-87ea-f54db3c56f8f/artifact/a5f61e21-8266-45f6-b700-bff6cb7aaf23" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오</span></p>
-
 {% include article-toc.md %}
 
 지갑 앱은 화면에 열두 단어를 보여 주고 "안전한 곳에 적어 두라"고 한다. 그 열두 단어가 어떻게 `0x`로 시작하는 주소가 되는지, 지갑이 "서명"을 누를 때 실제로 어떤 바이트에 서명하는지, 서버는 그 서명으로 무엇을 믿어도 되는지를 이 글에서 차례로 따라간다.

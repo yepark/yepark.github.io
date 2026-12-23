@@ -20,8 +20,6 @@ tags: [PKI, RSA, OAEP, PSS, PKCS1]
 # RSA와 PKCS #1의 암호화·전자서명
 {: .no_toc }
 
-<p class="article-listen"><a href="https://notebook.google.com/notebook/dca33a08-9b10-441e-84a5-b22b87897c8c/artifact/24d93d50-0951-4e22-a9e6-3cab9db05757" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오</span></p>
-
 {% include article-toc.md %}
 
 RSA는 공개 키와 개인 키를 사용하는 비대칭 암호 알고리즘이다. 큰 정수의 소인수분해가 어렵다는 성질에 안전성의 기반을 두며, 암호화와 전자서명에 모두 활용할 수 있다. 하지만 같은 수학 연산을 쓴다고 해서 암호화와 서명이 서로의 단순한 역연산인 것은 아니다. 각각 다른 인코딩 규칙과 보안 목적을 가진다.

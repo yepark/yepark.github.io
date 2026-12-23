@@ -42,11 +42,11 @@ redirect_from:
 </section>
 
 <section class="home-section" aria-labelledby="recent-heading">
-  <div class="section-heading"><h2 id="recent-heading">최근 다듬은 글</h2><span>새로 쓰고, 다시 살펴본 기록</span></div>
-  {% assign notes = site.html_pages | where_exp: "p", "p.parent" | where_exp: "p", "p.has_children != true" | where_exp: "p", "p.last_modified_date" | sort: "last_modified_date" | reverse %}
+  <div class="section-heading"><h2 id="recent-heading">새로 쓴 글</h2><span>최근에 처음 올린 글</span></div>
+  {% assign notes = site.html_pages | where_exp: "p", "p.parent" | where_exp: "p", "p.has_children != true" | where_exp: "p", "p.date" | where_exp: "p", "p.robots != 'noindex'" | sort: "date" | reverse %}
   <ul class="recent-list">
   {% for p in notes limit: 8 %}
-    <li><a href="{{ p.url | relative_url }}"><span class="recent-list__text"><span class="recent-list__topic">{{ p.grand_parent | default: p.parent | escape }}{% if p.grand_parent %} · {{ p.parent | escape }}{% endif %}</span><span class="recent-list__title">{{ p.title | escape }}</span></span><time datetime="{{ p.last_modified_date | date: '%Y-%m-%d' }}">{{ p.last_modified_date | date: "%Y.%m.%d" }}</time></a></li>
+    <li><a href="{{ p.url | relative_url }}"><span class="recent-list__text"><span class="recent-list__topic">{{ p.grand_parent | default: p.parent | escape }}{% if p.grand_parent %} · {{ p.parent | escape }}{% endif %}</span><span class="recent-list__title">{{ p.title | escape }}</span></span><time datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%Y.%m.%d" }}</time></a></li>
   {% endfor %}
   </ul>
 </section>

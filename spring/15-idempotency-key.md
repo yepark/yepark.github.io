@@ -17,8 +17,6 @@ tags: [Spring, REST, Idempotency, HTTP, JPA]
 # Idempotency-Key로 재시도해도 주문이 한 번만 생기는 POST API 만들기
 {: .no_toc }
 
-<p class="article-listen"><a href="https://notebook.google.com/notebook/1c4ee330-50fc-43c7-b97f-6841397b7fcd/artifact/d38887a1-3a02-468a-af5e-a0440c2c25de" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 30분 · AI가 만든 오디오</span></p>
-
 {% include article-toc.md %}
 
 앱에서 "주문하기"를 눌렀는데 지하철이 터널에 들어가 응답이 오지 않았다. 앱은 시간 초과를 보고 같은 요청을 한 번 더 보낸다. 그런데 첫 요청은 사실 서버에 도착해 주문을 만들었고, 응답만 돌아오지 못했다. 서버에는 주문이 두 건 생긴다.

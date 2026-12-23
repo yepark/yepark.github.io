@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "MDM 등록: 프로파일, ADE(DEP), 사용자 등록"
 description: "기기가 MDM 서버에 처음 연결되는 방법을 프로파일 수동 등록, ABM과 ADE(예전 DEP) 자동 등록, 계정 기반 등록과 BYOD 사용자 등록으로 나눠 설명하고, DEP API와 등록 프로파일의 구조를 다룹니다."
 parent: Apple MDM

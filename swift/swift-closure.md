@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "자바스크립트와 스위프트 클로저 차이"
 parent: "Swift"
 study_group: language

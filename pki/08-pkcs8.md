@@ -24,8 +24,6 @@ redirect_from:
 # 개인 키 파일의 PKCS #1·#8·SEC 1 형식과 PBES2 보호 검증
 {: .no_toc }
 
-<p class="article-listen"><a href="https://notebook.google.com/notebook/762ef7d4-28a6-4cd1-b0a2-f27f37a6627f/artifact/e94691e5-ed26-46c2-9274-cf791ff4cada" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오</span></p>
-
 {% include article-toc.md %}
 
 한 라이브러리는 `BEGIN RSA PRIVATE KEY`를 받고 다른 라이브러리는 `BEGIN PRIVATE KEY`를 요구한다. 둘 다 같은 RSA 키일 수 있다. 하지만 PEM 머리글만 고쳐서는 형식이 바뀌지 않는다. **키 알고리즘, 키를 담는 구조, 그 구조의 암호화 여부**를 나눠 확인해야 한다.

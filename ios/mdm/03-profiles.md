@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "구성 프로파일과 페이로드"
 description: "Wi-Fi, 인증서, 암호, 제한 같은 설정을 담는 Apple 구성 프로파일(.mobileconfig)의 구조와 주요 페이로드, 식별자 규칙, 설치·교체·제거 동작, 서명과 민감 정보 처리를 Python으로 만든 예제로 설명합니다."
 parent: Apple MDM

@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "Swift KeyPath로 정렬 기준 전달하기"
 description: "KeyPath로 구조체의 프로퍼티를 정렬 기준으로 넘기고 WritableKeyPath로 값을 고치는 예제를 Swift 6에서 실행합니다."
 parent: Swift

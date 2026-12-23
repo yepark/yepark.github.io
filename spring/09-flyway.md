@@ -296,5 +296,5 @@ class RepairConfig {
 - [Spring Boot에서 Flyway 실행하기](https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.migration-tool.flyway)
 - [Redgate Flyway 버전 마이그레이션](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations)
 - [Redgate Flyway 스키마 이력 테이블](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/flyway-schema-history-table)
-- [Redgate Flyway: repair 명령](https://documentation.red-gate.com/flyway/flyway-cli-and-api/usage/command-line/command-line-repair)
+- [Redgate Flyway: repair 명령](https://documentation.red-gate.com/flyway/reference/commands/repair)
 - [Redgate Flyway: 마이그레이션 트랜잭션 처리](https://documentation.red-gate.com/fd/migration-transaction-handling-273973399.html)

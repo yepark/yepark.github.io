@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "SwiftUI에서 화면과 함께 작업 취소하기"
 description: "SwiftUI task(id:)로 선택이 바뀌면 이전 조회를 취소하고, 최신 결과만 표시되는지 iPhone 시뮬레이터에서 확인합니다."
 parent: SwiftUI

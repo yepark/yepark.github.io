@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "Jenkins 기반 iOS 빌드 자동화"
 parent: "iOS"
 study_group: testing-build
@@ -69,7 +72,7 @@ brew services restart jenkins-lts
 brew services stop jenkins-lts
 ```
 
-설치가 끝나면 브라우저에서 <http://localhost:8080>에 접속한다. 첫 실행 시 콘솔 로그에 표시된 초기 관리자 암호를 입력하고, 추천 플러그인 설치와 관리자 계정 생성을 마친다.
+설치가 끝나면 브라우저에서 `http://localhost:8080`에 접속한다. 첫 실행 시 콘솔 로그에 표시된 초기 관리자 암호를 입력하고, 추천 플러그인 설치와 관리자 계정 생성을 마친다.
 
 ![Unlock Jenkins 화면](/assets/images/jenkins1.png)
 {: .full}

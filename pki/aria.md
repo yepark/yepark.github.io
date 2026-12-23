@@ -17,8 +17,6 @@ tags: [Cryptography, ARIA, Block-Cipher]
 # ARIA의 블록 연산과 운용 모드 검증하기
 {: .no_toc }
 
-<p class="article-listen"><a href="https://notebook.google.com/notebook/cd670394-e131-4474-bbac-750d7a33b621/artifact/ecd20494-3151-4288-9000-ac45fcd715d5" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오</span></p>
-
 {% include article-toc.md %}
 
 암호문을 복호화해 원문이 나왔다고 안전한 구성이 완성된 것은 아니다. ARIA-CBC의 IV 한 비트를 바꿨더니 오류 없이 복호화됐지만 평문의 첫 글자가 달라졌다. 반대로 단일 블록 암호의 계산이 맞는지는 정해진 키·입력·출력을 비교해 확인할 수 있다.

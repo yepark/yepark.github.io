@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "MDM 구조와 통신 흐름"
 description: "Apple MDM의 구성 요소(MDM 서버, APNs, 기기의 MDM 클라이언트, ABM)와 푸시로 깨우고 기기가 명령을 가져가는 통신 흐름, 체크인·명령 엔드포인트, 필요한 인증서 세 종류를 설명합니다."
 parent: Apple MDM

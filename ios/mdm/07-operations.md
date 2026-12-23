@@ -1,4 +1,7 @@
 ---
+robots: noindex
+adsense_exclude: true
+sitemap: false
 title: "MDM 운영: 인증서·토큰 갱신과 보안"
 description: "MDM을 운영할 때 매년 갱신해야 하는 APNs 푸시 인증서·ADE 서버 토큰·앱 콘텐츠 토큰, 기기 ID 인증서 수명, 서버 보안과 요청 검증, 장애 진단 순서, 직접 만들어 볼 수 있는 오픈소스 MDM을 정리합니다."
 parent: Apple MDM
