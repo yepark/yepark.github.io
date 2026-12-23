@@ -175,13 +175,6 @@ public_key.verify(signature, message, pss(20), hashes.SHA256())
 
 `salt 길이 자동`은 검증하면서 서명에 든 salt의 길이를 알아내는 설정이다. 원인을 찾을 때 쓸모가 있다. 이 설정에서만 통과한다면 salt 길이가 다른 것이다.
 
-1. **검증 실패** 모두 `InvalidSignature` 하나로 나와 원문 문제인지 설정 문제인지 알 수 없다
-2. **설정 맞추기** 원문을 의심하기 전에 해시, MGF1 해시, salt 길이를 상대와 맞춰 본다
-3. **`salt 길이 자동`에서만 통과하나?**
-   - 예: salt 길이가 다른 것이다
-   - 아니오: 원문 바이트, 메시지 해시, MGF1 해시를 양쪽에서 대조한다
-{: .logic-flow data-title="PSS 검증 실패 원인을 찾는 순서"}
-
 OAEP도 같다. SHA-256으로 암호화한 것을 SHA-1 설정으로 복호화하면 `ValueError Decryption failed`가 나온다.
 
 ### 서명이 매번 달라도 정상이다
