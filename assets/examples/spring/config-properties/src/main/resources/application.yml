@@ -1,0 +1,3 @@
+notes:
+  timeout: 500ms
+  max-retries: 2
