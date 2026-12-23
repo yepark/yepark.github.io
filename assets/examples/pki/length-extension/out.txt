@@ -1,0 +1,10 @@
+원래 메시지: b'user=yep&amount=100'
+원래 태그  : 73f2ac3f01d4f67582bcde9572cb6e33405ea525dd649853fe7aa66018db2d7e
+
+[hash(key + message)] 키 길이 16바이트로 맞힘, 시도 16번
+위조 메시지: b'user=yep&amount=100\x80\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x18&amount=1000000'
+위조 태그  : a9e823b569560793498749e7c7efcfd78943f97468f28e5c209c0926be42a429
+서버 검증  : 통과
+dict(parse_qsl()) 결과 amount: 1000000
+
+[HMAC-SHA256] 같은 방법으로 64번 시도: 통과 0번

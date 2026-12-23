@@ -1,0 +1,15 @@
+모듈: SoftHSM / Cryptoki (2, 40)
+[1] 틀린 PIN: PinIncorrect
+[2] 키 생성: 개인 키 핸들 4 / SENSITIVE True / EXTRACTABLE False
+[3] 개인 지수 읽기: AttributeSensitive
+[4] SHA256_RSA_PKCS_PSS(원문): 256 바이트, 검증 성공
+[5] RSA_PKCS_PSS(해시): 검증 성공
+    원문 길이: 32 바이트
+[6] RSA_PKCS_PSS(원문 32바이트): 서명이 만들어짐, 검증 실패
+[6] RSA_PKCS_PSS(원문 37 바이트): GeneralError
+[7] SHA256_RSA_PKCS_PSS(해시): 원문 기준 검증 실패 / 해시를 원문으로 보면 검증 성공
+[8] salt 0으로 서명, 32로 검증: 검증 실패
+    sign-off CKA_SIGN: False
+[9] 서명 권한 없는 키로 서명: PKCS11Error Unmapped error code 0x68
+[10] 로그인 없이 찾기: 개인 키 0 개 / 공개 키 1 개
+[11] 새 세션에서 다시 찾은 키 핸들 9 / 검증 성공
