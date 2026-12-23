@@ -17,6 +17,8 @@ tags: [iOS, Keychain, Security, SecItem, Secure-Enclave, TEE]
 # Keychain에 비밀 값 저장하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/dd90bfb4-f687-4ce1-8207-27270a824267/artifact/8275e67a-4c1f-4062-81ac-c13882b2a2b1" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오</span></p>
+
 {% include article-toc.md %}
 
 로그인 후 받은 액세스 토큰을 어디에 저장할까? `UserDefaults`는 쓰기 쉽지만, 앱 폴더 안의 plist 파일에 **평문으로** 저장된다. 백업이나 탈옥 기기, 개발용 도구로 그대로 읽힌다. 토큰, 비밀번호, 암호화 키처럼 유출되면 안 되는 작은 값은 **Keychain**에 저장한다.
