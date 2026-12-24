@@ -19,6 +19,8 @@ tags: [MLX, Python, Array]
 # MLX 배열과 수치 연산
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/fb96462b-9d37-4c25-ba6a-7b4b79db6a52" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 13분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 두 샘플에서 특성 세 개씩을 측정했다고 하자. `[[1, 2, 3], [4, 5, 6]]`의 행을 샘플, 열을 특성으로 정하면 “특성별 보정값을 더한다”와 “샘플별 평균을 뺀다”는 서로 다른 축을 다룬다. 배열 코드를 읽을 때 숫자만 보면 이 차이를 놓치기 쉽다. 입력의 shape, 각 축의 의미, dtype과 출력 shape를 함께 추적해야 한다. 특히 broadcasting이나 reduction이 끼어들면 코드가 실행돼도 의도와 다른 결과를 만들 수 있다.

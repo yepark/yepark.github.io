@@ -17,6 +17,8 @@ tags: [AI, LLM, Token, Python]
 # LLM 기초
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/e09bad17-4c0d-4198-ba19-90526a7cb5cb" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 18분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 ChatGPT나 Claude에게 질문하면 답이 한 단어씩 흘러나온다. 화면에 글자가 조금씩 찍히는 것은 연출이 아니라 실제로 그렇게 만들어지기 때문이다. 모델은 답 전체를 한 번에 떠올리지 않는다. **지금까지의 글 다음에 올 조각 하나**를 고르고, 그 조각을 붙여 다시 다음 조각을 고르는 일을 반복한다.
