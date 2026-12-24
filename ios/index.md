@@ -1,10 +1,12 @@
 ---
 title: "iOS"
+description: "Auto Layout과 화면 전환, Core Data와 네트워크, Keychain과 App Attest, 테스트와 프레임워크 배포, 기기 안의 AI, Apple MDM, PWA·TWA까지 iOS 앱 개발 글을 상황별로 고를 수 있습니다."
 nav_order: 3
 has_children: true
 permalink: /ios/
 adsense_exclude: true
 has_toc: false
+last_modified_at: 2026-12-18
 last_modified_date: 2026-12-18
 study_groups:
   - id: screens

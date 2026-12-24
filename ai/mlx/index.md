@@ -1,5 +1,6 @@
 ---
 title: MLX
+description: "Apple의 배열 계산 라이브러리 MLX 연재입니다. 배열과 지연 평가, 자동 미분과 학습 루프에서 시작해 mlx-lm과 MLX Swift까지 이어서 다룹니다."
 parent: iOS
 study_group: apple-ai
 nav_order: 17
@@ -9,6 +10,7 @@ permalink: /ai/mlx/
 adsense_exclude: true
 redirect_from:
   - /mlx/
+last_modified_at: 2026-12-15
 last_modified_date: 2026-12-15
 ---
 

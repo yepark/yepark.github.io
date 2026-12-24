@@ -1,5 +1,6 @@
 ---
 title: "SwiftUI"
+description: "SwiftUI의 상태와 뷰 정체성, 화면 이동과 시트 편집, Combine 검색과 SwiftData 저장, 사용자 레이아웃과 접근성을 실습하는 글 묶음입니다. 막힌 기능별로 읽을 글을 고를 수 있습니다."
 nav_order: 5
 has_children: true
 has_toc: false
@@ -7,6 +8,7 @@ permalink: /swiftui/
 adsense_exclude: true
 redirect_from:
   - /ios/swiftui/
+last_modified_at: 2026-12-18
 last_modified_date: 2026-12-18
 study_groups:
   - id: foundations

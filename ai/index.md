@@ -1,5 +1,6 @@
 ---
 title: AI
+description: "LLM 기초와 프롬프트 설계부터 임베딩·RAG, 에이전트, 평가까지 이어지는 AI 글 묶음입니다. 대부분 유료 API 없이 작은 모델을 Python으로 실행해 결과를 확인합니다."
 nav_order: 2
 has_children: true
 has_toc: false
@@ -7,6 +8,7 @@ permalink: /ai/
 adsense_exclude: true
 redirect_from:
   - /ai/using-ai/
+last_modified_at: 2026-12-20
 last_modified_date: 2026-12-20
 study_groups:
   - id: foundations

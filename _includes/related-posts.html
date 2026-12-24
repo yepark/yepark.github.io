@@ -4,7 +4,7 @@
   2) 같은 상위 묶음·같은 study_group 안에서 다음 글 2편, 이전 글 1편, 나머지 순서.
   3) 태그가 겹치는 다른 글로 채운다.
   4) 그래도 모자라면 같은 상위 묶음의 다른 글로 채운다.
-  본문에 이미 링크가 있는 글과 지금 글은 뺀다.
+  본문에 이미 링크가 있는 글과 지금 글은 뺀다. 검색에서 뺀 글(robots: noindex)도 뺀다.
 {%- endcomment -%}
 {%- assign rp_limit = 4 -%}
 {%- assign rp_sep = "||" -%}
@@ -24,7 +24,7 @@
 {%- endfor -%}
 
 {%- comment -%} 2) 같은 묶음의 앞뒤 글 {%- endcomment -%}
-{%- assign rp_pool = site.html_pages | where: 'parent', page.parent | where_exp: 'p', 'p.has_children != true' | sort: 'nav_order' -%}
+{%- assign rp_pool = site.html_pages | where: 'parent', page.parent | where_exp: 'p', 'p.has_children != true' | where_exp: 'p', 'p.robots != "noindex"' | sort: 'nav_order' -%}
 {%- if page.study_group -%}
   {%- assign rp_group = rp_pool | where: 'study_group', page.study_group -%}
 {%- else -%}
@@ -59,7 +59,7 @@
 
 {%- comment -%} 3) 태그가 겹치는 다른 글 {%- endcomment -%}
 {%- if rp_count < rp_limit and page.tags -%}
-  {%- assign rp_all = site.html_pages | where_exp: 'p', 'p.seo.type == "BlogPosting"' | sort: 'last_modified_date' | reverse -%}
+  {%- assign rp_all = site.html_pages | where_exp: 'p', 'p.seo.type == "BlogPosting"' | where_exp: 'p', 'p.robots != "noindex"' | sort: 'last_modified_date' | reverse -%}
   {%- for cand in rp_all -%}
     {%- if rp_count >= rp_limit -%}{%- break -%}{%- endif -%}
     {%- assign key = rp_sep | append: cand.url | append: rp_sep -%}
