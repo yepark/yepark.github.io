@@ -15,6 +15,8 @@ last_modified_date: 2026-11-27
 # LangChain
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/cb19edb8-e3ed-42b1-bfd1-1cac6762a3a5" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 고객이 "키보드가 고장 났어요. 환불해 주세요."라고 보냈다. 상담 화면에는 요약 한 줄이 필요하고, 자동 배정 프로그램에는 `category="환불"` 같은 정해진 값이 필요하다. 배정 기준을 정리해 모델에 주고, 응답을 받은 뒤, 프로그램이 읽을 자료형으로 바꾸는 일이 생긴다.

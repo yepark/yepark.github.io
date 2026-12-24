@@ -17,6 +17,8 @@ tags: [AI, LLM, Sampling, top-p, Python]
 # top-k, top-p, min-p, 반복 페널티: LLM 샘플링 파라미터를 직접 구현해 비교하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/1e58fba6-37e8-45ba-81b0-f82e3f2b55ec" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 25분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 LLM API나 로컬 모델 실행기를 열면 `temperature` 옆에 `top_k`, `top_p`, `min_p`, `repetition_penalty`, `frequency_penalty`, `presence_penalty` 같은 값이 줄지어 있다. 기본값을 그대로 두기도 하고, 인터넷에서 본 조합을 옮겨 쓰기도 한다. 그런데 이 값들이 각각 무엇을 자르는지 모르면, 답이 이상할 때 어느 값을 건드려야 할지 알 수 없다.

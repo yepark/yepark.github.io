@@ -17,6 +17,8 @@ tags: [MLX, Python, Lazy-Evaluation, Benchmark]
 # MLX 지연 평가와 성능 측정
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/c0d96d05-0ad7-40af-b915-8e1d3a1ba755" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 MLX의 연산 시간은 Python에서 연산식을 작성한 줄의 실행 시간과 일치하지 않는다. 지연 평가에서는 계산 관계를 구성한 뒤 실제 값이 필요한 시점에 실행하기 때문이다. GPU에서는 작업을 제출하는 시점과 완료하는 시점도 구분된다.
