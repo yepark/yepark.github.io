@@ -161,12 +161,6 @@ TokenCache 100분: 지금까지 만든 토큰 3개
 
 Apple 문서는 4XX 오류가 쌓이면 APNs가 연결을 끊는다고 적는다. `BadDeviceToken`처럼 일부 오류는 더 빨리 끊는다. 410은 오류로 치지 않는다. 지워야 할 기기 토큰을 계속 보내지 않는 것이 연결을 오래 유지하는 방법이기도 하다.
 
-## 정리
-
-- ES256 서명은 DER이 아니라 r‖s 64바이트다. 직접 만든다면 길이부터 확인한다.
-- 토큰 문자열을 캐시해 20분과 60분 사이에 한 번 바꾼다. 요청마다 새로 서명하지 않는다.
-- 410은 기기 토큰을 지우라는 신호이고, `BadDeviceToken`·`PayloadTooLarge` 같은 응답은 다시 보내도 같은 결과다.
-
 ## 참고
 
 - [Apple: Establishing a token-based connection to APNs](https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns)
