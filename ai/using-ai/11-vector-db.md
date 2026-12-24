@@ -17,6 +17,8 @@ tags: [AI, Vector-DB, RAG, ChromaDB, Python]
 # 벡터 DB
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/3f5c486b-b4fc-44b8-9f0d-7c0c7f96885c/artifact/cc3251cd-3f08-480b-8df4-a534cc76fa84" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 12분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [임베딩]({{ "/ai/using-ai/embedding/" | relative_url }})으로 문서를 벡터로 바꿀 수 있다면, 그 벡터를 어디에 어떻게 저장하고 빠르게 꺼낼까? 문서가 수백만 개가 되면 모든 벡터와 질문 벡터를 하나씩 비교하는 방식으로는 버티기 어렵다. 벡터 DB는 이 검색 문제를 해결하기 위해 만들어진 저장소다.

@@ -15,6 +15,8 @@ last_modified_date: 2026-12-01
 # LangGraph
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/ad746ee6-20bc-42a6-a7ef-d38a807ac8b7" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 입력란에 `"  안녕하세요  "`를 넣으면 앞뒤 공백을 지우고 글자 수를 센다. 공백만 넣으면 글자 수 대신 안내를 보여 준다. 두 입력에 대한 결과는 정해져 있다. 이 작은 흐름에서 어떤 데이터가 다음 단계로 넘어가는지 확인하면, 승인 대기나 모델 호출을 붙일 때도 실행 경로를 읽을 수 있다.
