@@ -17,6 +17,8 @@ tags: [AI, LLM, Structured-Output, JSON-Schema, Python]
 # LLM 구조화 출력(JSON) 검증과 재시도
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/d3e15d8e-a06c-4916-9382-91a3a511a3b5" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 29분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 “금요일(12/18) 오후 3시에 민지, 현우랑 디자인 리뷰 1시간 반 잡아줘. 중요한 거야.” 이 메시지를 모델에 보내 일정 JSON을 받고, 그 값으로 캘린더에 일정을 만든다고 하자. 대부분은 기대한 JSON이 온다. 그런데 가끔은 앞에 “네, 정리했습니다.”가 붙고, `duration_min`에 `"1시간 30분"`이 들어오고, 출력이 중간에 끊긴다.
