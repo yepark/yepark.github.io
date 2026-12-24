@@ -1,22 +1,22 @@
 ---
-title: "iOS 프레임워크의 링크·임베드와 XCFramework 검증하기"
+title: "iOS 프레임워크 오류 해결: No such module, Library not loaded와 XCFramework 임베드"
 parent: "iOS"
 study_group: testing-build
 nav_order: 14
 permalink: /ios/fix-framework/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-24
 seo:
   type: BlogPosting
 date: 2026-11-01
-description: "실제 Archive·XCFramework와 앱 번들을 검사하고 임베드 누락을 재현합니다. 레거시 Bitcode 지원 종료와 현재 플랫폼·링크·임베드 오류의 진단 경계도 구분합니다."
+description: "No such module, 링크 실패, dyld Library not loaded 오류를 모듈 탐색·링크·임베드 단계로 나눠 원인을 찾습니다. 실제 Archive와 XCFramework로 임베드 누락을 재현해 확인합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-24
 tags: [iOS, Xcode, Framework, XCFramework]
 redirect_from:
   - /ios/bitcode/
 ---
 
-# iOS 프레임워크의 링크·임베드와 XCFramework 검증하기
+# iOS 프레임워크 오류 해결: No such module, Library not loaded와 XCFramework 임베드
 {: .no_toc }
 
 {% include article-toc.md %}
