@@ -17,6 +17,8 @@ tags: [AI, RAG, LangChain, Python]
 # RAG
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/3f5c486b-b4fc-44b8-9f0d-7c0c7f96885c/artifact/f573e56a-ad1b-448e-8426-35b021218f5d" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 23분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 "고객이 결제한 지 10일 지났는데 환불이 되나요?"라는 질문을 받았다고 하자. 상담원이라면 환불 규정을 찾아 읽고 답한다. AI에게도 같은 순서를 줄 수 있다. 질문이 들어올 때 문서에서 관련 부분을 찾아 모델에게 주고, 모델은 그 자료로 답을 쓴다. 이 방식이 **검색 증강 생성(Retrieval-Augmented Generation, RAG)**이다. [Lewis 외, RAG 원 논문](https://arxiv.org/abs/2005.11401)

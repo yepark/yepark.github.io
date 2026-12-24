@@ -17,6 +17,8 @@ tags: [AI, Prompt-Engineering, LLM]
 # 프롬프트 엔지니어링
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/6ac045bc-6bb6-418b-9515-a79209f9c970" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 “결제 버튼을 누르면 오류가 나요.”
