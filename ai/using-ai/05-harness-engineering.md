@@ -17,6 +17,8 @@ tags: [AI, Agent, Harness-Engineering, Claude-Code, MCP]
 # 하네스 엔지니어링
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/513e87f8-a2d3-47fe-a8b3-ce12ef594a7c/artifact/32e54836-916d-488b-bb71-6365849f08b8" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 모델에게 "로그인 버그를 고쳐 줘"라고 하면, 모델은 고칠 방법을 **글로** 내놓는다. 실제로 파일을 열고, 테스트를 돌리고, 결과를 보고 다시 고치는 일은 모델 바깥의 프로그램이 한다.

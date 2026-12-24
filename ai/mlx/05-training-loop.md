@@ -17,6 +17,8 @@ tags: [MLX, Python, Autodiff, Training]
 # MLX 자동 미분과 학습 루프
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/1c26f93b-3765-4adf-8653-f26c7d2430fc" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 입력 0에 정답 1, 입력 1에 정답 3, 입력 2에 정답 5가 붙어 있다고 하자. 이 관계는 `y = 2x + 1`로 쓸 수 있다. 이번에는 코드에 정답 계수 2와 1을 미리 넣지 않고, MLX가 오차를 계산해 두 계수를 수정하도록 만들어 본다.
