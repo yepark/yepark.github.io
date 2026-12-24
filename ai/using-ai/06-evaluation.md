@@ -17,6 +17,8 @@ tags: [AI, Evaluation, Evals, Agent]
 # AI 평가와 개선
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/c1069423-fdfc-4372-80fc-926d0b7bf549" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 프롬프트를 고친 뒤 결과 하나가 좋아졌다고 해서 시스템 전체가 좋아진 것은 아니다. 다른 질문에서는 정확도가 떨어졌을 수 있고, 품질은 같지만 비용과 시간이 두 배가 됐을 수도 있다.
