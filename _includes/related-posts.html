@@ -2,8 +2,8 @@
   글 끝의 "이어서 읽을 글". 최대 4편.
   1) front matter의 related(주소 목록)가 있으면 그것을 먼저 쓴다.
   2) 같은 상위 묶음·같은 study_group 안에서 다음 글 2편, 이전 글 1편, 나머지 순서.
-  3) 태그가 겹치는 다른 글로 채운다.
-  4) 그래도 모자라면 같은 상위 묶음의 다른 글로 채운다.
+  3) 같은 상위 묶음의 다른 글로 채운다.
+  4) 그래도 모자라면 태그가 겹치는 다른 묶음의 글로 채운다.
   본문에 이미 링크가 있는 글과 지금 글은 뺀다. 검색에서 뺀 글(robots: noindex)도 뺀다.
 {%- endcomment -%}
 {%- assign rp_limit = 4 -%}
@@ -57,7 +57,20 @@
   {%- endfor -%}
 {%- endif -%}
 
-{%- comment -%} 3) 태그가 겹치는 다른 글 {%- endcomment -%}
+{%- comment -%} 3) 같은 상위 묶음의 다른 글 {%- endcomment -%}
+{%- if rp_count < rp_limit -%}
+  {%- for cand in rp_pool -%}
+    {%- if rp_count >= rp_limit -%}{%- break -%}{%- endif -%}
+    {%- assign key = rp_sep | append: cand.url | append: rp_sep -%}
+    {%- assign href = 'href="' | append: cand.url | append: '"' -%}
+    {%- if rp_seen contains key or content contains href -%}{%- continue -%}{%- endif -%}
+    {%- assign rp_seen = rp_seen | append: cand.url | append: rp_sep -%}
+    {%- assign rp_list = rp_list | append: cand.url | append: rp_sep -%}
+    {%- assign rp_count = rp_count | plus: 1 -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- comment -%} 4) 그래도 모자라면 태그가 겹치는 다른 묶음의 글 {%- endcomment -%}
 {%- if rp_count < rp_limit and page.tags -%}
   {%- assign rp_all = site.html_pages | where_exp: 'p', 'p.seo.type == "BlogPosting"' | where_exp: 'p', 'p.robots != "noindex"' | sort: 'last_modified_date' | reverse -%}
   {%- for cand in rp_all -%}
@@ -74,19 +87,6 @@
       {%- assign rp_list = rp_list | append: cand.url | append: rp_sep -%}
       {%- assign rp_count = rp_count | plus: 1 -%}
     {%- endif -%}
-  {%- endfor -%}
-{%- endif -%}
-
-{%- comment -%} 4) 그래도 모자라면 같은 상위 묶음의 다른 글 {%- endcomment -%}
-{%- if rp_count < rp_limit -%}
-  {%- for cand in rp_pool -%}
-    {%- if rp_count >= rp_limit -%}{%- break -%}{%- endif -%}
-    {%- assign key = rp_sep | append: cand.url | append: rp_sep -%}
-    {%- assign href = 'href="' | append: cand.url | append: '"' -%}
-    {%- if rp_seen contains key or content contains href -%}{%- continue -%}{%- endif -%}
-    {%- assign rp_seen = rp_seen | append: cand.url | append: rp_sep -%}
-    {%- assign rp_list = rp_list | append: cand.url | append: rp_sep -%}
-    {%- assign rp_count = rp_count | plus: 1 -%}
   {%- endfor -%}
 {%- endif -%}
 
