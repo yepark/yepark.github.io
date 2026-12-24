@@ -17,6 +17,8 @@ tags: [AI, Context-Engineering, Agent, Prompt-Caching, RAG]
 # 컨텍스트 엔지니어링
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/513e87f8-a2d3-47fe-a8b3-ce12ef594a7c/artifact/dad9715f-4dda-4b84-85fe-a190195e39d5" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 같은 모델에게 같은 질문을 했다. 바꾼 것은 **함께 넣어 준 문서의 모양**뿐이다. 그런데 정답 수가 달라졌다.

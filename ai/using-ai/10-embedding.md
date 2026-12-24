@@ -17,6 +17,8 @@ tags: [AI, Embedding, RAG, Vector, Python]
 # 임베딩
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/3f5c486b-b4fc-44b8-9f0d-7c0c7f96885c/artifact/468a688d-f667-408a-84c8-0cef4fc84d3b" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 검색창에 "사과 먹기"를 치면 "과일 섭취 방법"을 다루는 글도 찾아준다. 단어가 같지 않은데 의미가 가깝다고 판단한 것이다. 이처럼 **의미 기반 검색**의 핵심에는 임베딩이 있다.

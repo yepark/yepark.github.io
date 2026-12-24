@@ -17,6 +17,8 @@ tags: [AI, MCP, Agent, Tool-Calling, Python]
 # MCP
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/a302f77e-99cc-4166-b69e-e13aeafbe574" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 16분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 Claude 데스크톱 앱에서 "내 할 일 목록에 운동 추가해 줘"라고 하면, 앱이 사내 할 일 서비스를 직접 호출할 수 있을까? 앱 개발사가 그 서비스 연동 코드를 미리 넣어 두지 않았다면 불가능하다. 반대로 할 일 서비스를 만든 쪽도 Claude, ChatGPT, Cursor, 사내 에이전트마다 따로 연동 코드를 만들어야 한다. AI 앱 M개와 도구 N개를 잇는 데 M×N개의 연동이 필요하다.
