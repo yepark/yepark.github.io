@@ -4,6 +4,7 @@ nav_order: 99
 permalink: /about/
 adsense_exclude: true
 description: "옙개발을 운영하는 iOS 개발자 yepark(yep) 소개입니다. yepark iOS 기술 블로그에서 다루는 주제와 실행 예제를 정리했습니다. Swift·SwiftUI·AI·Spring·보안을 공부합니다."
+last_modified_at: 2026-12-19
 last_modified_date: 2026-12-19
 ---
 

@@ -1,10 +1,12 @@
 ---
 title: "보안"
+description: "해시·AES-GCM·RSA부터 X.509 인증서와 TLS 1.3, PKCS 규격, 패스키, 양자 내성 암호까지 다루는 보안 글 묶음입니다. OpenSSL과 Python으로 만든 파일을 바꿔 보며 어디에서 거부되는지 확인합니다."
 nav_order: 7
 has_children: true
 permalink: /pki/
 adsense_exclude: true
 has_toc: false
+last_modified_at: 2026-12-22
 last_modified_date: 2026-12-22
 study_groups:
   - id: crypto

@@ -1,10 +1,12 @@
 ---
 title: "Swift"
+description: "구조체와 클래스, Optional, 오류 처리, 프로토콜 같은 Swift 언어 규칙부터 MVVM 설계, Swift Concurrency와 RxSwift 연재까지 짧은 코드를 실행하며 익히는 글 묶음입니다."
 nav_order: 4
 has_children: true
 permalink: /swift/
 adsense_exclude: true
 has_toc: false
+last_modified_at: 2026-12-17
 last_modified_date: 2026-12-17
 study_groups:
   - id: language

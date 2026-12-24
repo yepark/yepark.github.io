@@ -1,5 +1,6 @@
 ---
 title: "Apple MDM"
+description: "MDM 서버를 만들거나 운영하는 개발자를 위한 Apple MDM 연재입니다. 자동 등록(ADE)과 명령, 정책 프로파일, 앱 배포에서 선언형 기기 관리(DDM)까지 차례로 다룹니다."
 parent: iOS
 study_group: device-management
 nav_order: 20
@@ -7,6 +8,7 @@ has_children: true
 has_toc: false
 permalink: /ios/mdm/
 adsense_exclude: true
+last_modified_at: 2026-12-24
 last_modified_date: 2026-12-24
 ---
 

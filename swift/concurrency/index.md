@@ -1,5 +1,6 @@
 ---
 title: Concurrency
+description: "GCD의 큐 개념에서 시작해 async/await, Task 취소, 병렬 작업, actor와 MainActor, Swift 6의 Sendable까지 순서대로 정리한 Swift Concurrency 연재입니다."
 parent: Swift
 study_group: concurrency
 nav_order: 12
@@ -7,6 +8,7 @@ has_children: true
 has_toc: false
 permalink: /swift/concurrency/
 adsense_exclude: true
+last_modified_at: 2026-12-15
 last_modified_date: 2026-12-15
 ---
 

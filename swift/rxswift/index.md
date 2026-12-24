@@ -1,5 +1,6 @@
 ---
 title: RxSwift
+description: "RxSwift의 Observable 구독과 해제, 변환·결합 연산자, Subject, Scheduler, 오류 처리를 차례로 익히고 MVVM 검색 화면에 적용하는 연재입니다."
 parent: Swift
 study_group: concurrency
 nav_order: 14
@@ -7,6 +8,7 @@ has_children: true
 has_toc: false
 permalink: /swift/rxswift/
 adsense_exclude: true
+last_modified_at: 2026-12-15
 last_modified_date: 2026-12-15
 ---
 

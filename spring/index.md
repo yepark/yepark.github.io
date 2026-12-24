@@ -1,10 +1,12 @@
 ---
 title: "Spring"
+description: "앱 개발자가 Spring Boot 4로 할 일 API를 직접 만들어 보는 글 묶음입니다. REST API와 JPA, 트랜잭션, 테스트, 인증, 캐시와 운영 점검을 실행 결과와 함께 다룹니다."
 nav_order: 6
 has_children: true
 has_toc: false
 permalink: /spring/
 adsense_exclude: true
+last_modified_at: 2026-12-23
 last_modified_date: 2026-12-23
 study_groups:
   - id: foundation
