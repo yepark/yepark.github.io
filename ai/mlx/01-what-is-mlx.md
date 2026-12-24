@@ -19,6 +19,8 @@ tags: [MLX, Python, Apple-Silicon]
 # MLX 개요와 실행 환경
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/091b40b1-4aec-44ed-beba-644e78161e27" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 숫자 다섯 개에서 규칙을 배우는 모델을 만든다고 하자. 예측값을 계산하는 것만으로는 학습이 되지 않는다. 정답과의 오차를 구하고, 바꿀 파라미터의 기울기를 계산하고, 새 값으로 갱신하는 연산이 필요하다. MLX는 이 계산에 쓰이는 다차원 배열 연산과 함수 변환을 제공하는 머신러닝 프레임워크다. NumPy와 유사한 Python 배열 API를 출발점으로, 자동 미분과 모델 구성·최적화 기능을 연결한다. Apple 실리콘에서는 CPU와 GPU를 함께 활용할 수 있다. GPU 연산에는 Apple의 그래픽·계산 API인 Metal을 쓴다.
