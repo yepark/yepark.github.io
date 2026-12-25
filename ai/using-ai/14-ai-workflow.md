@@ -17,6 +17,8 @@ tags: [AI, Workflow, Agent, Python, ADR, SSOT]
 # 워크플로우
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/1782bbdf-17c9-49ca-a43c-137d9217eff2" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 숫자 파일을 읽고 합계를 표시하는 프로그램이 있다. 사용자가 `python report.py numbers.txt`를 실행하면 `total=5`가 나온다. 여기에 새 요청이 들어왔다.

@@ -17,6 +17,8 @@ tags: [AI, Agent, Loop-Engineering, ReAct]
 # 루프 엔지니어링
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/513e87f8-a2d3-47fe-a8b3-ce12ef594a7c/artifact/78c05d9c-9e0e-4e70-901e-6083364b04d1" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 28분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [하네스 엔지니어링]({{ '/ai/using-ai/harness-engineering/' | relative_url }})에서는 모델이 일하는 실행 시스템, 즉 도구·권한·검증·기록을 묶는 틀을 만들었다. 이 글은 그 틀 **안에서 실제로 돌아가는 엔진**을 다룬다. 바로 에이전트 루프다.
