@@ -17,6 +17,8 @@ tags: [AI, LLM, Inference, Python]
 # 추측 디코딩의 승인·거절·보정 분포를 정확히 검증하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/9469eba4-3e6a-45fc-bf34-a0f197a5d588" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 작은 모델이 토큰 여러 개를 먼저 쓰고 큰 모델이 맞는지만 검사하면 생성 속도를 줄일 수 있을까? 문제는 “맞다”의 기준이다. 큰 모델의 최빈 토큰과 일치하는지만 검사하면 큰 모델의 **샘플링 분포**를 유지하지 못한다. 추측 디코딩(speculative decoding)은 초안의 토큰을 확률적으로 승인하고, 거절된 자리의 분포를 보정해 이 문제를 해결한다.

@@ -17,6 +17,8 @@ tags: [MLX, Python, Neural-Network, mlx.nn]
 # MLX로 작은 신경망 만들기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/0867d41b-0f7c-4413-9918-05dc0e232b93" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 32분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 입력 두 개가 서로 다르면 1, 같으면 0을 답하는 문제가 있다. 이 규칙을 XOR이라고 부른다.
