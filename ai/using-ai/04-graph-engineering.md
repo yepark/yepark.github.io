@@ -17,6 +17,8 @@ tags: [AI, Agent, Graph-Engineering, LangGraph, LangChain]
 # 그래프 엔지니어링
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/513e87f8-a2d3-47fe-a8b3-ce12ef594a7c/artifact/2b781192-7228-4466-b295-8ea0f41ef557" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 고객 문의 하나를 처리하는 AI를 생각해 보자. 문의를 분류하고, 사용법 질문이면 문서를 찾고, 결제 문제면 담당자에게 넘긴다. 답을 쓴 뒤에는 근거를 검사하고, 떨어지면 고친다. 환불처럼 돈이 오가는 일은 사람의 승인을 받고 나서 실행한다.
