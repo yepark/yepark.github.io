@@ -17,6 +17,8 @@ tags: [AI, Machine-Learning, TensorFlow, Keras, Python, macOS]
 # Mac에서 TensorFlow 실습
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/172671ab-600c-4611-ba00-b43790af2926" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 29분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [머신러닝 기초]({{ '/ai/using-ai/machine-learning/' | relative_url }})에서 학습은 "손실을 재고, 파라미터를 조금 바꾸고, 다시 재는" 반복이라고 했다. 이 글에서는 그 반복을 TensorFlow로 직접 실행한다. 순서는 다음과 같다.

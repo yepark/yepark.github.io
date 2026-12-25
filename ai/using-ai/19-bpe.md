@@ -17,6 +17,8 @@ tags: [AI, Tokenization, BPE, Python]
 # BPE 토크나이저를 직접 만들기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/0989a2f6-fb64-4eac-b0c1-f741171fe0fb" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 `banana`는 UTF-8로 6바이트다. 파이썬으로 만든 토크나이저에 넣었더니 `ban`과 `ana` 두 조각이 나왔다. `banana`를 통째로 외운 게 아니라, 연습에 쓴 단어에서 자주 붙어 나온 조각을 합친 결과다.
