@@ -17,6 +17,8 @@ tags: [AI, Machine-Learning, Python, NumPy]
 # 머신러닝 기초
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/7e6fbc43-c649-4ab1-bb9a-397c2ab0e7e1" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 18분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 스팸 메일을 거르는 프로그램을 만든다고 생각해 보자. 처음에는 `if "무료" in 제목` 같은 규칙을 쓴다. 그런데 스팸은 금방 단어를 바꾸고, 정상 메일에도 "무료 배송"이 들어간다. 규칙은 계속 늘어나고 서로 충돌한다.
