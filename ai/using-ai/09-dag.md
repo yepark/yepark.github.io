@@ -17,6 +17,8 @@ tags: [DAG, Graph, Python]
 # DAG
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/d2c7fd27-a0bd-4af5-9253-43982bea1f08" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 18분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 **DAG(Directed Acyclic Graph)는 화살표에 방향이 있고, 그 방향을 따라갔을 때 출발점으로 돌아오는 경로가 없는 그래프다.** 작업의 의존 관계를 그릴 때는 어떤 작업이 어느 결과를 기다려야 하는지 나타낸다.

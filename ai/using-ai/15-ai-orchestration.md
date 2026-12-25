@@ -17,6 +17,8 @@ tags: [AI, Agent, Orchestration, Multi-Agent, Python]
 # 오케스트레이션
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/ae9d1c55-1557-4944-a1a1-edc2b315d121" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 ## AI에게 일을 나눠 맡기는 첫 실습
