@@ -19,6 +19,8 @@ related:
 # Siri AI와 App Intents
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/7b5d052b-6f48-4e27-b8b2-65ceb3a40de0/artifact/b173ae77-ecd2-4d63-a524-96c2838c1499" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 사용자가 Siri에게 ‘내 메모 앱에서 미완료 메모 개수 알려 줘’라고 말했다고 하자. 시스템이 요청을 이해하더라도 앱이 데이터를 읽는 기능을 공개하지 않았다면 원하는 결과를 얻기 어렵다. App Intents는 앱의 행동과 데이터를 시스템이 사용할 수 있는 형태로 설명하는 프레임워크다. 여기서 Intent(의도)는 "메모 추가", "메모 읽기"처럼 앱이 할 수 있는 행동 하나를 뜻한다. 앱이 Intent를 공개해 두면 Siri, 단축어 앱, Spotlight 검색, 위젯 같은 시스템 기능이 그 행동을 대신 실행할 수 있다.

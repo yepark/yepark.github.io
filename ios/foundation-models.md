@@ -20,6 +20,8 @@ related:
 # Foundation Models
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/7b5d052b-6f48-4e27-b8b2-65ceb3a40de0/artifact/6f55d2ec-29ff-44f4-aa28-29c4eb2a37fd" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 메모 앱에 ‘세 문장으로 요약하기’ 버튼을 만든다고 생각해 보자. 사용자가 쓴 글을 읽고 짧은 설명을 만드는 부분에 언어 모델을 사용할 수 있다. Apple의 Foundation Models 프레임워크는 Swift에서 모델과 대화하고, 정해진 타입으로 결과를 받으며, 앱의 도구를 연결하는 API다. iOS 26의 기본 출발점은 온디바이스 모델(서버로 보내지 않고 iPhone 안에서 직접 실행되는 모델)인 `SystemLanguageModel`이다.
