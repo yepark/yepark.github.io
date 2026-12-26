@@ -21,6 +21,8 @@ related:
 # TWA로 PWA를 Android 앱으로 내기: Digital Asset Links 검증과 Bubblewrap
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/7b5d052b-6f48-4e27-b8b2-65ceb3a40de0/artifact/d18956d7-d601-4402-95b8-add9ec7eeff5" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [PWA 글](/ios/pwa/)에서 만든 웹 앱은 브라우저에서 설치할 수 있다. 그래도 사용자는 Play 스토어에서 검색해 설치하는 데 익숙하다. 웹 앱을 Android 앱 패키지로 감싸 Play에 올리는 방법이 **TWA**(Trusted Web Activity)다.

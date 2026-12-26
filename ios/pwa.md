@@ -21,6 +21,8 @@ related:
 # PWA 만들기: 매니페스트와 서비스 워커로 설치·오프라인 지원하고 iOS와 비교하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/7b5d052b-6f48-4e27-b8b2-65ceb3a40de0/artifact/deb23ea8-53c7-4454-bd5a-d29f111b9d5e" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 간단한 사내 도구나 이벤트 페이지를 앱으로 만들자는 이야기가 나오면, 네이티브 앱 두 벌과 스토어 심사부터 떠오른다. 그런데 요구 사항이 "홈 화면 아이콘으로 열리고, 지하철에서 연결이 끊겨도 화면이 뜨면 된다" 정도라면 웹 페이지 하나로 해결할 수 있다. 이렇게 설치하고 오프라인에서도 열리도록 만든 웹 앱을 **PWA**(Progressive Web App)라고 부른다.
