@@ -17,6 +17,8 @@ tags: [MLX, Python, LLM, mlx-lm]
 # mlx-lm으로 언어 모델 실행하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/9cfb3969-c5c6-4b2f-be1d-503481b16ed7" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 언어 모델에 숫자 세 개 `[5, 17, 42]`를 넣으면 무엇이 나올까. 문장이 통째로 나오지 않는다. "다음에 올 번호마다 매긴 점수" 100개가 나온다. 그중 점수가 가장 큰 번호를 골라 뒤에 붙이고, 다시 넣는다. 이것을 반복하면 글이 길어진다.

@@ -17,6 +17,8 @@ tags: [MLX, Swift, mlx-swift, Apple-Silicon, Machine-Learning]
 # MLX Swift로 배열과 신경망 다루기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/002900d9-031f-4f1e-9802-c4ffb646c420" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 20분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 앞 글들은 Python으로 MLX를 다뤘다. 그런데 학습한 모델을 iPhone이나 Mac 앱 안에서 돌리려면 Python을 앱에 넣을 수 없다. 이때 쓰는 것이 MLX Swift다.

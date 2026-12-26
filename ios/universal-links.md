@@ -17,6 +17,8 @@ tags: [iOS, Swift, SwiftUI, Universal-Links]
 # Universal Links로 iOS 앱의 글 열기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/7b5d052b-6f48-4e27-b8b2-65ceb3a40de0/artifact/36058e2b-6c12-4222-9476-b1688dd5fed1" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 17분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 누군가 메모 앱에서 `https://notes.example.com/articles/42`를 누른다고 하자. 웹사이트와 연결된 앱이 설치되어 있고 시스템이 링크를 앱에 넘기면, 앱은 42번 글을 열 수 있다. 앱이 설치되어 있지 않으면 기본 브라우저에서 같은 링크를 연다. 이런 링크를 **Universal Link**라고 한다.
