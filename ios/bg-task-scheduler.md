@@ -17,6 +17,8 @@ tags: [iOS, BackgroundTasks, BGTaskScheduler, Swift-Concurrency, Debugging]
 # BGTaskScheduler로 백그라운드 새로 고침 예약하고 디버거로 실행하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/7b5d052b-6f48-4e27-b8b2-65ceb3a40de0/artifact/6f9010e6-1df5-4f9d-9835-c47243d5bbbc" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 23분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 뉴스나 블로그 앱을 아침에 열었는데 어젯밤 목록이 그대로 보이고, 그제야 로딩 표시가 돈다. 앱이 닫혀 있는 동안 새 글을 미리 받아 두면 이 몇 초를 없앨 수 있다. iOS에서는 앱이 직접 타이머를 걸어 깨어날 수 없다. 대신 시스템에 "적당한 때 나를 잠깐 깨워 달라"고 요청하고, 깨워 주면 정해진 시간 안에 일을 끝낸다. 이 요청을 받는 곳이 `BackgroundTasks` 프레임워크의 `BGTaskScheduler`다.
