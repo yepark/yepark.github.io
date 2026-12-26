@@ -19,6 +19,8 @@ tags: [iOS, Swift, Alamofire, Networking, Codable, async-await]
 # Alamofire로 GET·POST 요청과 오류 처리하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/24218fc3-8fe2-4ef8-ac8f-b3fe2ac0b2ed" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 23분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 할 일 목록을 가져오고, 새 할 일을 서버에 저장해 보자. Alamofire는 요청의 쿼리와 JSON 본문을 만들고, 응답을 Swift 타입으로 바꾸는 HTTP 네트워킹 라이브러리다. 아래 두 호출이 이 글에서 만들 결과다.
