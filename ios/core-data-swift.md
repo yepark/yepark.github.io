@@ -19,6 +19,8 @@ tags: [iOS, Swift, Objective-C, Core-Data]
 # Core Data의 원리와 Swift·Objective-C 구현
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/27fb5c77-4ba9-4ebc-9b0f-d075bd0b8e58" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 30분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 Core Data는 앱의 객체와 객체 사이 관계를 관리하고, 변경 내용을 추적해 저장소에 보관하는 Apple 프레임워크다. SQLite를 사용할 수 있지만 **SQLite를 Swift 객체로 바꿔 주는 단순 ORM**(Object-Relational Mapping, 테이블의 행을 객체로 바꿔 주는 도구)으로만 이해하면 중요한 기능을 놓친다.

@@ -17,6 +17,8 @@ tags: [iOS, Swift, UIKit, Coordinator, Architecture]
 # UIKit Coordinator의 화면 흐름과 자식 수명 관리
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/aafc7f9c-7e40-4ab9-99d4-cbd95b76d325" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 27분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 {: .note }

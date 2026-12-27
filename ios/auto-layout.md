@@ -17,6 +17,8 @@ tags: [iOS, UIKit, Auto-Layout, Xcode]
 # Auto Layout 우선순위를 실제 너비와 제약 검사로 이해하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/7d671631-5cae-43d6-8ea8-89a5d6be3289" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 25분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 {: .note }
