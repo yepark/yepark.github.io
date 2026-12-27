@@ -19,6 +19,8 @@ redirect_from:
 # iOS 프레임워크 오류 해결: No such module, Library not loaded와 XCFramework 임베드
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/81acd628-feb3-44e7-baed-abfab32bff97" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 25분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 {: .note }
