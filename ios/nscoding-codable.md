@@ -17,6 +17,8 @@ tags: [iOS, Swift, Objective-C, NSCoding, Codable]
 # Codable 데이터 마이그레이션과 NSSecureCoding 객체 복원
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/83d2b6a8-376a-46a9-89b0-3c4265f56982" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 {: .note }

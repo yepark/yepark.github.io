@@ -17,6 +17,8 @@ tags: [iOS, Objective-C, KVC, KVO]
 # KVC와 KVO의 실행 경계: 값 검증·변경 알림·관찰 해제
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/49b88963-7add-4184-a41b-17aa50b8b0b1" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 29분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 {: .note }
