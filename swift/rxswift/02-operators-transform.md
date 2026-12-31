@@ -495,24 +495,6 @@ searchField.rx.text.orEmpty
 
 `catchAndReturn`을 `flatMapLatest` **안쪽**에 둔 이유는 [Error Handling]({{ "/swift/rxswift/error-handling/" | relative_url }}) 편에서 실행해 본다.
 
-## 정리
-
-| Operator | 역할 |
-| --- | --- |
-| `map` | 값 변환 |
-| `compactMap` | nil 제거 + 변환 |
-| `filter` | 조건으로 걸러내기 |
-| `scan` | 누적값을 매번 내보내기 (상태 쌓기) |
-| `flatMap` | 새 안쪽 Observable을 시작하고 진행 중인 구독도 유지 |
-| `flatMapLatest` | 최신 것만 유지, 이전 것 취소 |
-| `flatMapFirst` | 진행 중이면 새 것 무시 |
-| `concatMap` | 하나씩 순서대로 |
-| `take` / `skip` | 개수·조건으로 자르기 |
-| `distinctUntilChanged` | 직전 값과 같으면 버리기 |
-| `debounce` | 조용해지면 마지막 값 |
-| `throttle` | 일정 간격으로 제한 (`latest` 기본값 `true`) |
-{: .compare}
-
 다음에는 여러 Observable을 하나로 합치는 [Operator — 결합]({{ "/swift/rxswift/operators-combine/" | relative_url }})을 살펴본다.
 
 ## 참고

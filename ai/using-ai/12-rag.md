@@ -701,29 +701,9 @@ A: 프로 플랜은 한 달에 9,900원입니다. [pricing.md]에서 확인で�
 | 답은 맞고 출처가 틀리다 | 주장과 인용 조각의 대응 |
 | 앱에서 응답을 읽지 못한다 | 모델 원문과 파서 예외 |
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `Document(page_content=, metadata=)` | 본문과 출처 등 부가 정보를 담는 문서 |
-| `RecursiveCharacterTextSplitter(chunk_size=, chunk_overlap=)` | 문단·문장 경계를 따라 조각으로 나눈다 |
-| `splitter.split_documents(docs)` | 문서 목록을 조각 목록으로 |
-| `HuggingFaceEmbeddings(model_name=)` | 로컬 임베딩 모델 |
-| `InMemoryVectorStore.from_documents(docs, emb)` | 메모리 벡터 저장소 |
-| `store.similarity_search_with_score(q, k=)` | 가까운 조각과 점수 검색 |
-| `store.as_retriever(search_kwargs=)` | 체인에 넣을 검색기로 변환 |
-| `retriever.invoke(q)` | 질문으로 문서 검색 |
-| `ChatPromptTemplate.from_messages` | 근거와 질문을 넣을 프롬프트 |
-| `RunnablePassthrough` | 체인에서 입력을 그대로 넘긴다 |
-| `StrOutputParser`, `PydanticOutputParser`, `JsonOutputParser` | 응답을 문자열·스키마·JSON으로 |
-| `BM25Retriever`, `EnsembleRetriever` | 키워드 검색과 여러 검색기의 결합(하이브리드) |
-| `CrossEncoder(model_name)` | `sentence_transformers`. 질문과 조각 쌍의 관련도를 다시 매겨 순서를 바꾼다(재순위) |
-
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
-
-패키지는 `pip install -r requirements.txt`로 설치한다.
+`docs.py`, `store.py`, `llm.py`, `prompt.py`는 다른 파일이 가져다 쓰는 모듈이고, 실행하는 파일은 `s1_split.py`부터 `s11_faith.py`까지다. 본문은 `s10_rewrite.py`를 `s9_eval.py`보다 먼저 다룬다. 패키지는 `requirements.txt`에 모아 두었다.
 
 - [requirements.txt]({{ '/assets/examples/ai/rag/requirements.txt' | relative_url }})
 - [docs.py]({{ '/assets/examples/ai/rag/docs.py' | relative_url }})
@@ -744,11 +724,6 @@ A: 프로 플랜은 한 달에 9,900원입니다. [pricing.md]에서 확인で�
 - [store.py]({{ '/assets/examples/ai/rag/store.py' | relative_url }})
 
 **추가 준비가 필요한 파일** (Hugging Face 임베딩 모델과 Apple 실리콘 Mac의 MLX 로컬 모델): `store.py`, `s2_search.py`, `llm.py`, `prompt.py`, `s3_stages.py`, `s4_chain.py`, `s5_struct.py`, `s6_fail.py`, `s7_hybrid.py`, `s8_rerank.py`, `s9_eval.py`, `s10_rewrite.py`, `s11_faith.py`
-
-## 정리
-
-{: .note }
-검색 후보, 실제 프롬프트, `AIMessage`, 파싱 결과를 남기면 오류가 일어난 단계를 확인할 수 있다. 검색 적중률은 후보에 근거가 들어갔는지 알려 준다. 답변의 주장과 출처가 근거를 따르는지는 별도로 확인한다.
 
 ## 함께 읽기
 

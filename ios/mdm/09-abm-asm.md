@@ -443,18 +443,6 @@ DEP API([1편]({{ '/ios/mdm/enrollment/' | relative_url }}))는 **MDM 서버**�
 {: .tip }
 **기기 해제는 서버에 맡기지 않는다.** 해제는 되돌리기 어렵고, 해제 뒤에는 활성화 잠금도 관리할 수 없다. MDM 서버의 기기 해제 옵션은 필요할 때만 켜고, 해제는 활성화 잠금을 먼저 처리한 뒤 사람이 직접 한다.
 
-## 정리
-
-- ABM(현재 이름 **Apple Business**)과 ASM은 기관의 기기, 앱 라이선스, 관리형 Apple 계정, MDM 서버를 기록하는 Apple의 웹 포털이다. Apple Business는 예전 ABM, Apple Business Essentials, Apple Business Connect를 합친 것이다.
-- 가입 뒤 Apple의 **기관 확인**이 필요하다. Apple Business는 60일 안에 두 가지 방법(D-U-N-S 번호도 그중 하나)으로, ASM은 확인 담당자를 통해 확인한다.
-- 기기는 **구입처 연결**(Organization ID, Reseller Number, Customer Number)로 저절로 올라오거나 **Apple Configurator**로 직접 넣는다. Configurator로 넣은 기기에는 배정·등록 뒤 **30일 임시 기간**이 있다.
-- MDM 서버는 공개 키를 올리고 **서비스 토큰**(1년)을 받아 연결한다. 기기는 한 대씩, 한꺼번에, 또는 기기 종류별 **기본 배정**으로 서버에 배정한다. 배정을 바꿔도 현재 등록은 그대로다.
-- **역할**로 권한을 나눈다. Apple Business는 Organization Administrator(최대 10명) 등, ASM은 Administrator, Site Manager, Instructor, Student 등이 있다. 기관 안은 조직 단위(ASM은 위치)로 나눈다.
-- 관리형 Apple 계정은 도메인 확인 → 페더레이션 → 디렉터리 동기화 순서로 회사 IdP와 연결한다.
-- ASM은 SIS·SFTP·OneRoster로 학생 명부를 가져와 계정과 수업을 만들고, Classroom·Schoolwork·공유 iPad를 지원한다.
-- 기관은 OAuth로 인증하는 Apple Business API·ASM API로 기기 목록과 배정을 자동화할 수 있다.
-{: .summary}
-
 ## 다음 편
 
 [6편]({{ '/ios/mdm/uem/' | relative_url }})에서는 시야를 Apple 밖으로 넓힌다. Apple, Android, Windows 기기를 한 콘솔에서 관리하는 UEM에서 무엇이 같고 무엇이 다른지 살펴본다.

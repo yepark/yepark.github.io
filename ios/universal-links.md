@@ -213,6 +213,8 @@ https://notes.example.com/help/faq                        → 앱으로 연다 �
 {: .note }
 이 검사기는 문서에 적힌 규칙을 옮긴 것이라 iOS의 실제 판정과 다를 수 있다. 예를 들어 Apple 기술 노트 TN3155의 `swcutil` 예시는 `/test/*` 규칙으로 `https://example.com/test`가 맞았다고 보여 주는데, 문서 규칙을 글자 그대로 적용한 이 검사기는 `/test`를 `/test/*`와 다르게 본다. 이런 경계 사례는 Mac에서 `sudo swcutil verify -d 도메인 -j 파일 -u URL`로 확인한다.
 
+[Swift Testing]({{ '/ios/swift-testing/' | relative_url }})의 매개변수화 테스트를 쓰면 경로 예제를 표처럼 모아 하나씩 실행할 수 있다.
+
 ## 링크가 앱을 열지 않을 때
 
 실제 설정을 적용했다면 메모 앱에 링크를 붙여 넣고 길게 눌러 앱으로 여는 선택지가 나타나는지 확인한다. 그다음 Apple의 [TN3155](https://developer.apple.com/documentation/technotes/tn3155-debugging-universal-links)가 안내하는 순서로 서버와 기기를 나눠 본다.
@@ -231,12 +233,6 @@ https://notes.example.com/help/faq                        → 앱으로 연다 �
 기기에서도 바로 확인할 수 있다. 설정에서 개발자 모드를 켠 뒤 **설정 > 개발자 > Universal Links**의 Associated Domains Development를 켜고 Diagnostics에 전체 URL을 넣으면, 설치된 앱이 그 링크를 열 수 있는지 알려 준다.
 
 Safari에서 같은 도메인의 링크를 눌렀을 때는 Safari가 그대로 페이지를 열 수 있다. 같은 도메인 안에서의 이동은 페이지 이동으로 처리되기 때문이다. 이 경우에도 메모 앱의 링크를 눌러 결과를 비교한다. 다른 회사의 브라우저가 Universal Link를 지원하는지는 브라우저마다 다르다고 TN3155가 밝힌다.
-
-## 정리
-
-앱의 Associated Domains는 연결할 사이트를 적는다. 사이트의 AASA 파일은 연결을 허용할 앱과 경로를 적는다. 앱은 시스템에서 URL을 받은 다음, 화면에 필요한 호스트와 ID를 확인한다. [Swift Testing]({{ '/ios/swift-testing/' | relative_url }})의 매개변수화 테스트를 쓰면 경로 예제를 표처럼 모아 하나씩 실행할 수 있다.
-
-AASA의 `components`는 위에서부터 처음 맞는 규칙이 이기므로 제외 규칙을 앞에 둔다. `*`는 하위 경로와 빈 값까지 넓게 맞으니, 앱이 처리하지 못하는 주소가 넘어올 때의 화면도 함께 준비한다.
 
 ## 참고
 

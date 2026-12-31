@@ -105,9 +105,7 @@ func emptyCart() {
 {: .note }
 기존 XCTest 테스트는 같은 테스트 타깃에 둘 수 있다. 화면을 직접 눌러 보는 UI 테스트는 XCTest와 XCUIAutomation을 사용하고, 배송비 함수처럼 로직을 바로 부를 수 있는 부분부터 Swift Testing으로 작성할 수 있다.
 
-## 정리
-
-경계값이 여러 개면 입력과 예상 결과를 한 값으로 묶어서 `arguments:`로 넘긴다. 이렇게 하면 테스트 함수는 한 번 작성하고, 실패한 입력은 따로 찾을 수 있다. Xcode에서는 **Test Navigator**에서 테스트 함수를 펼쳐 실패한 입력 하나만 다시 실행할 수 있다. [Apple의 테스트 실행 안내](https://developer.apple.com/documentation/xcode/running-tests-and-interpreting-results)
+Xcode에서는 **Test Navigator**에서 테스트 함수를 펼쳐 실패한 입력 하나만 다시 실행할 수 있다. [Apple의 테스트 실행 안내](https://developer.apple.com/documentation/xcode/running-tests-and-interpreting-results)
 
 [기존 XCTest 예제]({{ '/ios/unit-test/' | relative_url }})와 비교해 보고, 여러 입력을 반복하는 테스트 하나를 바꿔 보면 두 방식의 차이를 확인할 수 있다.
 

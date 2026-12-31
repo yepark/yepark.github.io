@@ -347,24 +347,9 @@ pgvector처럼 인덱스를 직접 만드는 저장소에서는 처음 넣을 �
 **검색 결과를 그대로 믿지 않는다.**  
 유사도 점수가 높아도 답변에 필요한 내용이 없을 수 있다. 검색 단계와 생성 단계를 각각 평가해야 한다. 검색이 맞았는지와 생성이 맞았는지는 별개의 문제다.
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `chromadb.Client()` | 메모리에 저장하는 클라이언트 |
-| `chromadb.PersistentClient(path=)` | 로컬 폴더에 저장하는 클라이언트 |
-| `client.create_collection(name, configuration=)` | 컬렉션 생성. `{"hnsw": {"space": "cosine"}}`으로 거리 방식을 정한다 |
-| `client.get_or_create_collection(name)` | 있으면 가져오고 없으면 만든다 |
-| `collection.add(ids=, documents=, embeddings=, metadatas=)` | 문서와 벡터, 메타데이터 저장. 이미 있는 id는 무시한다 |
-| `collection.upsert(...)` | 있으면 바꾸고 없으면 넣는다 |
-| `collection.query(query_embeddings=, n_results=, where=)` | 가까운 벡터 검색. `where`로 메타데이터 필터 |
-| `collection.count()` | 저장된 항목 수 |
-
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
-
-패키지는 `pip install -r requirements.txt`로 설치한다.
+`requirements.txt`는 `chromadb`와 임베딩 모델용 패키지를 설치한다. `behaviors.py`와 `ann.py`는 직접 만든 벡터로 Chroma의 동작을 재므로 모델을 내려받지 않는다.
 
 - [requirements.txt]({{ '/assets/examples/ai/vector-db/requirements.txt' | relative_url }})
 - [chroma_demo.py]({{ '/assets/examples/ai/vector-db/chroma_demo.py' | relative_url }})
@@ -372,13 +357,6 @@ pgvector처럼 인덱스를 직접 만드는 저장소에서는 처음 넣을 �
 - [ann.py]({{ '/assets/examples/ai/vector-db/ann.py' | relative_url }})
 
 **추가 준비가 필요한 파일** (Hugging Face 임베딩 모델 다운로드): `chroma_demo.py`
-
-## 정리
-
-- 거리 방식은 만들 때 정한다. Chroma의 기본은 코사인이 아니라 제곱 L2다.
-- 비교할 날짜는 숫자로 넣고, 고친 문서는 `upsert`로 넣는다.
-- 벡터가 적으면 전부 비교로 충분하다. 근사 검색은 빠른 만큼 놓칠 수 있으므로 재현율을 잰다.
-{: .summary}
 
 ## 참고
 

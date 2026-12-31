@@ -180,7 +180,7 @@ async def run_graph(dependencies, worker=execute):
 6. **남은 작업이 있나?** `sorter.is_active()`로 확인한다
    - 예: 3단계로 돌아간다
    - 아니오: `results`와 `batches`를 돌려준다
-{: .logic-flow data-title="run_graph가 준비된 작업만 실행하는 흐름"}
+{: .logic-flow data-title="순환을 거부하고 실패하면 후속 작업을 멈추는 지점"}
 
 ## 실제로 어떤 순서로 진행될까
 

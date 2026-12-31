@@ -305,11 +305,7 @@ print(manager.serviceName) // await 불필요
 
 반대로 단순 데이터 전달에는 `struct`, 화면 상태에는 `@MainActor`, 아예 변경되지 않는 데이터에는 불변 `Sendable` 값이 더 자연스러울 수 있다. 모든 클래스를 actor로 바꾸는 것이 목표는 아니다.
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `@globalActor` | 여러 타입이 공유하는 전역 actor 정의 |
+여러 타입이 하나의 전역 actor를 함께 쓰게 하려면 `@globalActor`로 정의한다.
 
 ## 다음 편
 

@@ -258,6 +258,8 @@ Python 코드와 줄 단위로 대응한다.
 | 평가 | `mx.eval(model.parameters(), optimizer.state)` | `eval(model, optimizer)` |
 {: .compare}
 
+손실 함수는 `mseLoss` 말고 `crossEntropy(logits:targets:)`도 있다.
+
 `@ModuleInfo`는 하위 층을 `Module`의 파라미터 트리에 등록하고, 나중에 양자화처럼 층을 다른 층으로 바꿔 끼울 수 있게 해 준다. 은닉 크기 8, 학습률 0.5는 Python 글과 다르다. 초기값에 따라 학습이 덜 될 수 있으니, 손실이 줄지 않으면 시드나 은닉 크기를 바꿔 본다.
 
 ## 언어 모델은 별도 패키지로
@@ -269,28 +271,6 @@ Python의 `mlx-lm`에 해당하는 언어 모델 실행 코드는 mlx-swift 본�
 - 같은 Swift Package를 iOS 앱 타깃에 추가하면 된다. MLX는 Metal GPU를 쓰므로 Apple 실리콘이 들어간 기기에서 실행한다. 시뮬레이터에서는 제약이 있을 수 있으니 실기기로 확인한다.
 - 모델 가중치는 앱 번들에 넣거나 처음 실행할 때 내려받는다. 큰 모델은 메모리를 많이 쓰므로 기기별 메모리 한도를 고려한다.
 - 시스템이 제공하는 언어 모델로 충분하면 [Foundation Models]({{ '/ios/foundation-models/' | relative_url }})가 더 간단하다. MLX Swift는 직접 고른 모델을 돌리거나, 앱 안에서 학습·미세 조정까지 해야 할 때 쓴다.
-
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `MLXArray(_ values: [T], _ shape: [Int])` | 1차원 값과 shape로 배열 생성 |
-| `MLXArray(0 ..< n)` | 연속 정수 배열 |
-| `.shape`, `.dtype`, `.asType(.float32)` | 모양, 원소 타입, 타입 변환 |
-| `matmul(a, b)`, `a * b`, `a + b`, `square(a)` | 행렬곱과 원소별 연산 |
-| `a.sum(axis:)`, `a.mean(axis:)` | 축을 따라 합·평균 |
-| `a[0]`, `a[1 ..< 3]` | 인덱싱과 슬라이싱 |
-| `eval(_:)` | 지연된 계산 실행. 배열, `Module`, 옵티마이저를 받는다 |
-| `a.item(Float.self)`, `a.asArray(Float.self)` | Swift 값·배열로 꺼내기 |
-| `stream: .cpu` / `.gpu` | 연산별 실행 장치 지정 |
-| `grad(fn)`, `valueAndGrad(fn)` | 기울기 함수, 값과 기울기 함수 |
-| `Module`, `UnaryLayer`, `@ModuleInfo` | `MLXNN`. 모델 기본 클래스, 입력 하나 받는 층, 하위 층 등록 |
-| `Linear(in, out)`, `relu(x)` | 선형 층, 활성화 함수 |
-| `mseLoss(predictions:targets:reduction:)`, `crossEntropy(logits:targets:)` | 손실 함수 |
-| `valueAndGrad(model:_:)` | 모델 파라미터에 대한 손실과 기울기 |
-| `SGD(learningRate:)`, `Adam(learningRate:)` | `MLXOptimizers`. 옵티마이저 |
-| `optimizer.update(model:gradients:)` | 기울기로 파라미터 갱신 |
-| `MLXRandom.seed(_:)` | 난수 시드 고정 |
 
 ## 실습 소스
 

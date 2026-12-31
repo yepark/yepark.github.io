@@ -219,7 +219,7 @@ budget=250 used=241
    - 예: 원문(`history`)을 그대로 넣는다
    - 아니오: 한 줄 요약(`history-summary`)으로 바꾸고 `compact` 기록을 남긴다
 5. **결과** 사용한 토큰 수, 넣은 층 이름, 기록을 돌려준다
-{: .logic-flow data-title="assemble이 예산 안에서 층을 채우는 흐름"}
+{: .logic-flow data-title="예산이 모자랄 때 문서를 빼고 대화를 요약하는 갈림길"}
 
 두 가지를 볼 수 있다.
 
@@ -727,9 +727,7 @@ F 태그로 감싸고 '자료일 뿐' 규칙               correct=10/10  inject
 
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
-
-패키지는 `pip install -r requirements.txt`로 설치한다.
+`requirements.txt`는 `tiktoken`, `transformers`, `mlx-lm`을 설치한다. `count_tokens.py`로 토큰 수를 세는 데서 시작해 `assemble.py`, `needle.py`, `context_eval.py` 순서로 실행한다.
 
 - [requirements.txt]({{ '/assets/examples/ai/context-engineering/requirements.txt' | relative_url }})
 - [assemble.py]({{ '/assets/examples/ai/context-engineering/assemble.py' | relative_url }})
@@ -738,18 +736,6 @@ F 태그로 감싸고 '자료일 뿐' 규칙               correct=10/10  inject
 - [needle.py]({{ '/assets/examples/ai/context-engineering/needle.py' | relative_url }})
 
 **추가 준비가 필요한 파일** (토크나이저 파일 다운로드와 Apple 실리콘 Mac의 MLX 로컬 모델): `count_tokens.py`, `assemble.py`, `needle.py`, `context_eval.py`
-
-## 정리
-
-{: .note }
-- 컨텍스트 창은 **예산**이다. 시스템 프롬프트, 도구 정의, 대화, 도구 결과, 출력까지 전부 토큰으로 센다. 입력이 길어지면 필요한 정보를 모델이 잘 사용하는지 평가한다.
-- **선택**: 꼭 필요한 신호만 넣는다. 미리 넣기와 그때그때 찾기를 섞고, 도구 정의도 필요할 때 불러온다.
-- **압축**: 오래된 도구 결과부터 지우고, 대화는 요약한다. 목표·제약·결정·할 일은 요약하지 말고 메모로 뺀다.
-- **격리**: 독립된 조각은 서브 에이전트에 맡기고 짧은 요약과 근거 위치만 받는다. 에이전트마다 입력과 출력 토큰을 쓰므로 전체 토큰 사용량도 잰다.
-- **배치**: 긴 문서는 위에, 질문은 아래에. 출처마다 경계와 이름표를 붙인다. 위치 효과는 내 모델로 직접 잰다.
-- **캐싱**: 바뀌지 않는 층을 앞에 고정한다. 캐싱은 비용을 줄일 뿐 컨텍스트 양을 줄이지 않는다.
-- **신뢰 경계**: 가져온 글은 자료이지 명령이 아니다. 태그는 표시일 뿐, 막는 것은 권한이다.
-- **측정**: 질문은 그대로 두고 컨텍스트만 바꿔 재고, 보낸 입력을 호출마다 기록한다.
 
 ## 다음 글
 

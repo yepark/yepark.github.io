@@ -343,13 +343,9 @@ Unhandled error happened: server
 
 `do(onError:)`에서는 오류를 보고 로그를 남길 수 있다. 위 코드에서는 `catchAndReturn`이 복구를 맡는다. `onError`를 생략한 구독은 기본 오류 핸들러로 오류를 보낸다. 위 출력의 `Unhandled error happened`는 이번 실행 환경에서 기본 핸들러가 남긴 로그다.
 
-## 주요 API
+정해 둔 시간 안에 이벤트가 없을 때 오류로 끝내려면 `timeout(_:scheduler:)`를 쓴다.
 
-| API | 역할 |
-| --- | --- |
-| `timeout(_:scheduler:)` | 시간 안에 이벤트가 없으면 오류 |
-
-## 정리
+## 하고 싶은 일로 연산자 고르기
 
 | 하고 싶은 일 | 연산자 |
 | --- | --- |

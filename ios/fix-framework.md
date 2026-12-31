@@ -24,7 +24,7 @@ redirect_from:
 {% include article-toc.md %}
 
 {: .note }
-2020년 8월에 처음 쓴 글을 2026년 11월에 새로 썼다. 지금 본문은 2026년에 다시 쓴 내용이다.
+2020년 8월에 처음 쓴 글로, 지금 본문은 2026년 11월에 새로 쓴 것이다.
 
 앱은 빌드됐는데 실행하자마자 `Library not loaded: @rpath/Greeter.framework/Greeter`로 종료된다. 컴파일러가 모듈을 찾았다는 사실과, 실행할 때 로더가 프레임워크 파일을 찾는다는 사실은 다른 조건이다.
 

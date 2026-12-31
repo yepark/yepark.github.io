@@ -295,7 +295,7 @@ summary.md
    - 예: 다음 단계로
 4. **실행** 도구 함수를 부른다. 예외가 나면 `error`와 예외 내용을 돌려준다
 5. **결과** `ok`와 함께 `trust: untrusted`를 붙여 자료로 돌려준다
-{: .logic-flow data-title="execute가 도구 호출을 처리하는 흐름"}
+{: .logic-flow data-title="도구 호출이 invalid·denied·error로 막히는 관문"}
 
 ### 실행 2: 남긴 기록 들여다보기
 
@@ -655,7 +655,7 @@ Anthropic의 도구 작성 글은 시제품을 만든 뒤 평가를 돌려 성�
 
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
+실험마다 `sh reset.sh`로 작업 폴더를 새로 만든 뒤 `harness.py run 10`, `harness.py replay 10`처럼 하위 명령과 최대 단계 수를 넘겨 실행한다. 외부 패키지는 쓰지 않는다.
 
 - [harness.py]({{ '/assets/examples/ai/harness-engineering/harness.py' | relative_url }})
 - [reset.sh]({{ '/assets/examples/ai/harness-engineering/reset.sh' | relative_url }})

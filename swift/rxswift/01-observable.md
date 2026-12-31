@@ -493,7 +493,7 @@ dispose하자마자 정리 코드가 실행되어 작업이 취소됐다. 실제
    - 예: `onNext("yep")` 뒤 `onCompleted()`
    - 아니오: `onError(FetchError.notFound)`
 4. **정리** 성공해도, 실패해도 마지막에 정리 코드가 불린다
-{: .logic-flow data-title="fetchUser 구독이 끝나기까지의 흐름"}
+{: .logic-flow data-title="dispose 시점과 id에 따라 갈리는 세 결말"}
 
 ## 자주 하는 실수
 

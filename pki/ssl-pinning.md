@@ -222,7 +222,7 @@ Apple이 공식으로 제공하는 방법이다. `Info.plist`에 아래처럼 �
 5. **체인 중 하나라도 핀과 맞나?** 체인의 각 인증서에서 SPKI 해시를 구해 핀 목록과 비교한다
    - 예: `.useCredential`로 연결 진행
    - 아니오: `.cancelAuthenticationChallenge`로 연결을 끊는다
-{: .logic-flow data-title="PinningDelegate가 인증서를 검사하는 흐름"}
+{: .logic-flow data-title="PinningDelegate가 연결을 끊는 세 지점"}
 
 ```swift
 import Foundation

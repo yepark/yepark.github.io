@@ -339,13 +339,7 @@ DispatchQueue.main.sync {
 }
 ```
 
-왜 멈출까?
-
-1. **sync 제출** 메인 스레드는 `sync`로 보낸 작업이 끝나기를 기다린다.
-2. **현재 작업이 끝났나?** Main Queue는 Serial Queue이고, 현재 메인 스레드가 실행 중인 작업이 끝나야 새 작업을 시작할 수 있다.
-   - 아니오: 현재 작업은 새 작업을 기다리고, 새 작업은 현재 작업이 끝나기를 기다린다.
-3. **데드락** 서로 영원히 기다리는 데드락이 된다.
-{: .logic-flow data-title="메인 스레드에서 main.sync가 멈추는 흐름"}
+Main Queue는 Serial Queue라서 지금 실행 중인 작업이 끝나야 새 작업을 시작하는데, 지금 작업은 `sync`로 보낸 새 작업이 끝나기를 기다리고 있다.
 
 이 문제는 Main Queue에만 한정되지 않는다. 어떤 Serial Queue 안에서 **바로 그 큐에 다시 `sync`**해도 같은 원리로 데드락이 발생한다.
 
@@ -461,12 +455,7 @@ func loadImage() async throws -> Image {
 
 아니다. UI 상태 변경은 메인 실행 문맥에서 해야 한다. GCD에서는 Main Queue, 현대 Swift Concurrency 코드에서는 주로 `@MainActor`를 사용한다.
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `DispatchGroup` | 여러 작업이 모두 끝났는지 추적 |
-| `asyncAfter(deadline:)` | 지정 시간 뒤 실행 |
+이 글에서 다루지 않은 GCD API로는 여러 작업이 모두 끝났는지 추적하는 `DispatchGroup`과, 지정한 시간 뒤에 실행하는 `asyncAfter(deadline:)`가 있다.
 
 ## 다음 편
 
