@@ -258,18 +258,6 @@ Apple 문서의 선언에서 첫 번째 클로저는 `@Sendable (GeometryProxy) 
 | 측정과 배치를 한 번의 레이아웃 계산으로 | `Layout` 프로토콜 |
 {: .compare}
 
-## 흔한 실수
-
-| 실수 | 왜 문제인가 | 대신 할 일 |
-| --- | --- | --- |
-| `reduce`에서 `value = nextValue()` | 마지막 자손의 값만 남는다 | `max`, 배열 덧붙이기처럼 앞의 값을 보존하는 합치기를 쓴다 |
-| `frame`을 씌운 뒤에 측정 | 측정값이 내려 준 값과 같아져 다시는 줄지 않는다 | `fixedSize()` 뒤, `frame` 앞에서 잰다 |
-| 측정할 뷰를 `GeometryReader`로 직접 감싼다 | `GeometryReader`가 공간을 다 차지해 레이아웃이 바뀐다 | `background` 안에 `GeometryReader`를 둔다 |
-| 받은 값으로 측정 대상의 크기를 바꾼다 | 값이 계속 달라져 갱신이 멈추지 않는다 | 측정 대상과 바뀌는 대상을 분리한다 |
-| `defaultValue`를 합치기 결과에 영향을 주는 값으로 정한다 | `max`의 기본값을 100으로 두면 라벨이 짧아도 100 아래로 내려가지 않는다 | 합치기의 항등원(최댓값이면 0, 배열이면 빈 배열)을 쓴다 |
-| 한 컨테이너 안의 열 맞추기에 `PreferenceKey`부터 쓴다 | 상태와 두 번째 레이아웃 계산이 생긴다 | `Grid`로 되는지 먼저 본다 |
-{: .compare}
-
 ## 참고
 
 - [Apple: PreferenceKey](https://developer.apple.com/documentation/swiftui/preferencekey)

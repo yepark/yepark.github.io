@@ -440,17 +440,6 @@ do(onNext:) 실행 횟수: 2
 | `share(replay: 1, scope: .forever)` | 마지막 1개 먼저 | 저장한 값을 계속 기억 |
 {: .compare}
 
-위 실행에서 새 구독자가 받은 값은 두 가지, 다른 구독자가 남아 있었는지와 scope에 따라 갈렸다.
-
-1. **구독** 공유된 Observable을 새로 구독한다
-2. **지금 다른 구독자가 있나?**
-   - 예: 원본을 다시 구독하지 않는다. `replay` 개수만큼 저장된 값을 먼저 받고 이후 값을 함께 받는다
-   - 아니오: 구독자가 0명이 된 적이 있다. 다음 단계로
-3. **scope가 `.forever`인가?**
-   - 예: 저장해 둔 마지막 값을 받는다. 요청은 다시 가지 않는다
-   - 아니오: `.whileConnected`라서 저장한 값은 이미 버렸다. 원본을 새로 구독해 요청이 다시 시작된다
-{: .logic-flow data-title="share된 Observable에 새 구독자가 붙을 때"}
-
 {: .warning }
 `share`는 **같은 Observable 인스턴스**를 여러 번 구독할 때만 효과가 있다. `func load() -> Observable<User> { api.user().share() }`처럼 함수 안에서 share를 붙이고 `load()`를 두 번 부르면, 서로 다른 Observable 두 개가 만들어져 요청이 여전히 두 번 간다. share한 결과를 변수에 담아 두고 그 변수를 구독해야 한다.
 
@@ -502,18 +491,6 @@ viewModel.isLoginEnabled
 ```
 
 Input과 Output을 명시적으로 분리하면 테스트할 때 Input에 값을 넣고 Output을 검증하는 구조를 만들기 쉽다. 이 구조를 더 다듬은 형태는 [MVVM + RxSwift]({{ "/swift/rxswift/mvvm/" | relative_url }})에서 다룬다.
-
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `PublishSubject` | 구독 이후 이벤트만 전달 |
-| `BehaviorSubject(value:)` | 최근 값 1개를 새 구독자에게 먼저 전달. `value()`로 현재 값 |
-| `ReplaySubject.create(bufferSize:)` | 최근 N개를 새 구독자에게 다시 전달 |
-| `AsyncSubject` | 완료될 때 마지막 값 하나만 전달 |
-| `PublishRelay` / `BehaviorRelay` / `ReplayRelay` | `RxRelay`. 오류·완료 없이 `accept(_:)`로 값만 전달 |
-| `relay.value` | `BehaviorRelay`의 현재 값 |
-| `share()`, `share(replay:scope:)` | 하나의 구독을 여러 구독자가 공유 |
 
 다음에는 어떤 스레드에서 작업을 실행하고 결과를 받을지 제어하는 [Scheduler]({{ "/swift/rxswift/scheduler/" | relative_url }})를 살펴본다.
 

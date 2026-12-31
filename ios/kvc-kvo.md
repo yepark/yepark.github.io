@@ -107,14 +107,6 @@ context는 상속 계층이나 여러 관찰에서 자신이 등록한 알림인
 
 관찰을 시작한 뒤 KVC로 name을 바꾸면 자동 변경 알림을 받았고 count는 2였다. 다음에는 `writeNameIvar:`를 호출해 `_name`에 직접 대입했다. getter로 읽는 값은 바뀌었지만 count는 여전히 2였다. 이 직접 ivar 쓰기는 setter를 거치지 않아 실험의 자동 알림을 발생시키지 않았다.
 
-1. **등록** `NSKeyValueObservingOptionInitial`로 addObserver가 반환하기 전에 초기 알림이 온다. count는 1이다
-2. **name 변경** KVC로 바꾸거나 `_name`에 직접 대입한다
-3. **setter를 거쳤나?**
-   - 예: 자동 변경 알림을 받는다. count는 2가 된다
-   - 아니오: getter로 읽는 값은 바뀌지만 알림이 없어 count는 2 그대로다
-4. **해제 뒤** stop 이후 setter로 다시 바꿔도 콜백은 늘지 않는다
-{: .logic-flow data-title="name 변경이 KVO 콜백으로 이어지는 흐름"}
-
 커스텀 수동 알림이나 종속 키 구성은 별도 규약이다. 임의의 Apple 프레임워크 프로퍼티가 모두 KVO를 지원한다고 가정하지 않는다. API에 문서화된 관찰 지원을 확인해야 한다. Swift의 일반 프로퍼티나 @Observable 모델도 자동으로 Objective-C KVO 계약을 갖는 것은 아니다.
 
 KVO는 값을 바꾸는 동작 자체를 유효한 업무 명령으로 승인하는 기능이 아니다. 알림이 왔다는 사실과 유효성 검사를 통과했다는 사실은 독립적이다. 앞의 age=-1 예제가 이 둘을 혼동하지 않게 한다.

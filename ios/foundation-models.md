@@ -110,17 +110,6 @@ func summarize(_ text: String) async throws -> String {
 
 이 함수는 호출 전에 모델 가용성을 확인했다고 가정한다. 가용성 확인 뒤에도 상태가 변하거나 생성이 실패할 수 있으므로 호출부에서는 `do`/`catch`로 오류를 처리해야 한다.
 
-1. **가용성 확인** `SystemLanguageModel.default.availability`를 읽는다
-2. **`.available`인가?**
-   - 아니오: 불가 사유를 안내하고 AI 버튼을 비활성화한다. 기존 메모 읽기·편집 기능은 계속 제공한다
-   - 예: 다음 단계로
-3. **세션 생성** `LanguageModelSession(instructions:)`에 역할과 출력 기준을 넣는다
-4. **원문 전달** `try await session.respond(to: text)`로 응답을 기다린다
-5. **생성에 성공했나?**
-   - 실패: 호출부의 `do`/`catch`에서 오류를 처리한다
-   - 성공: `response.content`로 문자열을 꺼낸다
-{: .logic-flow data-title="요약 버튼이 응답을 받기까지의 흐름"}
-
 ## 입력 하나에서 무엇을 확인할까
 
 첫 함수에는 다음처럼 확정과 변경이 함께 있는 입력을 전달해 보자.
@@ -311,21 +300,6 @@ iOS 26의 [GenerationError](https://developer.apple.com/documentation/foundation
 Xcode 27.2와 Swift 6.4.2로 기본 모델의 가용성, 문자열 응답, 구조화 응답과 스트리밍 코드를 확인했다. iOS 26을 대상으로 타입을 검사했고, 실제 생성은 macOS 27.2.1의 온디바이스 모델에서 실행했다. iPhone 기기나 PCC 연동에서 실행한 결과는 없다.
 
 Xcode 26 이상 SDK와 지원 기기에서는 먼저 같은 입력을 여러 번 생성해 사실 보존 조건을 검사한다. 이어서 모델 미준비, 긴 입력, 생성 중 화면 종료와 문서 전환을 시험한다. iOS 27의 PCC·동적 프로필은 해당 SDK·기기·접근 조건에서 별도로 검증해야 한다.
-
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `SystemLanguageModel.default` | 시스템 온디바이스 모델 |
-| `.availability` | 모델 사용 가능 여부와 불가 사유 |
-| `LanguageModelSession(instructions:)` | 지침과 대화 기록을 유지하는 세션 |
-| `session.respond(to:)` | 응답 전체를 기다려 받는다. 결과는 `response.content` |
-| `session.respond(to:generating:)` | 지정한 `@Generable` 타입으로 결과를 받는다 |
-| `session.streamResponse(to:)` | 생성 중인 내용을 스냅샷으로 차례로 받는다 |
-| `@Generable` | 모델이 채울 수 있는 구조체로 표시 |
-| `@Guide(description:)` | 필드별 설명과 제약을 모델에 알려 준다 |
-| `Tool` | 모델이 호출할 앱 기능을 정의하는 프로토콜 |
-| `LanguageModelSession.GenerationError` | 컨텍스트 초과, 안전 제한 등 생성 오류 |
 
 ## 이어서 읽기
 

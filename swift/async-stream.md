@@ -55,16 +55,6 @@ func probeBuffer(_ policy: AsyncStream<Int>.Continuation.BufferingPolicy) async 
 
 `yield` 결과는 함수가 값을 받았다는 사실과 구별해야 한다. `.enqueued`는 전달 또는 버퍼 보관이 이뤄졌다는 뜻이며, 소비자의 처리 완료 확인이 아니다. `.dropped`에는 실제로 빠진 값이 들어 있다. `.terminated`이면 스트림은 더 이상 값을 받지 않는다.
 
-1. **`yield(value)`** 생산자가 `Continuation.yield`로 값을 전달한다
-2. **스트림이 종료됐나?**
-   - 예: `.terminated` 스트림은 더 이상 값을 받지 않는다
-   - 아니오: 다음 단계로
-3. **기다리는 소비자나 보관 공간이 있나?**
-   - 있다: `.enqueued` 전달 또는 버퍼 보관이 이뤄졌다. 소비자의 처리 완료 확인은 아니다
-   - 없다: `.dropped`에 실제로 빠진 값이 들어 있다
-4. **소비** 소비자는 `next()` 또는 `for await`에서 버퍼의 다음 값을 읽는다
-{: .logic-flow data-title="yield 결과가 갈리는 흐름"}
-
 | 정책 | 소비 전 1, 2, 3 입력 | 남는 값 | 빠지는 값 |
 | --- | --- | --- | --- |
 | `bufferingNewest(2)` | 최신 값 우선 | 2, 3 | 1 |
@@ -117,15 +107,6 @@ func subscribe(to source: CallbackSource) -> ReadingSubscription {
 반복문에서 `break`하면 더 읽지 않겠다는 뜻이다. 소비 Task의 취소나 생산 API의 구독 해제를 호출한 것은 아니다. 실험은 subscription을 계속 보관한 상태에서 값 7 하나만 읽고 `break`한다. 그 시점의 정지 횟수는 0이었다. `subscription.stop()`을 호출한 뒤에야 1이 됐다.
 
 반면 다음 실험은 소비 Task를 취소하고 종료까지 기다린다. `AsyncStream`의 종료 핸들러를 통해 소스가 정지했다. 정리를 다시 호출해도 정지 횟수는 늘지 않게 했다. 이처럼 취소와 명시적 종료가 겹쳐도 자원 해제가 한 번만 이뤄지는 구조가 필요하다.
-
-1. **종료 핸들러 설치** 콜백을 등록하기 전에 `onTermination`을 설치한다
-2. **콜백 등록** `source.start`의 콜백이 값을 `yield`로 넘긴다
-3. **소비자가 어떻게 멈추나?**
-   - `break`: 더 읽지 않을 뿐이다. 정지 횟수는 0이다
-   - `stop()`: `finish()`로 정상 종료를 요청해 정지 횟수가 1이 된다
-   - 취소: 종료 핸들러를 통해 소스가 정지한다. 정리를 다시 호출해도 정지 횟수는 늘지 않는다
-4. **정지** `source.stop()`이 등록된 핸들러를 제거하고, 자원 해제는 한 번만 이뤄진다
-{: .logic-flow data-title="구독이 생산자를 멈추는 흐름"}
 
 {: .warning }
 이 샘플의 `stop()`은 동기식이다. 외부 SDK의 해제가 비동기라면 `onTermination`에서 Task를 만드는 것만으로 해제 완료를 기다렸다고 볼 수 없다. 해제 완료를 기다려야 하는 소유자는 별도의 비동기 `close()` 계약을 제공해야 한다.

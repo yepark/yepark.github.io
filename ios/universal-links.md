@@ -7,8 +7,8 @@ nav_order: 8
 permalink: /ios/universal-links/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-23
-last_modified_date: 2026-12-23
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, Swift, SwiftUI, Universal-Links]
@@ -58,21 +58,6 @@ enum ArticleLink {
 ```
 
 `percentEncodedPath`는 `%2F`처럼 인코딩된 문자를 원래 문자열에 가깝게 유지한다. 이 예제는 경로에서 ID에 해당하는 부분을 꺼내 숫자 바이트만 있는지 본다. 그래서 `42%2F7`은 한 글의 ID로 들어오지 않는다. 숫자가 너무 커서 `Int`로 바꿀 수 없어도 `nil`을 돌려준다.
-
-`id(from:)`이 주소를 확인하는 순서는 이렇다.
-
-1. **주소 나누기** `URLComponents`가 주소를 호스트, 경로, 쿼리 같은 부분으로 나눈다
-2. **HTTPS이고 호스트가 `notes.example.com`인가?** 사용자, 암호, 포트, 쿼리, 프래그먼트도 없어야 한다
-   - 아니오: `nil`을 돌려준다
-   - 예: 다음 단계로
-3. **경로가 `/articles/`로 시작하나?**
-   - 아니오: `nil`을 돌려준다
-   - 예: 뒷부분을 ID로 꺼낸다
-4. **숫자 바이트만 있고 양의 `Int`로 바뀌나?**
-   - 아니오: `42%2F7`, `0`, 너무 큰 숫자는 `nil`이 된다
-   - 예: 다음 단계로
-5. **결과** 글 번호를 돌려준다
-{: .logic-flow data-title="ArticleLink.id(from:)이 글 번호를 읽는 흐름"}
 
 옆에 `main.swift`를 만든다.
 

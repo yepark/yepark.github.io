@@ -184,16 +184,6 @@ final class SearchModel {
 
 새 입력이 오면 이전 Task를 취소한다. 300ms 안에 새 입력이 들어오면 `Task.sleep`이 `CancellationError`를 던져 네트워크 요청까지 가지 않는다. 요청 API가 취소를 지원하면 실행 중인 네트워크 작업에도 취소가 전달될 수 있다.
 
-1. **이전 검색 취소** `searchTask?.cancel()`을 부르고 새 `requestID`를 최신 식별자로 보관한다
-2. **300ms 안에 새 입력이 왔나?**
-   - 예: `Task.sleep`이 `CancellationError`를 던져 네트워크 요청까지 가지 않는다
-   - 아니오: `requestSearch(text)`로 검색한다
-3. **검색이 성공했나?**
-   - 성공: `Task.checkCancellation()`을 거쳐 최신 식별자와 같을 때만 `results`에 넣는다
-   - 실패: 취소되지 않았고 최신 요청일 때만 `results`를 비운다
-4. **결과** 이전 요청이 늦게 끝나도 최신 검색의 결과를 덮거나 지우지 않는다
-{: .logic-flow data-title="SearchModel의 검색 한 번이 지나가는 흐름"}
-
 `requestSearch`는 생성할 때 전달하는 검색 함수다. 예를 들어 `SearchModel(requestSearch: service.search)`처럼 실제 서비스와 연결한다. 이렇게 분리하면 화면 상태 관리와 서버 통신을 따로 시험할 수 있다.
 
 ### 취소와 최신 결과 보장은 다른 문제다
@@ -305,13 +295,6 @@ detached Task는 생성한 곳의 actor 격리와 task-local 문맥을 이어받
 
 | API | 역할 |
 | --- | --- |
-| `Task { }` | 현재 actor와 우선순위를 이어받는 비구조화 작업 |
-| `Task.detached { }` | 현재 문맥을 이어받지 않는 작업 |
-| `task.cancel()` | 취소 요청. 작업이 스스로 확인해야 멈춘다 |
-| `task.value` | 작업 결과를 기다려 받는다 |
-| `Task.isCancelled` | 취소 요청 여부 확인 |
-| `Task.checkCancellation()` | 취소됐으면 `CancellationError`를 던진다 |
-| `Task.sleep(for:)` | 기다리는 중에도 취소에 반응한다 |
 | `withTaskCancellationHandler(operation:onCancel:)` | 취소 순간 정리 코드를 실행 |
 
 ## 다음 편

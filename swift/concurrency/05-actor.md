@@ -169,16 +169,6 @@ actor SharedTaskCache {
 
 `running`을 확인하고 새 Task를 넣을 때까지 `await`가 없다. 그 사이에는 B가 끼어들 수 없으므로 Task는 하나만 만들어진다. 뒤에 온 B는 A가 만든 Task의 결과를 함께 기다린다.
 
-1. **끝난 데이터가 있나?**
-   - 있다: `images[url]`의 값을 바로 반환한다
-   - 없다: 다음 단계로
-2. **진행 중인 Task가 있나?**
-   - 있다: `running[url]`의 Task 결과를 함께 기다린다
-   - 없다: 새 Task를 만들어 `running`에 넣는다. 확인부터 넣기까지 `await`가 없어 다른 요청이 끼어들 수 없다
-3. **다운로드 기다리기** `try await task.value`로 기다린다. `defer`가 실패한 Task도 `running`에서 지운다
-4. **저장** 받은 데이터를 `images[url]`에 넣고 반환한다
-{: .logic-flow data-title="SharedTaskCache가 요청을 하나로 합치는 흐름"}
-
 ```text
 [2] 진행 중인 Task도 저장
   서버: 1번째 호출 (A)
@@ -319,10 +309,6 @@ print(manager.serviceName) // await 불필요
 
 | API | 역할 |
 | --- | --- |
-| `actor` | 가변 상태를 격리해 한 번에 한 작업만 접근하게 하는 참조 타입 |
-| `await actor.method()` | 외부에서 actor 격리 멤버 호출 |
-| `nonisolated` | 격리가 필요 없는 멤버. `await` 없이 호출 |
-| `isolated` 매개변수 | 함수를 특정 actor 격리 안에서 실행 |
 | `@globalActor` | 여러 타입이 공유하는 전역 actor 정의 |
 
 ## 다음 편

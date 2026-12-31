@@ -160,19 +160,6 @@ final class AppAttestClient {
 }
 ```
 
-1. **`isSupported` 확인**
-   - 아니오: `AppAttestError.unsupported`를 던진다
-   - 예: 다음 단계로
-2. **저장한 `keyID`가 있나?**
-   - 있다: 그 `keyID`를 바로 돌려준다
-   - 없다: 다음 단계로
-3. **`generateKey()`** 새 키를 만든다
-4. **challenge 받기** 서버가 준 challenge의 SHA256을 `clientDataHash`로 쓴다
-5. **`attestKey`** 키 증명을 받는다
-6. **`registerAttestation`** 서버에 등록한다
-7. **`store.save(keyID)`** 서버 등록이 성공한 뒤에만 저장한다
-{: .logic-flow data-title="attestedKeyID()가 키를 준비하는 흐름"}
-
 Apple 문서는 `attestKey`가 `serverUnavailable`을 던지면 **같은 키로** 나중에 다시 시도하고, 그 밖의 오류면 `keyID`를 버리고 새 키를 만들라고 안내한다. 위 코드는 단순하게 실패한 키를 저장하지 않고 다음 시도에서 새로 만든다. 키를 자주 새로 만들면 아래에서 설명할 위험 지표(기기당 키 개수)가 커지므로, `serverUnavailable`만은 같은 키로 재시도하도록 바꾸는 편이 Apple 안내에 더 가깝다.
 
 ## 서버 만들기: 무엇이 필요한가
@@ -1024,19 +1011,6 @@ WWDC21 세션 "Mitigate fraud with App Attest and DeviceCheck"는 검증 실패�
 
 {: .note }
 서버는 attestation에서 **인증서 체인 → nonce → keyID → RP ID → counter 0 → aaguid → credentialId → extensions** 순서로 확인하고, 통과하면 공개 키와 counter를 저장한다. assertion에서는 **원본 본문 해시 → nonce → 서명 → RP ID → counter 증가 → challenge**를 확인하고, challenge 소비와 counter 저장을 한 번에 처리한다. Apple 예제로 attestation 검증 전체를, 가짜 키로 assertion 검증과 재전송 방지를 확인했다. 실기기 데이터로는 확인하지 않았다.
-
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `DCAppAttestService.shared` | App Attest 서비스 싱글턴 |
-| `isSupported` | 현재 기기·환경에서 사용할 수 있는지 |
-| `generateKey() async throws -> String` | Secure Enclave에 키를 만들고 keyID를 돌려준다 |
-| `attestKey(_:clientDataHash:) async throws -> Data` | Apple 서버를 거쳐 키 증명(attestation)을 받는다. 키당 한 번 |
-| `generateAssertion(_:clientDataHash:) async throws -> Data` | 요청 데이터 해시에 서명한 assertion. 요청마다 |
-| `DCError.Code` | `.featureUnsupported`, `.invalidKey`, `.invalidInput`, `.serverUnavailable`, `.unknownSystemFailure` |
-| `SHA256.hash(data:)` | CryptoKit. `clientDataHash` 계산 |
-| `com.apple.developer.devicecheck.appattest-environment` | entitlement. `development` 또는 `production` |
 
 ## 실습 소스
 

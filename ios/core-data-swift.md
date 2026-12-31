@@ -648,25 +648,9 @@ container.persistentStoreDescriptions = @[description];
 
 ## 자주 하는 실수
 
-### Core Data를 SQLite 테이블처럼만 생각한다
-
-객체 ID, context, 관계, 변경 추적과 faulting을 무시하면 큐 문제와 오래된 객체 상태를 만나기 쉽다.
-
 ### 저장을 한 번만 하면 모든 것이 자동 저장된다고 생각한다
 
 부모·자식 컨텍스트를 사용하면 자식 save가 부모 컨텍스트까지만 전달될 수 있다. 최종 persistent store까지 저장 경로를 확인한다.
-
-### NSManagedObject를 다른 큐로 넘긴다
-
-object ID를 전달하고 대상 context에서 다시 가져온다.
-
-### 대량 삭제 후 UI가 자동 갱신될 것으로 기대한다
-
-batch request는 context를 우회하므로 변경 병합이나 history 처리가 필요하다.
-
-### 모든 오류에서 저장소를 삭제한다
-
-일시 오류나 마이그레이션 오류 때문에 사용자 데이터를 삭제하면 복구가 불가능할 수 있다. 오류 종류와 복구 정책을 설계한다.
 
 ## 초보자를 위한 사용 순서
 

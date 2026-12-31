@@ -520,17 +520,6 @@ func onDefaultsChanged(_ d: UserDefaults) {
 }
 ```
 
-아래 결과에서 알림 수와 적용 수가 다른 이유는 3단계의 비교에 있다.
-
-1. **알림 수신** `didChangeNotification`이 올 때마다 `notes`를 1 늘린다
-2. **구성 읽기** `readConfig`가 값마다 타입을 확인하고, 틀리면 기본값을 쓰고 오류를 모은다
-3. **직전 구성과 비교해 실제로 바뀌었나?**
-   - 아니오: 적용하지 않고 돌아간다. 피드백을 쓰면서 생긴 알림이 여기서 걸러진다
-   - 예: 다음 단계로
-4. **적용** `current`를 새 구성으로 바꾸고 `applied`를 1 늘린다
-5. **피드백 쓰기** `writeFeedback`이 `com.apple.feedback.managed`에 결과를 쓴다. 이 쓰기가 알림을 한 번 더 부른다
-{: .logic-flow data-title="구성 변경 알림 처리 흐름"}
-
 시뮬레이션은 세 단계다. 앱 실행 직후(구성 없음), MDM이 올바른 구성을 보냄, MDM이 잘못된 값(`http` 주소, 문자열 `"no"`인 불리언)을 보냄.
 
 macOS 15에서 Xcode 16.2의 Swift 6.0.3(`swiftc`)으로 빌드해 실행한 결과다.

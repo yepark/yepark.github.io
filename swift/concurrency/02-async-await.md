@@ -110,17 +110,6 @@ func loadScreen() async {
 
 코드가 위에서 아래로 읽히고, 반환값과 `throw`를 동기 함수처럼 사용할 수 있다. `await`에서 함수는 잠시 멈출 수 있지만 **스레드를 붙잡고 기다리지는 않는다.** 기다리는 일이 끝나면 런타임이 Task를 다시 실행한다.
 
-1. **프로필 요청** `try await loadProfile()`에서 함수가 중단될 수 있다. 스레드를 붙잡고 기다리지는 않는다
-2. **프로필을 받았나?**
-   - 실패: `throw`된 오류가 `catch`로 가서 `show(error)`를 호출한다
-   - 성공: 런타임이 Task를 다시 실행해 다음 줄로 간다
-3. **게시글 요청** `try await loadPosts(userID: profile.id)`도 같은 방식으로 중단되고 이어진다
-4. **게시글을 받았나?**
-   - 실패: `catch`에서 `show(error)`
-   - 성공: 다음 단계로
-5. **표시** `show(profile: profile, posts: posts)`
-{: .logic-flow data-title="loadScreen이 await마다 이어지는 흐름"}
-
 {: .tip }
 `await`는 “여기서 스레드를 멈춘다”가 아니라 “이 함수가 여기서 중단되고 나중에 이어질 수 있다”는 표시다.
 
@@ -250,20 +239,6 @@ func fetchUser(from url: URL) async throws -> User {
     return try JSONDecoder().decode(User.self, from: data)
 }
 ```
-
-`fetchUser(from:)`는 세 가지를 차례로 확인한다.
-
-1. **응답을 받았나?**
-   - 실패: 네트워크 오류가 `throw`된다
-   - 성공: `data`와 `response`를 받는다
-2. **HTTP 상태가 정상인가?**
-   - 아니오: `HTTPURLResponse`가 아니거나 `200..<300` 밖이면 `APIError.invalidResponse`를 던진다
-   - 예: 다음 단계로
-3. **JSON이 모델과 맞는가?**
-   - 아니오: 디코딩 오류가 `throw`된다
-   - 예: `User`를 반환한다
-4. **호출자** 던져진 오류는 모두 호출자가 한곳에서 처리한다
-{: .logic-flow data-title="fetchUser가 응답을 검사하는 흐름"}
 
 네트워크 오류와 디코딩 오류는 모두 `throw`되어 호출자가 한곳에서 처리할 수 있다.
 
@@ -476,14 +451,6 @@ func requestToken(after seconds: Double) async throws -> String {
 
 `onCancel`은 continuation이 만들어지기 전에도 불릴 수 있다. 그래서 결과가 먼저 오면 `.done`에 담아 두었다가 `set`에서 재개한다. `resume`은 락을 푼 뒤에 부른다. `Mutex`는 iOS 18과 macOS 15부터 쓸 수 있다.
 
-1. **모이기** 완료 콜백과 `onCancel`이 모두 `once.finish`를 부른다
-2. **지금 상태가 무엇인가?**
-   - `.waiting`: continuation이 아직 없으므로 결과를 `.done`에 담아 둔다. 이후 `set`에서 재개한다
-   - `.ready`: `.finished`로 바꾸고 continuation을 꺼낸다
-   - `.done`·`.finished`: 이미 처리됐으므로 아무것도 하지 않는다
-3. **재개** 락을 푼 뒤 `resume`을 부른다. 완료와 취소 가운데 먼저 온 쪽만 재개한다
-{: .logic-flow data-title="OneShot이 한 번만 재개하는 흐름"}
-
 1초 걸리는 요청을 세 가지로 돌렸다.
 
 ```text
@@ -514,20 +481,6 @@ func displayName(first: String, last: String) -> String {
 ```
 
 “나중에 필요할 것 같아서” 모든 함수에 `async`를 붙이면 호출자까지 불필요하게 비동기화된다. 네트워크, 파일 I/O, actor 전환처럼 실제 중단 지점이 있거나 비동기 API를 호출할 때 사용한다.
-
-## 주요 API
-
-
-| API | 역할 |
-| --- | --- |
-| `async` / `await` | 중단 가능한 함수 선언과 호출 지점 표시 |
-| `async throws` / `try await` | 오류를 던질 수 있는 비동기 함수 |
-| `URLSession.shared.data(from:)` | 비동기 네트워크 요청. `(Data, URLResponse)` |
-| `async let` | 독립 작업을 함께 시작하고 나중에 `await` |
-| `Task { }` | 동기 코드에서 비동기 작업 시작 |
-| `withCheckedContinuation` / `withCheckedThrowingContinuation` | 콜백 API를 async 함수로 감싼다 |
-| `continuation.resume(returning:)` / `resume(throwing:)` | 결과를 정확히 한 번 돌려준다 |
-| `CancellationError` | 취소를 나타내는 오류 |
 
 ## 다음 편
 

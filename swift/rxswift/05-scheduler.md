@@ -289,18 +289,6 @@ loadBytes(imageURL)
     .disposed(by: disposeBag)
 ```
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `subscribe(on:)` | 구독(생성 작업)을 실행할 스케줄러 |
-| `observe(on:)` | 이후 이벤트를 전달할 스케줄러 |
-| `MainScheduler.instance` / `asyncInstance` | 메인 큐 |
-| `SerialDispatchQueueScheduler(qos:)` | 직렬 큐 스케줄러 |
-| `ConcurrentDispatchQueueScheduler(qos:)` | 동시 큐 스케줄러 |
-| `TestScheduler(initialClock:)` | `RxTest`. 가상 시간 스케줄러 |
-| `createHotObservable`, `createObserver`, `start()` | 가상 시간에 이벤트를 배치하고 기록 |
-
 다음에는 [Error Handling]({{ "/swift/rxswift/error-handling/" | relative_url }})에서 실패한 요청을 복구하거나 재시도한다.
 
 ## 참고

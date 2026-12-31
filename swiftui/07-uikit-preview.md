@@ -137,19 +137,6 @@ struct BoundTextField: UIViewRepresentable {
 
 양쪽 비교는 불필요한 재대입을 줄인다. 같을 때도 매번 텍스트를 다시 쓰면 현재 선택 범위나 입력 상태에 영향을 줄 수 있으므로, 원하는 값과 다를 때만 적용한다. 선택 범위 보존과 형식 변환까지 필요한 편집기는 추가 정책이 필요하다.
 
-1. **입력 이벤트** `.editingChanged`가 `Coordinator.changed`를 호출한다
-2. **조합 중인 입력인가?** `markedTextRange`를 확인한다
-   - 예: 미확정 문자를 원본에 쓰지 않는다
-   - 아니오: 다음 단계로
-3. **바인딩 값과 같은가?**
-   - 같음: 대입하지 않는다
-   - 다름: `parent.text`에 필드 값을 쓴다
-4. **SwiftUI 반영** 상태 변경이 반영되면 `updateUIView`가 먼저 `context.coordinator.parent = self`로 최신 래퍼를 넘긴다
-5. **조합 중이거나 필드 값이 이미 같은가?**
-   - 예: 필드를 그대로 둔다
-   - 아니오: `field.text = text`로 새 문자열을 쓴다
-{: .logic-flow data-title="UITextField와 Binding이 값을 주고받는 흐름"}
-
 SwiftUI가 관리하는 필드의 `frame`, `bounds`, `center`, `transform`은 래퍼 안에서 직접 바꾸지 않는다. 바깥 SwiftUI 뷰가 `.frame(height: 44)`처럼 배치 의도를 제공한다. Apple의 representable 문서도 이 레이아웃 경계를 명시한다.
 
 ## Coordinator에는 최신 Binding을 전달한다

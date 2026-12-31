@@ -336,19 +336,6 @@ let retryAPI = TodoAPI(baseURL: baseURL.appendingPathComponent("flaky"), session
 
 `interceptor:`로 세션에 재시도 정책을 연결한다. `send`의 상태 검증에서 503을 실패로 만들었기 때문에 정책이 해당 요청의 재시도를 결정할 수 있다. 위 설정의 대기 시간은 0.1초, 0.2초로 늘어난다. 실제 앱에서는 서버의 제한과 요청 목적에 맞게 횟수와 간격을 정한다. [5.12.2 RetryPolicy 구현](https://github.com/Alamofire/Alamofire/blob/5.12.2/Source/Features/RetryPolicy.swift)
 
-1. **요청 실패** `send`의 상태 검증이 503을 실패로 만든다
-2. **GET 요청인가?**
-   - 아니오: POST는 자동으로 다시 보내지 않는다
-   - 예: 다음 단계로
-3. **503 응답이나 타임아웃인가?**
-   - 아니오: 400, 401, 모델 불일치는 다시 시도하지 않는다
-   - 예: 다음 단계로
-4. **최대 두 번의 재시도가 남았나?**
-   - 예: 0.1초, 0.2초로 늘어나는 간격을 두고 다시 보낸다
-   - 아니오: 실패를 호출자에게 돌려준다
-5. **결과** 예제 서버에서 GET은 503 → 503 → 200으로 세 번, POST는 한 번 시도했다
-{: .logic-flow data-title="RetryPolicy가 재시도를 정하는 흐름"}
-
 서버가 GET에 처음 두 번은 503, 세 번째는 200을 주도록 만들었다. 같은 세션의 POST에는 계속 503을 준다. 서버가 받은 요청 수도 확인했다.
 
 ```text

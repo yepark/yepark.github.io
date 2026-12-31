@@ -378,21 +378,6 @@ sequenceDiagram
 
 WWDC21 세션은 명령을 처리한 기기가 `declaration-items`부터 요청하고, 받은 목록을 이전에 받은 선언과 비교해 새것·바뀐 것·사라진 것을 가린 뒤, 새것과 바뀐 것만 하나씩 요청한다고 설명한다. 모든 선언을 받은 뒤에 정책을 적용하고, 적용이 끝나면 상태 보고를 보낸다. `tokens` 엔드포인트는 기기가 현재 동기화 토큰을 따로 물을 때 쓴다.
 
-시퀀스 그림에는 기기가 언제 아무것도 하지 않고, 언제 선언을 지우는지가 드러나지 않는다. 아래 예제의 가짜 기기도 이 판단 순서를 따른다.
-
-1. **동기화 계기** `DeclarativeManagement` 명령을 받거나 `tokens`로 현재 토큰을 받는다
-2. **`DeclarationsToken`이 지난번과 달라졌나?**
-   - 아니오: 아무것도 하지 않는다
-   - 예: 다음 단계로
-3. **목록 받기** `declaration-items`로 선언별 `Identifier`와 `ServerToken`을 받는다
-4. **바뀐 선언만 받기** 없거나 `ServerToken`이 다른 선언만 `declaration/<종류>/<Identifier>`로 받는다
-5. **서버가 404를 줬나?**
-   - 예: 그 선언을 기기에서 지운다
-   - 아니오: 받은 선언을 저장한다
-6. **정리와 적용** 목록에서 사라진 선언을 지우고, 조건식을 평가해 활성화를 켜고 끈다
-7. **상태 보고** 바뀐 상태를 `status`로 보낸다
-{: .logic-flow data-title="기기가 선언을 동기화하는 흐름"}
-
 ### 4. 상태 보고
 
 상태 보고(`declarative/protocol/statusreport.yaml`)는 세 키를 가진다.
@@ -681,23 +666,6 @@ ex.act.sales-mail            iOS 15.0  macOS 13.0  declarative/declarations/acti
 4. **나머지 설정**: 같은 기능의 선언이 있으면 옮기고, 없으면 레거시 프로파일 구성으로 감싸 조건식을 붙인다.
 5. **명령은 남는 곳에만**: 잠금, 초기화, 분실 모드처럼 "지금 한 번 하는" 행동은 계속 [MDM 명령]({{ '/ios/mdm/commands/' | relative_url }})으로 한다. DDM은 계속 유지돼야 하는 상태를 위한 것이다.
 {: .steps}
-
-## 흔한 실수
-
-| 실수 | 결과 | 대신 할 일 |
-| --- | --- | --- |
-| `Payload`를 바꾸고 `ServerToken`은 그대로 둔다 | 기기가 바뀐 줄 몰라 옛 내용을 계속 쓴다 | 내용 전체의 해시로 토큰을 계산한다 |
-| 구성만 보내고 활성화를 빠뜨린다 | 기기는 받아만 두고 적용하지 않는다(`Info.NotReferencedByActivation`) | 보내기 전에 모든 구성이 활성화에 묶였는지 검사한다 |
-| `declaration/` 경로의 두 번째 칸에 `Type` 전체를 기대한다 | 라우팅이 실패해 선언을 내려주지 못한다 | `activation`, `asset`, `configuration`, `management` 중 하나로 처리한다 |
-| 지운 선언을 빈 200으로 응답한다 | Apple 문서가 정한 삭제 신호(404)가 아니다 | 서버에 없으면 404를 돌려준다 |
-| 상태 보고를 받을 때마다 덮어쓴다 | 증분 보고라 앞에서 받은 항목이 사라진다 | 기기별 상태에 합치고, `FullReport`일 때만 새로 채운다 |
-| `valid`·`active`만 보고 성공으로 기록한다 | 기기가 보고한 것이 이전 판일 수 있다 | `server-token`이 서버 값과 같은지 먼저 비교한다 |
-| 관리 선언의 `active: false`를 실패로 본다 | 관리 선언은 항상 `false`다 | 관리 선언은 `valid`만 본다 |
-| `management.declarations`를 구독하려고 애쓴다 | 필요 없다. `management.` 항목은 항상 보고된다 | 구독에는 기기·암호·업데이트 같은 항목만 넣는다 |
-| 관리 속성 키를 여러 선언에 겹쳐 쓴다 | 조건식이 어느 값을 쓸지 예측할 수 없다 | 키를 선언마다 다르게 둔다 |
-| 기기가 지원한다고 알리지 않은 Type을 보낸다 | 적용되지 않는다. 스키마에는 `Error.UnknownDeclarationType`이 있다 | `management.client-capabilities`로 걸러 보낸다 |
-| 업데이트 구성에 시간대를 붙인 날짜를 넣는다 | 스키마 형식(`yyyy-mm-ddThh:mm:ss`, 오프셋 없음) 위반 | 기기 현지 시각으로 적는다 |
-{: .compare}
 
 ## 실습 소스
 
