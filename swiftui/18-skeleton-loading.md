@@ -7,8 +7,8 @@ nav_order: 18
 permalink: /swiftui/skeleton-loading/
 date: 2026-12-18
 first_written: 2026-12-18
-last_modified_at: 2026-12-18
-last_modified_date: 2026-12-18
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, UIKit, Skeleton, redacted, Accessibility, Loading]
@@ -447,15 +447,6 @@ author.widthAnchor.constraint(equalTo: lines.widthAnchor, multiplier: 0.3),
 | 자리표시를 VoiceOver에 그대로 노출한다 | 가짜 행과 버튼을 하나씩 건너다닌다 | 요소 하나로 묶고 "불러오는 중"이라고 읽힌다 |
 | 띠를 항상 움직인다 | 동작 줄이기를 켠 사용자에게도 반복 애니메이션이 보인다 | `accessibilityReduceMotion`, `isReduceMotionEnabled`를 확인한다 |
 {: .compare}
-
-## 정리
-
-- 스켈레톤은 배치가 정해진 화면의 첫 로딩에 쓴다. 자리표시가 실제 내용과 같은 크기여야 내용이 와도 화면이 흔들리지 않는다.
-- SwiftUI는 실제 행 뷰에 자리표시 데이터를 넣고 `redacted(reason: .placeholder)`로 가린다. 고정 문구는 `unredacted()`, 다르게 그릴 뷰는 `redactionReasons` 환경 값으로 처리하고, 버튼은 `allowsHitTesting(false)`로 막는다.
-- 짧은 로딩에는 띄우지 않고, 한번 띄웠으면 최소 시간은 유지해 깜빡임을 없앤다. 새로 고침에는 스켈레톤을 쓰지 않는다.
-- VoiceOver에는 요소 하나와 완료 알림을, 동작 줄이기에는 멈춘 막대를 준다.
-- UIKit은 `CAGradientLayer` 띠를 좌우로 옮기고, 동작 줄이기와 다크 모드 변경을 직접 받아 처리한다.
-{: .summary}
 
 ## 참고
 

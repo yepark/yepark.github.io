@@ -7,8 +7,8 @@ nav_order: 17
 permalink: /swiftui/preference-key/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-18
-last_modified_date: 2026-12-18
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, PreferenceKey, GeometryReader, Grid, Layout]
@@ -269,14 +269,6 @@ Apple 문서의 선언에서 첫 번째 클로저는 `@Sendable (GeometryProxy) 
 | `defaultValue`를 합치기 결과에 영향을 주는 값으로 정한다 | `max`의 기본값을 100으로 두면 라벨이 짧아도 100 아래로 내려가지 않는다 | 합치기의 항등원(최댓값이면 0, 배열이면 빈 배열)을 쓴다 |
 | 한 컨테이너 안의 열 맞추기에 `PreferenceKey`부터 쓴다 | 상태와 두 번째 레이아웃 계산이 생긴다 | `Grid`로 되는지 먼저 본다 |
 {: .compare}
-
-## 정리
-
-- `PreferenceKey`는 자손이 계산한 값을 조상에게 올리는 통로다. 여러 자손의 값은 `reduce`로 뷰 트리 순서대로 합쳐진다.
-- 크기는 배경의 `GeometryReader`로 재고, 부모는 `onPreferenceChange`로 받아 `@State`에 넣은 뒤 다시 내려 준다. 값이 같아지면 갱신이 멈춘다.
-- 측정은 값을 결정하는 `frame`보다 앞에서 한다. 뒤에서 재면 넓어지기만 하고 줄지 않는다.
-- 한 컨테이너 안의 열 맞추기는 `Grid`로 충분하다. 뷰 하나의 크기만 필요하면 `onGeometryChange`가 짧다.
-{: .summary}
 
 ## 참고
 

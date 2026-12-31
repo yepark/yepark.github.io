@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 6
 permalink: /swift/concurrency/main-actor/
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "MainActor 격리와 UI 상태 소유권을 설명하고, 무거운 계산이 메인을 얼마나 막는지 Task, nonisolated, @concurrent로 나눠 재 봅니다."
 first_written: 2026-11-16
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, MainActor, UI]
 ---
 
@@ -55,15 +55,6 @@ final class ProfileViewModel {
 ```
 
 `load()`가 네트워크 응답을 기다리는 동안 MainActor를 계속 붙잡는 것은 아니다. `await`에서 Task가 중단되고 MainActor는 다른 UI 작업을 실행할 수 있다. 응답 뒤의 `name` 변경은 다시 MainActor에 격리된 상태에서 실행된다.
-
-1. **로딩 시작** `isLoading = true`로 바꾸고 `defer`에 되돌리는 코드를 둔다
-2. **응답 기다리기** `await`에서 Task가 중단되고 MainActor는 다른 UI 작업을 실행할 수 있다
-3. **응답 결과는?**
-   - 성공: 다시 MainActor에 격리된 상태에서 `name`을 바꾼다
-   - 취소: `CancellationError`면 화면이 사라진 경우이므로 오류 문구를 띄우지 않는다
-   - 실패: `errorMessage`에 오류 설명을 넣는다
-4. **로딩 끝** `defer`가 `isLoading = false`로 되돌린다
-{: .logic-flow data-title="ProfileViewModel.load의 흐름"}
 
 ## 격리 밖에서 호출하면 await가 필요하다
 
@@ -168,8 +159,6 @@ Xcode 27.2가 새 Swift 프로젝트를 만들 때 쓰는 틀에는 Approachable
 
 그래서 무거운 계산을 서비스로 옮기는 것만으로는 부족하다. 계산하는 함수에 `@concurrent`를 붙이면 두 설정 모두에서 메인이 막히지 않았다.
 
-메인 액터의 Task에서 부른 계산 함수가 메인을 막는지는 이렇게 갈린다.
-
 1. **함수에 `@concurrent`가 있나?**
    - 예: 호출한 쪽과 상관없이 동시 실행기에서 돈다. 두 설정 모두 메인이 막히지 않았다
    - 아니오: 다음 단계로
@@ -224,15 +213,6 @@ detached task는 MainActor 문맥을 이어받지 않는다. UI 상태를 변경
 | `nonisolated` | 메인 actor 타입 안에서 격리를 해제한 멤버 |
 | `@concurrent` | 부른 쪽의 actor를 떠나 동시 실행기에서 도는 async 함수 |
 | `DispatchQueue.main.async` | GCD 방식의 메인 큐 전달. 컴파일러 격리 검사는 받지 않는다 |
-
-## 정리
-
-- `MainActor`는 UI 상태에 맞는 전역 actor다.
-- ViewModel처럼 UI 상태를 소유한 타입 전체에 `@MainActor`를 붙이면 보호 범위가 선명해진다.
-- MainActor의 async 함수도 `await` 중에는 다른 UI 작업에 실행 기회를 준다.
-- MainActor에서 만든 `Task { }`는 actor 문맥을 이어받으므로 CPU 작업을 자동으로 백그라운드로 보내지 않는다.
-- 무거운 계산은 별도 서비스로 분리하고 `@concurrent`를 붙인 뒤, 결과만 UI 격리 영역으로 가져온다.
-{: .summary}
 
 ## 다음 편
 

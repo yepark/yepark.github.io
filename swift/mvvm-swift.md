@@ -4,13 +4,13 @@ parent: "Swift"
 study_group: design
 nav_order: 10
 permalink: /swift/mvvm-swift/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "Observation 모델과 SwiftUI 화면을 실제로 연결하고 로딩·실패·재시도·취소·역순 응답을 검증합니다. MVVM의 책임과 MainActor 재진입, 작업 소유권을 구분합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [Swift, iOS, MVVM, Architecture]
 ---
 
@@ -141,8 +141,6 @@ MainActor 메서드도 `await`에서 중단된 동안 다른 호출을 받을 �
 
 `Task.checkCancellation()`은 다른 문제를 해결한다. 현재 작업이 취소됐으면 성공 결과를 쓰지 않는다. 서비스가 취소 요청을 무시하고 값을 반환해도 이 검사에서 `CancellationError`가 발생한다. **취소 검사**는 더 이상 필요 없는 작업을, **요청 번호 검사**는 더 최신 호출이 생긴 작업을 구분한다.
 
-`load()` 한 번이 지나가는 순서는 이렇다.
-
 1. **번호 보관** 첫 중단 지점 전에 `revision`을 증가시키고 현재 번호를 `request`에 담은 뒤 `state = .loading`
 2. **서비스 대기** `await service.fetchProfile()`에서 중단된 동안 다른 호출을 받을 수 있다
 3. **응답이 성공했나?**
@@ -268,10 +266,6 @@ PROFILE out-of-order failure: new kept
 또한 모든 오류를 동일한 문구로 바꾸면 화면 처리는 단순해지지만 사용자가 재로그인해야 하는지, 재시도하면 되는지 구분하지 못한다. 제품에서는 서비스의 오류 계약을 바탕으로 사용자 행동을 나눠야 한다. 내부 오류 문자열과 비밀 정보를 그대로 화면에 노출하지 않는다.
 
 현재 모델은 프로필 하나와 마지막 요청 번호만 보관한다. 여러 프로필을 동시에 조회하는 화면, 캐시, 페이지 나누기와 저장 충돌을 처리하는 모델은 아니다. 그 요구가 생기면 상태의 단위와 취소 범위를 다시 정한다.
-
-## 정리
-
-프로필 값은 서비스가 가져오고, 화면 상태는 모델이 기록하며, 뷰는 관찰과 작업 수명을 연결했다. MainActor 격리, Observation 관찰, 협력적 취소와 오래된 결과 방지는 서로 다른 보장이다. 어느 보장을 누가 소유하는지 구분하면 테스트도 해당 경계를 검증할 수 있다.
 
 다음으로 UIKit 화면에서 직접 상태 변경을 전달할 때 필요한 구독과 해제를 [Box 바인딩 예제](/swift/data-binding/)에서 확인한다.
 

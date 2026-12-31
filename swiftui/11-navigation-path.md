@@ -7,8 +7,8 @@ nav_order: 5
 permalink: /swiftui/navigation-path/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, Swift, iOS]
@@ -104,14 +104,6 @@ struct NavigationDemo: View {
 
 그다음 `.navigationDestination(for: NoteRoute.self)`가 해당 값을 받아 화면을 만든다. 하나의 경로 타입에 두 경우가 있으므로 `switch`로 상세와 편집을 구분한다.
 
-1. **링크 활성화** `NavigationLink`의 `value: NoteRoute.detail(42)`를 SwiftUI가 경로에 추가한다
-2. **목적지 찾기** `.navigationDestination(for: NoteRoute.self)`가 추가된 값을 받는다
-3. **어느 경우인가?**
-   - `.detail`: 상세 화면을 만든다. 편집하기는 `path.append(.edit(id))`
-   - `.edit`: 편집 화면을 만든다. 한 단계 뒤로는 `path.removeLast()`
-4. **화면 표시** 경로 배열의 순서대로 화면이 쌓인다
-{: .logic-flow data-title="링크를 누르면 경로와 화면이 바뀌는 순서"}
-
 목적지 수정자는 스택 안의 상위 콘텐츠에 등록했다. 행마다 같은 목적지를 다시 등록할 필요가 없다. `List`나 `LazyVStack`처럼 필요할 때 자식을 만드는 컨테이너의 내부에는 목적지 수정을 두지 않는다. 스택이 목적지를 찾을 수 있는 위치에 선언한다.
 
 {: .tip }
@@ -198,10 +190,6 @@ UI 테스트 타깃의 `XCTestCase` 안에서 실행한 함수다. `path-count`�
 ```
 
 앱 프로세스를 끝낸 뒤 경로를 복원하는 기능은 별도 작업이다. 복원하려면 경로 직렬화와 함께 삭제된 노트 번호를 처리하는 정책도 필요하다.
-
-## 정리
-
-화면 이동을 경로 배열로 표현하면 현재 화면뿐 아니라 뒤로 갈 화면도 값으로 확인할 수 있다. 링크는 원소를 추가하고 한 단계 복귀는 마지막 원소를 지운다. 루트로 돌아가려면 배열을 비운다.
 
 다음 글에서는 편집 시트를 띄우고 저장과 취소가 원본에 다르게 반영되도록 만든다. [시트에서 초안을 편집하고 저장하기](/swiftui/sheet-draft/)
 

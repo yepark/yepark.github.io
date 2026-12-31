@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 1
 permalink: /swift/concurrency/async-await/
-last_modified_at: 2026-12-24
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "Swift Concurrency의 중단과 재개, Task 실행 단위, 콜백과 async/await의 차이에서 시작해 async throws, await, URLSession과 continuation을 호출 순서·오류 처리·취소 관점에서 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-12-24
+last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Async-Await, Continuation]
 redirect_from:
   - /swift/concurrency/why-concurrency/
@@ -109,8 +109,6 @@ func loadScreen() async {
 ```
 
 코드가 위에서 아래로 읽히고, 반환값과 `throw`를 동기 함수처럼 사용할 수 있다. `await`에서 함수는 잠시 멈출 수 있지만 **스레드를 붙잡고 기다리지는 않는다.** 기다리는 일이 끝나면 런타임이 Task를 다시 실행한다.
-
-`loadScreen()`이 위에서 아래로 진행하는 순서는 이렇다.
 
 1. **프로필 요청** `try await loadProfile()`에서 함수가 중단될 수 있다. 스레드를 붙잡고 기다리지는 않는다
 2. **프로필을 받았나?**
@@ -530,21 +528,6 @@ func displayName(first: String, last: String) -> String {
 | `withCheckedContinuation` / `withCheckedThrowingContinuation` | 콜백 API를 async 함수로 감싼다 |
 | `continuation.resume(returning:)` / `resume(throwing:)` | 결과를 정확히 한 번 돌려준다 |
 | `CancellationError` | 취소를 나타내는 오류 |
-
-## 정리
-
-
-- 비동기 함수는 `async`, 실패도 가능하면 `async throws`로 선언한다.
-- 호출 지점에는 `await`와 필요할 경우 `try`를 쓴다.
-- `await` 전후의 코드 순서는 유지되지만 같은 스레드에서 재개된다고 가정하지 않는다.
-- 의존하는 작업은 순서대로 기다리고, 독립 작업만 함께 실행한다.
-- 콜백 API는 checked continuation으로 연결하되 정확히 한 번 재개한다. 두 번 재개하면 종료되고, 재개하지 않으면 취소해도 끝나지 않는다.
-- 오래 걸리는 작업을 메인 스레드에서 동기로 기다리면 UI가 멈춘다.
-- `async` 함수는 중단될 수 있고, `await`는 그 가능성이 있는 호출 지점이다.
-- `async`/`await`는 콜백 흐름을 반환값과 오류 처리로 다시 표현한다.
-- `async`만 붙인다고 여러 일이 동시에 시작되지는 않는다.
-- 비동기 코드는 Task 안에서 실행된다.
-{: .summary}
 
 ## 다음 편
 

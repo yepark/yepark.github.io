@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 3
 permalink: /swift/concurrency/task-cancellation/
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "Task 생성과 수명, 구조화된 동시성, 협력적 취소와 검색 작업의 최신 결과 보장 방법을 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Task, Cancellation]
 ---
 
@@ -313,16 +313,6 @@ detached Task는 생성한 곳의 actor 격리와 task-local 문맥을 이어받
 | `Task.checkCancellation()` | 취소됐으면 `CancellationError`를 던진다 |
 | `Task.sleep(for:)` | 기다리는 중에도 취소에 반응한다 |
 | `withTaskCancellationHandler(operation:onCancel:)` | 취소 순간 정리 코드를 실행 |
-
-## 정리
-
-- Task는 async 코드가 실행되는 단위다.
-- `Task { }`는 현재 actor 문맥을 이어받지만 부모 범위에 묶인 자식 작업은 아니다.
-- 취소는 강제 종료가 아니라 협력적인 요청이다.
-- 긴 작업은 `Task.checkCancellation()` 또는 `Task.isCancelled`로 반응한다.
-- 이전 작업을 취소해도 늦은 응답은 올 수 있다. 결과를 넣기 전에 최신 요청인지 확인한다.
-- `Task.detached`는 문맥과 격리를 끊어야 할 때만 제한적으로 사용한다.
-{: .summary}
 
 ## 다음 편
 

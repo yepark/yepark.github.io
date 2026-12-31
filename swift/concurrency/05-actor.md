@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 5
 permalink: /swift/concurrency/actor/
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "Actor의 상태 격리와 await 경계에서의 재진입, 불변식 보존 및 트랜잭션 설계 문제를 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Actor, Data-Race]
 ---
 
@@ -324,16 +324,6 @@ print(manager.serviceName) // await 불필요
 | `nonisolated` | 격리가 필요 없는 멤버. `await` 없이 호출 |
 | `isolated` 매개변수 | 함수를 특정 actor 격리 안에서 실행 |
 | `@globalActor` | 여러 타입이 공유하는 전역 actor 정의 |
-
-## 정리
-
-- actor는 공유 가변 상태를 격리해 데이터 경쟁을 막는다.
-- actor 밖에서 격리된 상태에 접근할 때는 보통 `await`가 필요하다.
-- actor는 스레드가 아니라 격리와 실행 순서를 보장하는 언어 모델이다.
-- actor 메서드도 `await`에서 재진입될 수 있으므로 이후의 상태를 다시 검증한다.
-- 같은 요청을 하나로 합치려면 끝난 데이터와 함께 진행 중인 `Task`도 저장한다.
-- 상태와 무관한 선언만 `nonisolated`로 격리 밖에 공개한다.
-{: .summary}
 
 ## 다음 편
 

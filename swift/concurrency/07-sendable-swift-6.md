@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 7
 permalink: /swift/concurrency/sendable-swift-6/
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "Swift 6에서 자주 나오는 동시성 오류 세 가지를 실제 컴파일 문구와 함께 고치고, Sendable과 언어 모드의 차이를 설명합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Sendable, Swift-6]
 ---
 
@@ -281,13 +281,7 @@ note: access can happen concurrently
 
 15번째 줄을 지우면 `Session`이 `Sendable`이 아니어도 컴파일된다. 컴파일러는 넘긴 뒤에 다시 쓰는지까지 따져 본다. 그러니 이 오류를 보고 곧바로 `@unchecked Sendable`을 붙일 필요는 없다.
 
-1. **준비** `session.token = "A"`로 값을 넣는다
-2. **전달** `await uploader.send(session)`으로 actor에 넘긴다. `Uploader`가 `session`을 보관하고 있을 수 있다
-3. **넘긴 뒤 다시 쓰나?**
-   - 예: `session.token = "B"` 때문에 Swift 6 모드에서 `sending 'session' risks causing data races` 오류가 난다
-   - 아니오: `Session`이 `Sendable`이 아니어도 컴파일된다
-4. **고치기** 넘긴 뒤 쓰는 코드를 옮기거나 지우고, 양쪽에서 써야 하면 `struct`, 함께 바꿔야 하면 `actor`로 만든다
-{: .logic-flow data-title="넘긴 객체를 다시 쓸 때 컴파일러가 따지는 흐름"}
+고치는 방법은 상황에 따라 셋 중 하나다.
 
 1. 넘긴 뒤에 쓰는 코드를 앞으로 옮기거나 지운다.
 2. 양쪽에서 계속 써야 하면 `struct`로 바꿔 값을 복사한다.
@@ -372,17 +366,6 @@ Swift Concurrency의 도구들은 서로 다른 문제를 해결한다.
 | `nonisolated(unsafe)` | 전역·정적 변수의 격리 검사를 끈다 |
 | `Mutex` | `Synchronization` 모듈. 락으로 보호하는 상태 |
 | Swift 6 언어 모드 | 데이터 경쟁 가능성을 컴파일 오류로 검사 |
-
-## 정리
-
-- `Sendable`은 격리 영역 사이로 안전하게 전달할 수 있는 값을 나타낸다.
-- 변경 가능한 참조는 값 타입, actor, 전역 actor 또는 실제 동기화로 다시 설계한다.
-- `@Sendable` 클로저가 캡처하는 값도 동시성에 안전해야 한다.
-- `Sendable`이 아닌 객체도 넘긴 뒤에 다시 쓰지 않으면 컴파일된다.
-- `@unchecked Sendable`은 안전성을 개발자가 실제로 보장할 때만 사용한다.
-- Swift 6 컴파일러와 Swift 6 언어 모드는 별개이며 타깃별로 단계적으로 전환할 수 있다.
-- Swift 6.2의 기본 MainActor 격리는 선택 사항이고, 기존 프로젝트에 자동 적용되지 않는다.
-{: .summary}
 
 ## 참고
 

@@ -7,8 +7,8 @@ nav_order: 13
 permalink: /swift/async-stream/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-04
-last_modified_date: 2026-12-04
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Swift, Concurrency, AsyncSequence, AsyncStream]
@@ -152,8 +152,6 @@ after cancellation: stops=1
 출력은 버퍼 정책 세 가지, 종료 후 입력 거부, 유지 중인 구독의 `break`, 명시적 해제와 취소 경로를 검사한다. 센서 드라이버와 실기기 전력 소모를 검사한 결과는 아니다.
 
 ## 실무에서 고를 기준
-
-콜백의 값이 최신 상태인지 반드시 처리해야 하는 사건인지 먼저 구분한다. 그다음 소비 속도가 느릴 때의 손실 규칙을 정한다. 마지막으로 구독 소유자가 정상 종료와 취소 양쪽에서 생산자를 정지하도록 연결한다.
 
 1. **값의 성격 구분** 콜백의 값이 최신 상태인지 반드시 처리해야 하는 사건인지 정한다
 2. **손실 규칙** 소비 속도가 느릴 때 어떤 값을 버릴지 정한다

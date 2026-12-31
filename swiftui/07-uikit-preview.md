@@ -7,8 +7,8 @@ nav_order: 16
 permalink: /swiftui/uikit-preview/
 date: 2026-11-26
 first_written: 2026-11-26
-last_modified_at: 2026-12-15
-last_modified_date: 2026-12-15
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, iOS]
@@ -137,8 +137,6 @@ struct BoundTextField: UIViewRepresentable {
 
 양쪽 비교는 불필요한 재대입을 줄인다. 같을 때도 매번 텍스트를 다시 쓰면 현재 선택 범위나 입력 상태에 영향을 줄 수 있으므로, 원하는 값과 다를 때만 적용한다. 선택 범위 보존과 형식 변환까지 필요한 편집기는 추가 정책이 필요하다.
 
-예제 코드의 두 방향을 판단 순서로 정리하면 이렇다.
-
 1. **입력 이벤트** `.editingChanged`가 `Coordinator.changed`를 호출한다
 2. **조합 중인 입력인가?** `markedTextRange`를 확인한다
    - 예: 미확정 문자를 원본에 쓰지 않는다
@@ -210,12 +208,6 @@ final class ProfileHostController: UIViewController {
 }
 ```
 
-1. **addChild** 컨트롤러의 부모·자식 관계를 만든다
-2. **addSubview** 자식의 뷰를 추가한다
-3. **제약** 네 방향 제약을 붙인다
-4. **didMove(toParent:)** 포함이 끝났음을 알린다
-{: .steps}
-
 `addChild`로 컨트롤러 관계를 만들고, 자식의 뷰를 추가한 뒤 제약을 붙이고 `didMove(toParent:)`를 호출한다. 뷰만 추가하면 컨트롤러의 부모·자식 관계까지 생기지는 않는다. 이미 내비게이션 컨트롤러가 있다면 hosting controller 자체를 push하는 방식도 선택할 수 있다.
 
 이 컨테이너는 화면 생성과 포함을 담당한다. 프로필 요청과 로딩 상태는 앞의 SwiftUI 화면과 모델에 남아 있다.
@@ -233,10 +225,6 @@ final class ProfileHostController: UIViewController {
 미리보기는 개발 중 화면을 확인하는 진입점이다. 테스트를 대신하는 인증 표시가 아니다. 이 작업에서는 Xcode 캔버스를 직접 조작하지 않았다. `#Preview`가 포함된 앱 소스의 빌드와 아래에 기록한 시뮬레이터 경로를 구분한다.
 
 현재 예제는 iOS 17을 최소 대상으로 사용한다. `UIViewRepresentable`과 `UIHostingController` 자체는 iOS 13부터 있지만, 파일 전체의 최소 버전은 내부에서 사용하는 NavigationStack과 Observation 등 모든 API의 조건을 함께 따라야 한다.
-
-## 정리
-
-SwiftUI에서 UIKit으로 가는 값은 `updateUIView`가, UIKit에서 돌아오는 이벤트는 Coordinator가 전달했다. Coordinator에는 최신 Binding을 반영하고, 조합 입력과 외부 변경의 충돌 정책을 명시했다. 제거 시에는 연결한 target와 delegate를 해제한다.
 
 상태의 원본과 바인딩을 어디에 둘지 [상태와 데이터 흐름](/swiftui/state/)에서, 입력 검증과 포커스는 [SwiftUI 폼](/swiftui/form-focus/)에서 이어서 확인할 수 있다.
 
