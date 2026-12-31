@@ -1,4 +1,4 @@
-{% assign chapters = site.html_pages | where: 'parent', page.title | sort: 'nav_order' %}
+{% assign chapters = site.html_pages | where: 'parent', page.title | where_exp: 'p', 'p.robots != "noindex"' | sort: 'nav_order' %}
 {% if chapters.size > 0 %}
 <nav class="series-nav" aria-label="{{ include.heading | default: '시리즈 목차' | escape }}">
   {% if page.study_groups %}

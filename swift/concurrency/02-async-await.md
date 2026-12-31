@@ -16,7 +16,7 @@ redirect_from:
   - /swift/concurrency/why-concurrency/
 ---
 
-# async/await와 비동기 함수
+# Swift Concurrency 실행 모델과 async/await
 {: .no_toc }
 
 {% include article-toc.md %}

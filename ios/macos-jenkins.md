@@ -2,6 +2,7 @@
 robots: noindex
 adsense_exclude: true
 sitemap: false
+nav_exclude: true
 title: "Jenkins 기반 iOS 빌드 자동화"
 parent: "iOS"
 study_group: testing-build

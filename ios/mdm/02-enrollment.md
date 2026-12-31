@@ -16,7 +16,7 @@ redirect_from:
   - /ios/mdm/architecture/
 ---
 
-# MDM 등록: 프로파일, ADE(DEP), 사용자 등록
+# MDM 구조와 등록: 통신 흐름, 프로파일, ADE(DEP), 사용자 등록
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/d6627d6e-341b-4d47-98ef-513f7e7c724a" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 16분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
