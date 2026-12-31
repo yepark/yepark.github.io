@@ -19,6 +19,8 @@ redirect_from:
 # MDM 명령과 감독 모드
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/5a90843d-356e-49b2-9501-f12a6df3ad34" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 25분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 구성 프로파일이 "설정을 넣는" 수단이라면, **MDM 명령**은 기기에 "지금 이 일을 해라" 또는 "이 정보를 알려 달라"고 요청하는 수단이다. 기기 정보 조회, 앱 설치, 화면 잠금, 원격 초기화가 모두 명령이다. 이 글에서는 명령의 형식과 주요 명령, 그리고 명령의 범위를 넓혀 주는 **감독 모드**를 다룬다.
