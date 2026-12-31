@@ -4,13 +4,13 @@ parent: "iOS"
 study_group: screens
 nav_order: 2
 permalink: /ios/coordinator/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "완성된 UIKit 예제로 Coordinator의 소유권과 화면 이동 흐름을 분석하고, 완료·뒤로 가기 시 자식 해제와 중복 진입 방지를 시뮬레이터에서 검증합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [iOS, Swift, UIKit, Coordinator, Architecture]
 ---
 
@@ -174,8 +174,6 @@ final class LoginCoordinator {
 
 내비게이션의 뒤로 가기는 완료 버튼을 누르지 않는다. 그래서 `didShow`에서 **전환 후의 실제 스택**을 읽는다. 시작 화면이 스택에서 사라진 자식만 제거한다. 화면이 사라질 예정이라는 신호만으로 제거하지 않는 이유는 인터랙티브 전환이 취소될 수 있기 때문이다.
 
-두 종료 경로를 한 흐름으로 보면 이렇다.
-
 1. **로그인 흐름 진행 중** `children`이 `LoginCoordinator`를 강하게 보관한다
 2. **어떤 경로로 끝났나?**
    - 완료 버튼: `화면.onFinish → 자식.onFinish → 부모의 완료 처리`를 따라 홈으로 돌아가고 `remove(child)`로 자식을 제거한다. 4단계로
@@ -233,10 +231,6 @@ Executed 5 tests, with 0 failures
 모달 `present`·`dismiss`에는 내비게이션 스택이 없다. 따라서 이 코드를 그대로 적용하지 않는다. 명시적인 dismiss 완료와 `UIAdaptivePresentationControllerDelegate`의 사용자 dismiss 알림을 같은 정리 함수로 모으는 별도 설계가 필요하다. 이 글의 실행 예제는 push 흐름으로 범위를 제한한다.
 
 Coordinator에는 화면 생성과 흐름 선택을 남긴다. 네트워크 응답 가공, 입력 검증, 목록 상태까지 모으면 객체가 다시 커진다. 그런 데이터 흐름은 [MVVM](/swift/mvvm-swift/)의 경계와 함께 판단한다.
-
-## 정리
-
-Coordinator의 핵심은 이동 호출을 모으는 것에 더해 **흐름의 소유자와 종료 조건을 명시하는 것**이다. 부모는 진행 중인 자식을 유지하고, 화면의 의도는 약한 클로저로 받는다. 완료와 스택 변경을 각각 처리한 뒤, 테스트에서는 자식과 화면의 해제까지 확인한다.
 
 다음에는 같은 실습 앱의 [Auto Layout](/ios/auto-layout/)에서 제약 우선순위가 실제 프레임을 어떻게 바꾸는지 확인한다.
 

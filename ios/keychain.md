@@ -7,8 +7,8 @@ nav_order: 10
 permalink: /ios/keychain/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-28
-last_modified_date: 2026-11-28
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, Keychain, Security, SecItem, Secure-Enclave, TEE]
@@ -140,7 +140,7 @@ try keychain.delete(account: "accessToken")   // 로그아웃
 
 `SecCopyErrorMessageString(status, nil)`로 사람이 읽는 메시지를 얻을 수 있다.
 
-`save`와 `read`가 이 값으로 갈리는 흐름은 이렇다.
+위 표의 값 가운데 `save`와 `read`가 직접 분기하는 것은 `errSecItemNotFound`와 `errSecSuccess` 두 가지다.
 
 1. **찾을 조건** `kSecClassGenericPassword`, `service`, `account`로 항목을 가리킨다
 2. **저장: `SecItemUpdate` 결과가 `errSecItemNotFound`인가?**
@@ -576,12 +576,6 @@ TEEC_CloseSession(&sess);
 TEEC_FinalizeContext(&ctx);
 ```
 
-1. **연결** `TEEC_InitializeContext`로 TEE와 연결한다
-2. **세션** `TEEC_OpenSession`으로 UUID의 TA와 세션을 연다
-3. **명령** `TEEC_InvokeCommand`로 값 올리기 명령을 보낸다. 42가 43이 된다
-4. **정리** `TEEC_CloseSession`, `TEEC_FinalizeContext`로 연결을 정리한다
-{: .flow}
-
 {: .question }
 iOS 앱 개발자가 TA를 직접 짤 일이 있을까? 이 글에서 읽은 Apple 문서에서는 서드파티 앱이 Secure Enclave 안에 코드를 올리는 API를 찾지 못했다. 앱은 `SecKey`, CryptoKit, Keychain, LocalAuthentication 같은 정해진 창구로만 Secure Enclave를 쓴다. Android 앱도 Android 개발자 문서가 안내하는 창구는 TA가 아니라 Android Keystore다.
 
@@ -631,20 +625,6 @@ Secure Enclave 키는 만든 기기에서만 쓸 수 있다. 새 iPhone으로 �
 
 **5. 기기 안의 보호를 서버의 신뢰로 착각하지 않는다.**
 Secure Enclave는 "키가 복사되지 않는다"를 보장할 뿐, "요청을 보낸 것이 진짜 내 앱이다"를 서버에 증명해 주지는 않는다. 공격자는 자기 기기의 Secure Enclave로 얼마든지 키를 만들고 서명할 수 있다. 서버가 "이 키가 정상 기기의 정상 앱에서 만들어졌는가"를 확인하려면 Apple이 키를 보증해 주는 [App Attest]({{ '/ios/app-attest/' | relative_url }})가 필요하다. App Attest가 만드는 키도 Secure Enclave 안에 있다.
-
-## 정리
-
-- 토큰·비밀번호·암호화 키는 `UserDefaults`가 아니라 Keychain에 저장한다.
-- 항목은 `service` + `account`로 구분하고, `SecItemAdd`·`CopyMatching`·`Update`·`Delete`로 다룬다. 결과는 `OSStatus`로 확인한다.
-- `kSecAttrAccessible`로 언제 읽을 수 있는지와 기기 이전 여부를 정한다. 백그라운드에서 읽어야 하면 `AfterFirstUnlock` 계열을 쓴다.
-- 앱을 지워도 항목이 남을 수 있으므로 첫 실행 때 정리한다.
-- Face ID 보호는 `SecAccessControl`로 건다.
-- Keychain의 암호화 키는 Secure Enclave가 지킨다. Secure Enclave는 전용 프로세서, 메모리 암호화, 자기만의 안전한 부팅, 꺼낼 수 없는 UID 키를 가진 Apple 칩 안의 보안 하위 시스템이다.
-- 서명용 키는 `SecKeyCreateRandomKey` + `kSecAttrTokenIDSecureEnclave`나 CryptoKit `SecureEnclave.P256`로 Secure Enclave 안에 만든다. P-256만 되고, 앱은 키 원본 대신 그 기기에서만 쓸 수 있는 `dataRepresentation`을 받는다.
-- TEE는 일반 OS(REE)와 격리된 실행 환경이고, TA는 그 안에서 도는 앱이다. 바깥의 CA가 TEE Client API로 세션을 열고 명령을 보낸다. 휴대폰에서는 Arm TrustZone이 흔한 바탕이다.
-- Secure Element는 물리적 변조 방지까지 갖춘 별도 칩이다. Android에서는 Keystore가 TEE와 StrongBox를 감싸는 창구다.
-- 기기 안의 보호와 서버의 신뢰는 다르다. 서버가 앱을 믿으려면 App Attest 같은 증명이 필요하다.
-{: .summary}
 
 ## 실습 소스
 

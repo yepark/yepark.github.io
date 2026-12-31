@@ -7,8 +7,8 @@ nav_order: 6
 permalink: /ios/mdm/ddm/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-24
-last_modified_date: 2026-12-24
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, MDM, DDM, Declarative-Device-Management, Software-Update, Status-Channel, Python]
@@ -378,7 +378,7 @@ sequenceDiagram
 
 WWDC21 세션은 명령을 처리한 기기가 `declaration-items`부터 요청하고, 받은 목록을 이전에 받은 선언과 비교해 새것·바뀐 것·사라진 것을 가린 뒤, 새것과 바뀐 것만 하나씩 요청한다고 설명한다. 모든 선언을 받은 뒤에 정책을 적용하고, 적용이 끝나면 상태 보고를 보낸다. `tokens` 엔드포인트는 기기가 현재 동기화 토큰을 따로 물을 때 쓴다.
 
-기기 쪽 판단을 단계로 보면 이렇다. 아래 예제의 가짜 기기도 이 순서를 따른다.
+시퀀스 그림에는 기기가 언제 아무것도 하지 않고, 언제 선언을 지우는지가 드러나지 않는다. 아래 예제의 가짜 기기도 이 판단 순서를 따른다.
 
 1. **동기화 계기** `DeclarativeManagement` 명령을 받거나 `tokens`로 현재 토큰을 받는다
 2. **`DeclarationsToken`이 지난번과 달라졌나?**
@@ -698,16 +698,6 @@ ex.act.sales-mail            iOS 15.0  macOS 13.0  declarative/declarations/acti
 | 기기가 지원한다고 알리지 않은 Type을 보낸다 | 적용되지 않는다. 스키마에는 `Error.UnknownDeclarationType`이 있다 | `management.client-capabilities`로 걸러 보낸다 |
 | 업데이트 구성에 시간대를 붙인 날짜를 넣는다 | 스키마 형식(`yyyy-mm-ddThh:mm:ss`, 오프셋 없음) 위반 | 기기 현지 시각으로 적는다 |
 {: .compare}
-
-## 정리
-
-- DDM은 명령 대신 원하는 상태를 선언하고, 기기가 스스로 적용하고 바뀐 상태를 먼저 보고하는 방식이다. 기존 MDM 체크인 위에서 JSON으로 오간다.
-- 선언은 구성(무엇을), 자산(구성이 쓰는 데이터), 활성화(언제), 관리(서버 정보) 네 종류다. 구성은 활성화가 참조해야 적용되고, 조건식은 기기가 `@status`, `@property`로 판단한다.
-- 서버는 `DeclarativeManagement` 명령으로 DDM을 켜고 동기화를 일으킨다. 기기는 `tokens`, `declaration-items`, `declaration/<종류>/<Identifier>`로 바뀐 선언만 가져가고, 서버에 없는 선언은 404로 지운다.
-- `ServerToken`은 선언 한 판을, `DeclarationsToken`은 선언 집합을 나타낸다. 내용이 바뀌면 반드시 바뀌어야 한다.
-- 적용 결과는 `management.declarations` 상태 항목으로 온다. 서버는 `server-token` 비교, `valid`, `active`, `reasons` 순으로 판정하고, 증분 보고는 합쳐 쌓는다.
-- Apple 스키마는 `ScheduleOSUpdate`를 iOS 26.0에서 중단, 27.0에서 제거로 표시한다. OS 업데이트는 업데이트 강제 선언(iOS 17.0부터)으로 한다.
-{: .summary}
 
 ## 실습 소스
 

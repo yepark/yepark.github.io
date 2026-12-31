@@ -4,13 +4,13 @@ parent: "iOS"
 study_group: screens
 nav_order: 1
 permalink: /ios/auto-layout/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "UILabel과 UITextField의 완성된 제약 예제로 Hugging·Compression Resistance를 측정하고, 모호한 레이아웃과 필수 제약 충돌을 시뮬레이터 테스트로 구분합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [iOS, UIKit, Auto-Layout, Xcode]
 ---
 
@@ -170,10 +170,6 @@ AMBIGUOUS LAYOUT for UIView.Width
 충돌을 무조건 없애려고 모든 우선순위를 999로 바꾸면 어떤 관계가 양보해야 하는지 설명할 수 없어진다. 개발 중에는 `UIViewAlertForUnsatisfiableConstraints`에 심볼릭 중단점을 걸어 충돌 시점의 호출 경로를 확인할 수 있다. 모호함은 `hasAmbiguousLayout`으로 별도 검사한다.
 
 원하는 배치가 결정된 뒤 간격만 바꿀 때는 기존 제약의 `constant`를 바꾼다. 상태가 바뀔 때마다 같은 관계의 새 제약을 계속 추가하지 않는다. 배치 방식 자체가 가로·세로로 바뀐다면 제약 집합을 명시적으로 교체하거나 스택 뷰 같은 다른 구성을 선택한다.
-
-## 정리
-
-Auto Layout은 뷰 사이의 관계와 콘텐츠 크기를 함께 만족시키려 한다. Hugging은 남는 공간, Compression Resistance는 부족한 공간에서 의도를 표현한다. 우선순위 비교만으로 끝내지 않고, 전체 필수 관계와 실제 프레임을 함께 확인해야 한다.
 
 다음에는 [프레임워크의 링크와 배포](/ios/fix-framework/)에서 빌드 성공과 실행 성공을 다른 검증 단계로 나눠 본다.
 

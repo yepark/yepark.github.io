@@ -7,8 +7,8 @@ nav_order: 8
 permalink: /ios/mdm/mdm-policy-profiles/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-24
-last_modified_date: 2026-12-24
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, MDM, Configuration-Profile, Passcode, Restrictions]
@@ -90,15 +90,6 @@ Configuration (프로파일 전체)
 | `PayloadVersion` | 형식 버전 | 보통 `1` |
 
 `PayloadIdentifier`가 같으면 기기는 "같은 프로파일의 새 버전"으로 보고 이전 것을 지운 뒤 새것을 설치한다. 식별자를 바꾸면 이전 프로파일이 남은 채로 하나 더 설치돼 설정이 겹친다. 서버는 프로파일마다 식별자를 고정해 두고 내용만 바꿔 보내는 방식으로 관리한다.
-
-기기가 프로파일을 받았을 때 따라가는 판단은 이렇다.
-
-1. **프로파일 수신** 서버가 보낸 프로파일의 `PayloadIdentifier`를 확인한다
-2. **같은 식별자의 프로파일이 이미 있나?**
-   - 예: 같은 프로파일의 새 버전으로 보고 이전 것을 지운다
-   - 아니오: 식별자가 다르면 이전 프로파일이 남은 채로 하나 더 설치돼 설정이 겹친다
-3. **설치** 새 프로파일이 설치된다
-{: .logic-flow data-title="PayloadIdentifier에 따른 교체와 추가"}
 
 ## 자주 쓰는 페이로드
 
@@ -315,18 +306,6 @@ MDM 프로파일도 같은 `PayloadIdentifier`로 다시 보내면 교체된다.
 | `ServerCapabilities` | `per-user-connections`를 넣거나 뺄 수 없다 |
 
 즉 서버 주소나 푸시 토픽을 바꾸려면 프로파일 업데이트로는 안 되고 기기를 다시 등록해야 한다.
-
-MDM 프로파일 업데이트 한 번을 이 규칙에 비춰 보면 이렇다.
-
-1. **같은 `PayloadIdentifier`로 다시 보낸다** 기기는 교체로 처리한다
-2. **`ServerURL`, `CheckInURL`, `Topic` 등 바꿀 수 없는 값이 그대로인가?**
-   - 아니오: 오류이고 업데이트가 거부된다. 바꾸려면 기기를 다시 등록해야 한다
-   - 예: 다음 단계로
-3. **`AccessRights`와 `ServerCapabilities`가 규칙을 지켰나?**
-   - 아니오: 권한을 추가했거나 `per-user-connections`를 넣거나 뺐다면 오류이고 업데이트가 거부된다
-   - 예: 다음 단계로
-4. **교체** 새 MDM 프로파일로 교체된다. 기기 ID 인증서를 갱신할 때 이렇게 한다
-{: .logic-flow data-title="MDM 프로파일 업데이트가 받아들여지는 조건"}
 
 {: .tip }
 **실무에서는** `ServerURL`에 회사 도메인 아래의 전용 호스트 이름(예: `mdm.example.com`)을 쓰고, 그 뒤의 실제 서버나 클라우드 업체가 바뀌어도 DNS만 옮기는 편이 낫다고 본다. 주소 자체를 바꾸면 모든 기기를 다시 등록해야 하기 때문이다.
@@ -684,24 +663,6 @@ Apple의 방향은 스키마에 이렇게 나타나 있다.
 | `Restrictions` | 지금 적용 중인 제한 |
 
 `ProfileList`에는 `AccessRights`의 1번 비트가, `SecurityInfo`에는 1024번 비트가 필요하다. 앞에서 권한을 최소로 잡았다면 감사(audit) 명령이 거부될 수 있다는 뜻이다. 사용자 등록에서는 `PasscodePresent`와 `PasscodeCompliantWithProfiles`가 `forbidden`으로 표시돼 있어, `PasscodeCompliant`를 본다.
-
-## 정리
-
-
-- MDM 프로파일의 `com.apple.mdm` 페이로드는 서버 주소(`ServerURL`), 푸시 토픽(`Topic`), 기기 ID(`IdentityCertificateUUID`) 세 가지가 필수이고, 기기에 하나만 설치된다.
-- `AccessRights`는 13개 권한의 비트 합(전부 8191)이다. 업데이트로 권한을 추가할 수 없고, 사용자 등록에서는 무시된다.
-- `ServerURL`, `CheckInURL`, `Topic` 등은 업데이트로 바꿀 수 없다. 바꾸려면 다시 등록해야 한다.
-- MDM 프로파일을 지우면 그 등록으로 받은 구성, 설정, 관리형 앱이 함께 지워진다.
-- 암호 정책 페이로드는 범위가 정해진 정수 키가 많고, iOS 27.0에서 deprecated다. 사용자 등록에서는 키 값 대신 6자리 이상의 복잡한 암호만 강제된다.
-- 제한 키 172개 중 117개는 감독 전용이고, 사용자 등록에서 쓸 수 있는 것은 26개다. 같은 제한 키를 여러 페이로드에서 관리하지 않는다.
-- DDM 암호 구성은 키마다 합치는 규칙(`number-max`, `number-min`, `boolean-or`)이 정해져 있다.
-- 목적별로 프로파일을 나누고, 식별자는 고정하고, 스키마로 키를 검사하고, `ProfileList`·`SecurityInfo`로 결과를 확인한다.
-- 구성 프로파일은 설정 페이로드 여러 개를 담은 plist XML 파일(`.mobileconfig`)이다.
-- `PayloadIdentifier`가 같으면 교체, 다르면 추가로 설치된다. 서버는 식별자를 고정해 관리한다.
-- 같은 제한 페이로드라도 감독 모드에서만 적용되는 키가 있다.
-- MDM으로 설치한 프로파일은 MDM으로만 지울 수 있고, 관리 해제 시 함께 제거된다.
-- 민감한 값은 서명·암호화하고, 개인 키는 SCEP·ACME로 기기에서 만들게 한다.
-{: .summary}
 
 ## 다음 편 예고
 

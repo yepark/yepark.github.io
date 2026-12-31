@@ -9,8 +9,8 @@ redirect_from:
   - /ios/alamofire/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-02
-last_modified_date: 2026-12-02
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, Swift, Alamofire, Networking, Codable, async-await]
@@ -260,24 +260,6 @@ private func send<T: Decodable & Sendable>(
 4. URLSession 전송 실패를 `transport`로 바꾼다. 응답 상태 코드 검증 실패는 원본 본문으로 `Problem`을 읽어서 `http`에 담는다.
 5. 성공 상태의 본문을 타입으로 읽지 못하면 `serialization`이다. 요청 생성이나 인코딩 같은 나머지 Alamofire 오류는 `request`로 보존한다.
 
-`send`가 결과를 나누는 분기만 모으면 이렇다.
-
-1. **응답 받기** `.validate(statusCode: 200..<300)`과 `.serializingDecodable(...)`의 `.response`를 기다린다
-2. **Task가 취소됐나?**
-   - 예: `CancellationError`를 던진다
-   - 아니오: 다음 단계로
-3. **디코딩에 성공했나?**
-   - 성공: 값을 돌려준다
-   - 실패: 다음 단계에서 오류를 나눈다
-4. **어떤 실패인가?**
-   - 명시적 취소나 `URLError.cancelled`: `CancellationError`
-   - URLSession 전송 실패: `APIError.transport`
-   - 2xx가 아닌 상태의 검증 실패: 원본 본문으로 `Problem`을 읽어 `APIError.http`
-   - 성공 상태의 본문을 읽지 못함: `APIError.serialization`
-   - 나머지 Alamofire 오류: `APIError.request`
-5. **화면** 호출하는 화면이 오류 종류에 따라 처리를 고른다
-{: .logic-flow data-title="send가 응답과 오류를 나누는 흐름"}
-
 매개변수 없는 `.validate()`는 2xx 상태와 요청 `Accept`에 따른 응답 Content-Type을 함께 검사한다. 이 예제는 허용할 상태 범위를 드러내기 위해 상태 검사만 지정했다. 성공 본문이 HTML이면 JSON 디코딩 단계에서 실패한다. [5.12.2 응답 검증 구현](https://github.com/Alamofire/Alamofire/blob/5.12.2/Source/Features/Validation.swift)
 
 {: .tip }
@@ -388,8 +370,6 @@ POST 503: 1 attempt, no automatic retry
 204처럼 본문이 없는 응답을 `Todo`로 읽지 않는다. 현재 `create`는 서버가 201과 Todo JSON을 보낸다는 계약이다. 서버가 빈 응답을 반환한다면 해당 메서드의 반환 타입과 serializer를 그 계약에 맞게 바꾼다. [공식 응답 처리 API](https://alamofire.github.io/Alamofire/Classes/DataRequest.html)
 
 ## 정리
-
-GET은 쿼리 인코더로, POST는 JSON 인코더로 보낸다. 응답 상태를 검증한 뒤 성공 JSON과 실패 JSON을 다른 모델로 읽는다. HTTP 오류의 본문을 보존하면 서버의 필드별 입력 메시지를 화면에 전달할 수 있다.
 
 세션은 클라이언트에 넣어 유지한다. 취소를 요청에 전달하고, 자동 재시도는 안전하다고 정한 요청과 실패 조건에만 허용한다. 내려받은 예제에서 모든 검사가 통과하면 마지막에 다음 두 줄이 나온다.
 

@@ -7,8 +7,8 @@ nav_order: 10
 permalink: /ios/mdm/uem/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-24
-last_modified_date: 2026-12-24
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [MDM, UEM, EMM, MAM, Android-Enterprise, Windows-MDM, Intune]
@@ -148,16 +148,6 @@ Windows에도 관리 기능이 운영체제에 들어 있다. Microsoft 문서�
 같은 문서는 "MDM 서버는 Windows를 관리하기 위해 클라이언트를 만들거나 내려받게 할 필요가 없다"고 적는다. 이 점은 Apple과 같다. 등록에는 MS-MDE2, 관리에는 MS-MDM 프로토콜을 쓰며, 둘 다 공개 규격으로 나와 있다.
 
 관리 통신은 **OMA-DM**이라는 표준을 따른다. OMA-DM(Open Mobile Alliance Device Management)은 원래 휴대폰 관리를 위해 만든 업계 표준 프로토콜이고, Windows는 **OMA DM v1.2**를 쓴다. Microsoft 문서에 따르면 기기의 DMClient가 HTTPS로 서버와 통신하고, 메시지는 **SyncML**이라는 XML 형식이다. 세션은 기기가 시작한다. 정해진 일정에 따라 DMClient가 실행되어 서버에 접속하거나, 서버가 보낸 트리거 메시지를 받고 접속한다. 그 뒤 서버가 `Get`, `Replace`, `Add`, `Delete`, `Exec` 같은 명령을 보내고 기기가 결과를 돌려준다. "서버는 신호만 주고 기기가 접속해 할 일을 가져간다"는 큰 틀은 Apple MDM과 닮았다.
-
-OMA-DM 세션 하나가 지나가는 순서는 이렇다.
-
-1. **무엇이 세션을 여나?**
-   - 일정: 정해진 일정에 따라 DMClient가 실행된다
-   - 트리거: 서버가 보낸 트리거 메시지를 받는다
-2. **서버 접속** 기기의 DMClient가 HTTPS로 서버에 접속한다. 메시지는 SyncML XML이다
-3. **명령 수신** 서버가 `Get`, `Replace`, `Add`, `Delete`, `Exec` 같은 명령을 보낸다
-4. **결과 반환** 기기가 결과를 서버에 돌려준다
-{: .logic-flow data-title="Windows OMA-DM 세션 흐름"}
 
 명령이 무엇을 바꾸는지는 **CSP(Configuration Service Provider)**가 정한다. CSP는 Windows 설정을 나무 모양 주소로 열어 둔 창구다. 예를 들어 Microsoft 문서의 Policy CSP 주소는 이런 모양이다.
 
@@ -308,17 +298,6 @@ Windows에서는 등록할 때 고르는 메뉴에 따라 결과가 크게 갈�
 | 플랫폼별 기준선 | 그 OS에만 있는 보안 기능 | Apple: 감독 모드 제한, DDM 업데이트 강제 / Android: 업무 프로필 정책 / Windows: BitLocker, Defender |
 
 Windows 쪽은 출발점이 공식으로 나와 있다. Microsoft는 BitLocker, Microsoft Defender 바이러스 백신, 방화벽 등을 다루는 **MDM 보안 기준선(security baseline)**을 내려받을 수 있게 제공하고, "어떤 MDM 솔루션에도 통합할 수 있다"고 적는다.
-
-## 정리
-
-- **MDM**은 기기 전체를, **MAM**은 업무 앱과 그 데이터만 관리한다. MAM은 기기 등록 없이도 쓸 수 있어 BYOD의 사생활 걱정을 줄인다(NIST SP 800-124 Rev. 2).
-- **EMM**은 MDM, MAM, MTD 등을 묶은 휴대 기기 관리 제품군이고, NIST는 "UEM이라고도 불린다"고 적는다.
-- **UEM**은 그 관리 범위를 노트북·데스크톱까지 넓혀 모든 엔드포인트를 한 콘솔에서 다루는 것이다. Intune은 Android, iOS/iPadOS, Linux, macOS, tvOS, visionOS, Windows를 지원한다고 적는다.
-- UEM은 운영체제의 관리 통로를 빌려 쓴다. Apple은 MDM·DDM, Android는 Android Management API와 Android Device Policy, Windows는 OMA-DM SyncML과 CSP(선언형은 WinDC), ChromeOS는 Google 관리 콘솔이다.
-- 규정 준수 결과는 ID 서비스로 넘어가 **조건부 액세스**의 판단 근거가 된다. Intune에서 정책 미할당 기기의 기본값이 "준수"라는 점에 주의한다.
-- 기기 소유 모델(업무 전용, COPE, BYOD, CYOD)이 정책 설계의 큰 기준이고, 각 OS는 "개인 기기는 업무 영역만"을 각자의 방식(사용자 등록, 업무 프로필, Entra 등록과 MAM)으로 구현한다.
-- 한 기기에는 관리 주체를 하나만 둔다. Apple, Windows, NIST 문서가 모두 이 제약을 적고 있다.
-{: .summary}
 
 ## 다음 편 예고
 

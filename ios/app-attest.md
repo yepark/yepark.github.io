@@ -6,10 +6,10 @@ study_group: security
 nav_order: 11
 permalink: /ios/app-attest/
 date: 2026-11-26
-last_modified_at: 2026-11-28
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-11-28
+last_modified_date: 2026-12-31
 tags: [iOS, Security, DeviceCheck, App-Attest]
 ---
 
@@ -38,12 +38,6 @@ App Attest는 한 번의 API 호출로 끝나지 않는다. 앱과 서버가 각
 | 2. 키 증명 | `attestKey(_:clientDataHash:)` | attestation 검증, 공개 키와 카운터 저장 |
 | 3. 요청 서명 | `generateAssertion(_:clientDataHash:)` | assertion 서명과 카운터 검증 |
 {: .compare}
-
-1. **0. challenge** 서버가 일회용 값 발급
-2. **1. generateKey** Secure Enclave에 키 생성
-3. **2. attestKey** Apple 증명, 서버가 검증·저장
-4. **3. generateAssertion** 보호할 요청마다 서명
-{: .flow}
 
 1·2단계는 키 하나에 한 번 한다. 3단계는 포인트 지급이나 결제처럼 보호하려는 요청마다 한다. `attestKey`는 Apple 서버와 통신하므로 요청마다 호출하면 안 된다.
 

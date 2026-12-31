@@ -6,10 +6,10 @@ study_group: apple-ai
 nav_order: 18
 permalink: /ios/foundation-models/
 date: 2026-11-17
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-31
 related:
   - "/ios/siri-ai-app-intents/"
   - "/ai/using-ai/structured-output/"
@@ -109,8 +109,6 @@ func summarize(_ text: String) async throws -> String {
 - `content`: 실제 응답 내용
 
 이 함수는 호출 전에 모델 가용성을 확인했다고 가정한다. 가용성 확인 뒤에도 상태가 변하거나 생성이 실패할 수 있으므로 호출부에서는 `do`/`catch`로 오류를 처리해야 한다.
-
-가용성 확인부터 응답까지 이어 보면 이렇다.
 
 1. **가용성 확인** `SystemLanguageModel.default.availability`를 읽는다
 2. **`.available`인가?**

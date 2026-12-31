@@ -4,13 +4,13 @@ parent: "iOS"
 study_group: storage-network
 nav_order: 9
 permalink: /ios/kvc-kvo/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "Objective-C 실행 예제로 KVC 스칼라 변환·예외·명시적 validation과 KVO 초기 알림·setter·직접 ivar 변경·중복 해제를 비교합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [iOS, Objective-C, KVC, KVO]
 ---
 
@@ -131,14 +131,6 @@ KVO는 값을 바꾸는 동작 자체를 유효한 업무 명령으로 승인하
 ```
 
 stop은 등록 상태를 먼저 바꾸고 같은 대상·키·context로 해제한다. 두 번 호출해도 두 번째는 아무 작업을 하지 않는다. dealloc에서도 정리 경로를 연결하지만, 필요한 시점에 명시적으로 stop하는 방법을 제공한다. 대상 객체를 강하게 보관해 해제할 때 존재하도록 한 소유권도 전체 소스에서 확인할 수 있다.
-
-1. **호출** 필요한 시점에 `stop`을 부르거나 `dealloc`이 `stop`을 부른다
-2. **아직 관찰 중인가?** `_observing`을 확인한다
-   - 아니오: 아무 작업을 하지 않고 돌아간다
-   - 예: 다음 단계로
-3. **상태 먼저 바꾸기** `_observing = NO`
-4. **해제** 같은 대상·키·context로 `removeObserver`를 호출한다
-{: .logic-flow data-title="stop이 관찰을 한 번만 해제하는 흐름"}
 
 그 뒤 setter로 name을 다시 바꿨고 콜백은 늘지 않았다. 이 결과는 같은 실행 흐름에서의 해제를 확인한다. 이미 다른 스레드에서 실행 중인 콜백의 철회, 등록·해제 경합이나 재진입까지 안전하게 처리하는 구독 시스템이라고 주장하지 않는다. 실제 UI 소유자는 실행 큐와 해제 시점을 함께 제한해야 한다.
 

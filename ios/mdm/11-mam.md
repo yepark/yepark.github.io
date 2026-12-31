@@ -7,8 +7,8 @@ nav_order: 11
 permalink: /ios/mdm/mam/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-24
-last_modified_date: 2026-12-24
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, MDM, MAM, Managed-Open-In, Managed-App-Configuration, Intune, AppConfig]
@@ -101,17 +101,6 @@ MDM 서버는 ABM에서 받은 **콘텐츠 토큰**(`sToken`, 유효 기간 1년
 | `PurchaseMethod` | `1`이면 Apps and Books 라이선스로 설치 |
 
 감독된 기기에서는 사용자 확인 없이 설치되고, 비감독 기기에서는 "이 앱을 설치하시겠습니까?" 확인 창이 뜬다. 설치는 비동기라서 명령 응답(`Acknowledged`)은 "설치를 시작했다"는 뜻일 뿐이다. 실제 설치 완료는 `ManagedApplicationList`나 `InstalledApplicationList`로 다시 확인한다.
-
-라이선스 배정부터 설치 확인까지의 흐름은 이렇다.
-
-1. **라이선스 배정** 콘텐츠 토큰으로 Apps and Books API를 써서 라이선스를 기기나 사용자에게 붙인다
-2. **설치 명령** `InstallApplication`을 보낸다. `PurchaseMethod`가 `1`이면 Apps and Books 라이선스로 설치한다
-3. **감독된 기기인가?**
-   - 예: 사용자 확인 없이 설치된다
-   - 아니오: "이 앱을 설치하시겠습니까?" 확인 창이 뜬다
-4. **`Acknowledged` 응답** 설치를 시작했다는 뜻일 뿐이다
-5. **설치 확인** `ManagedApplicationList`나 `InstalledApplicationList`로 실제 설치 완료를 다시 확인한다
-{: .logic-flow data-title="앱 설치 흐름"}
 
 ## 관리형 앱
 
@@ -531,7 +520,7 @@ func onDefaultsChanged(_ d: UserDefaults) {
 }
 ```
 
-위 코드가 따라가는 순서는 이렇다.
+아래 결과에서 알림 수와 적용 수가 다른 이유는 3단계의 비교에 있다.
 
 1. **알림 수신** `didChangeNotification`이 올 때마다 `notes`를 1 늘린다
 2. **구성 읽기** `readConfig`가 값마다 타입을 확인하고, 틀리면 기본값을 쓰고 오류를 모은다
@@ -594,25 +583,6 @@ Swift 6.4.3에서 `-swift-version 6`(Swift 6 언어 모드)으로 빌드해도 �
 
 {: .tip }
 **선택적 초기화를 믿기 전에 "앱이 안 열리면?"을 따진다.** MAM 초기화는 앱이 실행되어야 일어나므로, 오프라인 유예 기간과 계정 비활성화 조건을 같이 설정해 두는 것이 안전하다. 서버 쪽 토큰 폐기(로그인 세션 끊기)는 앱이 실행되지 않아도 서버에서 적용되므로 함께 쓴다.
-
-## 정리
-
-
-- **MDM**은 기기 전체를, **MAM**은 업무 앱과 그 안의 데이터만 관리한다. 개인 기기(BYOD)에서 사생활을 지키면서 업무 데이터를 보호하는 방법이다.
-- Apple은 **관리형 앱·계정**과 비관리 앱·계정 사이에 경계를 긋는다. 관리형 앱은 서버 명령이나 관리 해제로 데이터와 함께 지울 수 있다.
-- **Managed Open In**(`allowOpenFromManagedToUnmanaged` 등), **관리형 붙여넣기**(`requireManagedPasteboard`, iOS 15), AirDrop 제한이 업무 데이터가 개인 앱으로 가는 길을 막는다.
-- **앱별 VPN**은 `com.apple.vpn.managed.applayer`의 `VPNUUID`를 앱 `Attributes.VPNUUID`와 맞춰 연결한다.
-- 앱 구성은 `com.apple.configuration.managed`, 피드백은 `com.apple.feedback.managed`. DDM의 `com.apple.configuration.app.managed`와 **ManagedApp 프레임워크**(iOS 18.4)는 비밀 값까지 안전하게 넘긴다.
-- **사용자 등록**은 업무 데이터를 별도 암호화 영역에 두고, 등록 해제 때 키를 파기한다.
-- **Intune 앱 보호 정책**은 SDK로 기기 등록 없이 앱 PIN, 복사·저장 제한, 조건부 실행, 선택적 초기화를 한다. 대신 Wi-Fi·VPN·인증서 배포는 할 수 없다.
-- **AppConfig**는 운영체제 기본 구성 방식 위에 키 정의 파일 형식을 맞추는 약속이다. Android는 **관리형 구성**과 **업무 프로필**이 대응한다.
-- 앱 개발자는 구성을 검증하고, 변경을 감지하고(피드백 쓰기도 알림을 부른다), 피드백을 남기고, 비밀 값은 다른 길로 받는다.
-- 기관은 ABM의 Apps and Books(예전 VPP)에서 앱 라이선스를 사고, MDM 서버가 콘텐츠 토큰으로 API를 써서 기기나 사용자에게 배정한다.
-- 회사 기기에는 Apple 계정이 필요 없는 기기 배정이 편하다.
-- `InstallApplication` 응답은 설치 시작일 뿐이므로 설치 결과는 따로 조회한다.
-- 관리형 앱은 관리 해제 시 삭제, 데이터 유출 제한, 앱별 VPN, 앱 구성 전달을 받을 수 있다.
-- 관리형 앱 구성은 `com.apple.configuration.managed` 키로 앱에 설정을 넣는 방법이며, 비밀 값에는 쓰지 않는다.
-{: .summary}
 
 ## 함께 읽기
 
