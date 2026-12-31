@@ -681,3 +681,12 @@ $lf-branch: #b7791f;
   .main-content .lf-bar { display: none; }
   .main-content ol.logic-flow.lf-ready > li.lf-pending { opacity: 1; }
 }
+
+// Manim 설명 영상 (_includes/viz/video.html)
+.main-content figure.viz-video { margin: 1.5rem 0; }
+.main-content .viz-video__media {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  border-radius: 8px; background: #1f2430;
+}
+.main-content .viz-video__title { margin-top: 0.5rem; font-size: 0.875rem; color: $ink; font-weight: 650; }
+.main-content .viz-video__note { display: block; font-size: 0.75rem; font-weight: 400; color: $muted; }
