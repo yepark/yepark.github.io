@@ -6,10 +6,10 @@ study_group: formats
 nav_order: 16
 permalink: /pki/pkcs7/
 date: 2026-11-17
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [PKI, PKCS7, CMS, RFC5652]
 redirect_from:
   - /pki/pkcs/pkcs7/
@@ -142,18 +142,6 @@ noverify: signature/content checked, certificate trust skipped=ok
 ```
 
 파일 해석이 실패하면 ASN.1·contentType부터 본다. 원문이나 속성이 맞지 않으면 바이트 보존과 서명 입력을 확인한다. 서명이 맞고 인증서에서 실패하면 신뢰 경로와 목적을 확인한다. 이 순서를 나누면 `-noverify`로 오류를 숨기는 대신 실패한 경계를 설명할 수 있다.
-
-1. **파일 해석이 되나?**
-   - 실패: ASN.1·contentType부터 본다
-   - 성공: 다음 단계로
-2. **원문과 속성이 서명과 맞나?**
-   - 불일치: 바이트 보존과 서명 입력을 확인한다
-   - 일치: 다음 단계로
-3. **인증서 검증을 통과하나?**
-   - 실패: 신뢰 경로와 목적을 확인한다
-   - 통과: 다음 단계로
-4. **결과** `-noverify`로 숨기지 않고 실패한 경계를 설명할 수 있다
-{: .logic-flow data-title="CMS 검증 실패를 좁혀 가는 순서"}
 
 CMS 메시지 형식의 PKCS #7과 블록 길이를 맞추는 [PKCS #7 패딩](/pki/padding/)은 구분한다. 메시지 컨테이너를 사용했다는 사실만으로 모든 콘텐츠가 인증 암호로 보호되는 것도 아니다.
 

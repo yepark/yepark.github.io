@@ -7,8 +7,8 @@ nav_order: 6.5
 permalink: /pki/hkdf/
 date: 2026-12-16
 first_written: 2026-12-16
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [PKI, HKDF, KDF, X25519, RFC5869]
@@ -47,13 +47,6 @@ RFC 5869의 HKDF는 [HMAC](/pki/hash-hmac/)만으로 만든다.
 | Expand | PRK, info, 길이 L | OKM(출력 키 재료), L바이트 | info로 용도를 구분하며 필요한 길이만큼 늘린다 |
 {: .compare}
 
-1. **IKM** 입력 키 재료
-2. **Extract** salt로 HMAC
-3. **PRK** 해시 길이의 균일한 키
-4. **Expand** info로 용도 구분
-5. **OKM** L바이트 출력 키 재료
-{: .flow}
-
 Extract는 `PRK = HMAC(salt, IKM)` 한 줄이다. salt가 HMAC의 키 자리에 들어간다는 점이 눈여겨볼 부분이다. salt를 주지 않으면 해시 길이만큼의 0 바이트를 쓴다.
 
 Expand는 HMAC을 블록 단위로 이어 붙인다. 블록 번호는 1부터 시작하는 1바이트 카운터다.
@@ -63,15 +56,6 @@ T(0) = 빈 문자열
 T(i) = HMAC(PRK, T(i-1) || info || i)
 OKM  = T(1) || T(2) || ... 의 앞 L바이트
 ```
-
-1. **준비** `T(0)`은 빈 문자열, 카운터 `i`는 1
-2. **블록 계산** `T(i) = HMAC(PRK, T(i-1) || info || i)`
-3. **이어 붙이기** 지금까지 만든 `T(1) || T(2) || ...` 뒤에 `T(i)`를 붙인다
-4. **L바이트를 채웠나?**
-   - 아니오: `i`를 1 늘리고 2단계로 돌아간다 (카운터는 1바이트라 최대 255)
-   - 예: 다음 단계로
-5. **OKM** 이어 붙인 값의 앞 L바이트를 돌려준다
-{: .logic-flow data-title="Expand가 블록을 만드는 흐름"}
 
 카운터가 1바이트이므로 블록은 최대 255개다. SHA-256이면 출력 상한이 255 × 32 = 8160바이트가 된다.
 
@@ -255,15 +239,6 @@ flowchart LR
 ## iOS에서 같은 일을 할 때
 
 CryptoKit에는 같은 역할의 API가 있다. `SharedSecret`의 `hkdfDerivedSymmetricKey(using:salt:sharedInfo:outputByteCount:)`는 키 합의 결과에서 바로 HKDF로 대칭 키를 만들고, `HKDF<SHA256>.deriveKey(inputKeyMaterial:salt:info:outputByteCount:)`는 일반 입력에 쓴다. 이 글의 실행 결과는 Python 기준이며, Swift 코드는 이 글에서 실행하지 않았다. 서버와 앱이 같은 키를 만드는지 확인할 때는 위 테스트 벡터를 양쪽에 넣어 OKM이 같은지부터 본다.
-
-## 정리
-
-- 키 합의 결과는 키 재료이지 키가 아니다. HKDF로 용도별 키를 유도한다.
-- Extract는 입력을 균일한 PRK로 만들고, Expand는 info로 용도를 나눠 필요한 길이를 만든다.
-- salt와 info는 양쪽의 계약이다. 하나라도 다르면 AES-GCM에서 `InvalidTag`로만 드러난다.
-- TLS 1.3은 Extract와 Expand를 번갈아 쓰는 키 일정으로 키를 만들고, 하이브리드 양자 내성 키 교환도 두 공유 비밀을 이어 붙여 같은 자리에 넣는다.
-- 비밀번호에는 HKDF가 아니라 비밀번호 해시를 쓴다.
-{: .summary}
 
 ## 참고
 

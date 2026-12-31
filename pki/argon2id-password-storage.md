@@ -7,8 +7,8 @@ nav_order: 13
 permalink: /pki/argon2id-password-storage/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Security, Argon2id, Password-Storage, Python]
@@ -248,15 +248,6 @@ CPU 코어 4개
 | 들여온 해시 문자열의 `m`을 그대로 믿는다 | `verify()`는 문자열에 적힌 설정만큼 메모리를 쓴다 | 허용 범위를 벗어난 설정은 검증 전에 거부한다 |
 | 동시 해시 수를 제한하지 않는다 | 16스레드에서 275 MiB, 처리량은 감소 | 작업자 수를 코어 수 근처로 묶는다 |
 {: .compare}
-
-## 정리
-
-- 저장 문자열에는 알고리즘, 버전, `m`·`t`·`p`, 16바이트 salt, 32바이트 해시가 모두 들어 있다. 이 전체를 저장하고 `verify()`에 넘긴다.
-- 같은 비밀번호도 `hash()`할 때마다 salt가 달라진다. 비교는 `verify()`로만 한다.
-- 오답과 salt·설정 변조는 `VerifyMismatchError`, 손상된 문자열은 `VerificationError`나 `InvalidHashError`로 끝난다. 셋 다 처리한다.
-- 설정을 올렸다면 로그인에 성공했을 때 다시 해시하고, 이전 해시를 조건에 넣어 저장한다.
-- 설정은 실제 서버에서 해시 시간과 `m × 동시 해시 수`의 메모리를 재서 고른다. 이 글의 숫자는 한 기계의 측정값이다.
-{: .summary}
 
 외부 로그인 제공자가 사용자를 인증하는 경우에는 앱이 받는 ID 토큰을 검증한다. [OpenID Connect의 ID 토큰 확인하기]({{ '/pki/openid-connect/' | relative_url }})
 

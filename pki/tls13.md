@@ -7,8 +7,8 @@ nav_order: 10
 permalink: /pki/tls13/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-23
-last_modified_date: 2026-12-23
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [PKI, TLS, TLS13, HTTPS, Handshake]
@@ -117,20 +117,6 @@ sequenceDiagram
 양쪽이 핸드셰이크 전체의 해시에 대한 HMAC을 보내 서로 같은 내용을 봤는지 확인한다. 누군가 ClientHello의 암호 목록을 약한 것으로 바꿔치기했다면(다운그레이드 공격) 여기서 값이 맞지 않는다.
 
 클라이언트가 보낸 `ChangeCipherSpec`은 TLS 1.3에서는 아무 의미가 없는 메시지다. 오래된 중간 장비가 TLS 1.3을 TLS 1.2처럼 보고 통과시키도록 호환성 때문에 남겨 둔 것이다.
-
-클라이언트 쪽에서 위 메시지를 확인하는 순서만 따로 모으면 이렇다.
-
-1. **ClientHello 보냄** 지원 암호 조합, 키 공유 값, SNI를 보낸다
-2. **ServerHello 받음** 서버의 DH 공개 값으로 같은 공유 비밀을 계산하고 HKDF로 키를 뽑는다. 이후 메시지는 암호화된다
-3. **Certificate** 서버 인증서 체인을 X.509로 검증한다 (`Verification: OK`)
-4. **CertificateVerify 서명이 맞나?** 지금까지의 핸드셰이크 해시에 인증서 개인 키로 서명한 값이다
-   - 맞음: 인증서의 주인이 지금 이 대화에 참여하고 있다
-   - 안 맞음: 중간자가 자신의 DH 값으로 바꿔치기한 경우
-5. **Finished HMAC이 같은가?** 핸드셰이크 전체 해시에 대한 HMAC을 서로 비교한다
-   - 같음: 양쪽이 같은 내용을 봤다
-   - 다름: 다운그레이드 같은 바꿔치기가 있었다
-6. **애플리케이션 데이터** HTTP 같은 데이터를 주고받는다
-{: .logic-flow data-title="클라이언트가 핸드셰이크를 확인하는 흐름"}
 
 ## HelloRetryRequest: 미리 보낸 키 공유 값이 맞지 않을 때
 
@@ -248,17 +234,6 @@ Early data was rejected
 ## iOS에서
 
 `URLSession`은 기본으로 TLS 1.2 이상을 요구하고, 서버가 지원하면 TLS 1.3으로 연결한다. App Transport Security(ATS)는 평문 HTTP와 약한 TLS 설정을 기본으로 막는다. 인증서 검증을 더 엄격하게 하고 싶을 때가 [피닝]({{ '/pki/ssl-pinning/' | relative_url }})이다.
-
-## 정리
-
-- TLS 1.3 핸드셰이크는 ClientHello → ServerHello → (암호화) EncryptedExtensions → Certificate → CertificateVerify → Finished 순서다. 로컬 OpenSSL로 같은 순서를 확인했다.
-- 키는 일회용 DH(X25519 등)로 합의하고, 서버는 핸드셰이크 전체에 서명해 자신을 증명한다.
-- ServerHello 이후의 핸드셰이크 메시지는 암호화된다. 인증서가 이 범위에 들어간다.
-- 처음 연결할 때는 1-RTT로 핸드셰이크할 수 있고, 데이터는 AEAD로 보호한다. 순방향 비밀성은 키 합의 방식과 데이터 종류에 따라 달라진다.
-- 미리 보낸 키 공유 값이 서버와 맞지 않으면 HelloRetryRequest로 한 왕복이 늘어난다. 정체는 고정 random 값을 가진 ServerHello다.
-- 재개한 연결에는 인증서 메시지가 없고, PSK와 일회용 키 합의를 함께 쓰면 순방향 비밀성이 유지된다.
-- 0-RTT 요청은 `ServerHello` 전에 나간다. 이 서버는 같은 티켓의 재사용을 거절했지만, 재전송 방지는 서버 구성에 달려 있으므로 안전한 요청에만 쓴다.
-{: .summary}
 
 ## 참고
 
