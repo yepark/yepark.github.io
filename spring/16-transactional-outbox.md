@@ -7,8 +7,8 @@ nav_order: 16
 permalink: /spring/transactional-outbox/
 date: 2026-12-23
 first_written: 2026-12-23
-last_modified_at: 2026-12-23
-last_modified_date: 2026-12-23
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Transaction, Event, Outbox, JPA]
@@ -238,14 +238,6 @@ public synchronized int relayOnce() {
 | 실패한 메시지를 무한히 재시도한다 | 영원히 실패하는 메시지가 계속 로그와 부하를 만든다 | 시도 횟수 한도를 두고 넘으면 알린다 |
 | 보낸 메시지를 지우지 않는다 | 아웃박스 테이블이 계속 커진다 | `SENT`가 된 지 오래된 행을 주기적으로 지운다 |
 {: .compare}
-
-## 정리
-
-- `@EventListener`는 발행한 자리에서 바로 실행되므로, 트랜잭션이 롤백돼도 바깥으로 보낸 알림은 되돌릴 수 없다.
-- `@TransactionalEventListener`는 기본으로 커밋 뒤에 실행된다. 하지만 이 예제에서 리스너의 실패는 로그로만 남았고, 리스너 안에서 그냥 저장한 데이터는 커밋되지 않았다. 저장이 필요하면 `REQUIRES_NEW`를 쓴다.
-- 트랜잭셔널 아웃박스는 주문과 보낼 메시지를 한 트랜잭션에 저장하고, 릴레이가 보내고 기록한다. 실패와 재시작에도 메시지가 남는다.
-- 아웃박스는 적어도 한 번 전달한다. 이벤트 ID를 붙이고 받는 쪽에서 중복을 걸러야 결과가 한 번만 반영된다.
-{: .summary}
 
 ## 참고
 

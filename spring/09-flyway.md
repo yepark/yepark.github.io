@@ -7,8 +7,8 @@ nav_order: 7
 permalink: /spring/flyway/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-23
-last_modified_date: 2026-12-23
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Boot, Flyway, SQL]
@@ -173,7 +173,7 @@ Migration checksum mismatch for migration version 1
 
 **체크섬**은 파일의 내용을 요약한 값이다. Flyway는 마이그레이션을 적용했을 때의 체크섬을 기록하고, 시작할 때 현재 파일의 체크섬과 비교한다. 실습을 마치면 V1을 원래 내용으로 되돌린다. 배포한 뒤 열의 길이를 바꿀 때는 다음 버전의 SQL 파일에 변경을 담는다.
 
-지금까지의 실행을 모으면 애플리케이션이 시작할 때 Flyway가 따르는 순서는 이렇다.
+세 번의 실행 결과는 한 가지 순서로 이어진다. Flyway는 아직 적용하지 않은 버전을 고르기 전에, 이미 적용한 파일의 체크섬부터 검사한다.
 
 1. **migrate 호출** Spring Boot가 시작 과정에서 Flyway의 `migrate()`를 호출한다
 2. **적용한 파일의 체크섬이 기록과 같은가?**
@@ -279,15 +279,6 @@ class RepairConfig {
     }
 }
 ```
-
-## 정리
-
-- Flyway는 `db/migration`의 `V버전__설명.sql`을 읽고 아직 적용하지 않은 버전만 실행한다.
-- 스키마 변경 이력은 SQL 파일과 데이터베이스의 `flyway_schema_history`에 남는다.
-- 이미 적용한 파일을 수정하면 체크섬 검증에 걸린다. 새 변경은 다음 번호에 추가한다.
-- 현재보다 낮은 번호가 늦게 오면 검증에 실패한다. `out-of-order`는 환경마다 실행 순서를 바꾸므로 독립된 변경에만 쓴다.
-- DDL을 트랜잭션으로 되돌리지 못하는 DB에서는 실패한 마이그레이션의 일부가 남는다. `repair`는 기록만 고치므로 남은 객체를 정리하거나 다시 실행해도 안전한 SQL로 바꾼다.
-{: .summary}
 
 스키마를 준비한 다음에는 데이터를 읽고 저장할 계층을 붙인다. [Spring Data JPA로 데이터 다루기]({{ '/spring/data-jpa/' | relative_url }})
 

@@ -7,8 +7,8 @@ nav_order: 10
 permalink: /spring/security/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Security, Authentication, Authorization]
@@ -153,7 +153,7 @@ HTTP/1.1 204
 - `kim`은 로그인에는 성공했지만 관리자가 아니라 삭제에서 403을 받았다.
 - 컨트롤러의 `Principal`로 로그인한 사용자 이름(`kim`)을 받았다.
 
-위 호출들이 갈린 지점을 요청 하나의 흐름으로 보면 이렇다.
+여섯 번의 호출은 주소, 인증, 권한 세 검사를 어디까지 통과했느냐로 결과가 갈렸다.
 
 1. **요청 도착** 컨트롤러에 닿기 전에 필터 체인을 차례로 지난다
 2. **`/api/public/**` 주소인가?**
@@ -234,16 +234,6 @@ class SecurityTest {
 ```
 
 보안 규칙은 "허용돼야 하는 경우"보다 **"막혀야 하는 경우"**를 꼭 테스트한다. 규칙 순서를 바꾸다 관리자 전용 주소가 열려도, 허용 케이스 테스트만으로는 알아챌 수 없다.
-
-## 정리
-
-- 인증은 "누구냐"(실패 시 401), 인가는 "해도 되냐"(실패 시 403)다.
-- Spring Security는 컨트롤러 앞의 필터 체인으로 동작하고, 규칙은 `SecurityFilterChain` 빈으로 정한다. 규칙은 좁은 것부터 쓴다.
-- 비밀번호는 `{bcrypt}` 같은 접두사가 붙은 해시로 저장한다.
-- `@PreAuthorize` 메서드 보안도 프록시 방식이라 같은 클래스 내부 호출에서는 동작하지 않는다.
-- 브라우저가 인증 정보를 자동으로 실어 보내는 서비스에서는 CSRF 방어를 켜 둔다.
-- 막혀야 하는 경우(401, 403)를 테스트한다.
-{: .summary}
 
 ## 실습 소스
 

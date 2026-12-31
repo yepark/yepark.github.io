@@ -7,8 +7,8 @@ nav_order: 12
 permalink: /spring/cacheable/
 date: 2026-12-02
 first_written: 2026-12-02
-last_modified_at: 2026-12-04
-last_modified_date: 2026-12-04
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Boot, Cache, Caffeine]
@@ -170,18 +170,6 @@ CACHE self invocation: two calls, store reads=2
 
 직접 `new BookService(store)`로 만든 객체도 Spring 프록시가 아니다. 테스트는 `@Autowired`로 받은 빈을 사용한다.
 
-지금까지의 테스트를 `title` 호출 하나의 흐름으로 모으면 이렇다.
-
-1. **호출** `books.title(1)`을 부른다
-2. **프록시를 거쳤나?**
-   - 아니오: `internalTitle` 같은 자기 호출이면 캐시 처리 없이 매번 `store.load`를 실행한다
-   - 예: 다음 단계로
-3. **`books` 캐시에 같은 키가 있나?**
-   - 예: 저장한 값을 반환한다. `store.load`는 실행하지 않는다
-   - 아니오: `store.load`로 원본을 읽고 그 결과를 저장한 뒤 반환한다
-4. **무효화** `rename`은 저장 후 `@CacheEvict`로 같은 키를 지운다. 원본만 직접 바꾸면 예전 값이 남는다
-{: .logic-flow data-title="@Cacheable 메서드 호출이 처리되는 흐름"}
-
 ## 만료는 시간을 기다리지 않고 검사한다
 
 테스트는 실제 캐시 설정에서 최대 크기가 1000이고 쓰기 후 만료가 60초인지 검사한다. 만료 동작 자체는 별도 Caffeine 캐시에 조절 가능한 시계를 넣어 확인한다.
@@ -257,10 +245,6 @@ BUILD SUCCESS
 쓰기 후 삭제와 조회가 경합하는 상황도 남는다. 조회가 예전 원본을 읽은 상태에서 쓰기와 캐시 삭제가 끝나고, 늦은 조회가 예전 값을 다시 캐시에 넣을 수 있다. 삭제 애너테이션 하나가 최신성의 모든 경쟁을 해결하지는 않는다. 데이터의 허용 stale 시간에 따라 버전이 포함된 키, 커밋 이후 무효화, 원본 변경 이벤트 등을 검토한다. 이 예제는 DB 커밋이나 여러 인스턴스의 경합을 재현하지 않는다.
 
 TTL은 마지막 안전장치로 사용할 수 있지만 변경 직후의 정확성을 약속하지 않는다. 강한 최신성이 필요한 값이라면 캐시를 사용하지 않는 경로를 포함해 원본 시스템의 일관성 요구부터 정해야 한다.
-
-## 정리
-
-`@Cacheable`은 같은 키의 반복 호출에서 원본 조회를 생략한다. Caffeine의 크기와 만료 정책은 보관 한계를 정한다. 원본 변경에는 `@CacheEvict`가 필요하고, 프록시를 거치지 않는 자기 호출에는 캐시가 적용되지 않는다.
 
 다음 편에서는 서버가 요청을 받을 준비가 됐는지 Actuator의 readiness와 liveness로 확인한다.
 

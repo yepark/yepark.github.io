@@ -7,8 +7,8 @@ nav_order: 11
 permalink: /spring/configuration-properties/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-23
-last_modified_date: 2026-12-23
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Boot, Configuration, Validation]
@@ -147,12 +147,6 @@ timeout-ms=2000, max-retries=5
 
 `prod` 파일에서 지정한 `timeout`만 바뀌고 `max-retries`의 기본값은 이어진다. 그다음 환경 변수가 파일의 값을 덮는다. 같은 키를 명령줄 인자로 주면 명령줄 값이 환경 변수보다 우선한다.
 
-1. **`application.yml`** `timeout: 500ms`, `max-retries: 2`
-2. **`application-prod.yml`** `timeout`만 `2s`로 바꾼다
-3. **환경 변수** `NOTES_MAXRETRIES=4`가 파일의 값을 덮는다
-4. **명령줄 인자** `--notes.max-retries=5`가 환경 변수보다 우선한다
-{: .flow}
-
 {: .tip }
 설정 키 `notes.max-retries`를 환경 변수 이름으로 바꿀 때 `.`은 `_`로 바꾸고 `-`는 지운다. 대문자로 쓰면 `NOTES_MAXRETRIES`가 된다.
 
@@ -173,15 +167,6 @@ Reason: 0 이상이어야 합니다
 ```
 
 단위를 적은 `500ms`나 `2s`를 쓰면 파일만 읽어도 시간의 단위를 알 수 있다. 값 자체에 추가 조건이 있다면 그 조건도 검증한다. 예를 들어 제한 시간을 0보다 크게 유지하려면 `@NotNull`에 양수 검사를 더한다.
-
-애플리케이션이 시작하며 설정을 받는 순서를 모으면 이렇다.
-
-1. **값 모으기** `notes` 접두어의 설정을 파일, 프로파일, 환경 변수, 명령줄에서 모은다
-2. **바인딩** `2s`는 `Duration`으로, YAML의 `max-retries`는 `maxRetries`로 연결한다
-3. **제약 조건을 지키나?** `@Validated`가 `@NotNull`, `@Min(0)`을 검사한다
-   - 예: 애플리케이션이 시작되고 `ApplicationRunner`가 값을 출력한다
-   - 아니오: 시작에 실패하고 `Property`, `Value`, `Reason`을 알려 준다
-{: .logic-flow data-title="NotesSettings가 시작 시점에 만들어지는 흐름"}
 
 ## 오류 없이 지나가는 설정 실수
 
@@ -241,14 +226,6 @@ record NotesSettings(
 오류에 `Origin`이 함께 나와서 잘못된 값이 명령줄에서 왔는지 파일에서 왔는지 바로 알 수 있다. 앞의 한국어 메시지와 달리 영어로 나온 것은 이 실행의 JVM 로케일이 영어였기 때문이다.
 
 `ignoreUnknownFields = false`는 오래된 키를 남겨 둔 채 배포하면 그 자체로 시작을 막는다. 키 이름을 바꿀 때는 새 키를 먼저 배포하고 옛 키를 지우는 순서로 옮긴다. [전체 예제](/assets/examples/spring/config-properties.zip)에는 이 엄격한 버전과 시험용 설정 파일이 들어 있다.
-
-## 정리
-
-- `@ConfigurationProperties`는 같은 접두어의 설정을 타입이 있는 객체로 묶는다.
-- 기본 파일에 공통값을 두고 프로파일 파일에는 환경에 따라 바뀌는 키를 둔다.
-- `@Validated`와 제약 조건으로 잘못된 설정을 애플리케이션 시작 시점에 찾는다.
-- 오타 키, 0초, 단위 없는 숫자, 빠진 `int` 값은 기본 설정에서 오류 없이 지나간다. `ignoreUnknownFields = false`, `@DurationMin`, `Integer`와 `@NotNull`로 막는다.
-{: .summary}
 
 다음 글에서는 설정 파일과 함께 배포하는 SQL을 이용해 데이터베이스 구조를 변경한다. [Flyway로 DB 변경 이력 관리하기]({{ '/spring/flyway/' | relative_url }})
 
