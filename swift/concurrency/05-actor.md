@@ -1,5 +1,5 @@
 ---
-title: "Actor 격리와 재진입"
+title: "Actor 격리와 재진입: await 경계에서 불변식이 깨지는 경우"
 parent: Concurrency
 grand_parent: Swift
 nav_order: 5
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Actor, Data-Race]
 ---
 
-# Actor 격리와 재진입
+# Actor 격리와 재진입: await 경계에서 불변식이 깨지는 경우
 {: .no_toc }
 
 {% include article-toc.md %}

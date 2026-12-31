@@ -1,5 +1,5 @@
 ---
-title: "MLX 개요와 실행 환경"
+title: "MLX 개요: Apple 실리콘에서 설치하고 동작 확인하기"
 description: "MLX의 계층 구조, 지연 실행, 통합 메모리, 함수 변환과 Apple 실리콘 환경의 재현 가능한 설치·검증 절차를 설명합니다."
 parent: MLX
 grand_parent: iOS
@@ -16,7 +16,7 @@ last_modified_date: 2026-12-31
 tags: [MLX, Python, Apple-Silicon]
 ---
 
-# MLX 개요와 실행 환경
+# MLX 개요: Apple 실리콘에서 설치하고 동작 확인하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/091b40b1-4aec-44ed-beba-644e78161e27" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

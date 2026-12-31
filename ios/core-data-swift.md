@@ -1,5 +1,5 @@
 ---
-title: "Core Data의 원리와 Swift·Objective-C 구현"
+title: "Core Data의 컨텍스트와 저장 흐름: Swift·Objective-C로 구현하기"
 description: "Core Data의 컨텍스트와 저장 흐름을 설명하고 Swift·Objective-C 구현, 관계, 백그라운드 작업, 병합과 마이그레이션을 함께 살펴봅니다."
 parent: "iOS"
 study_group: storage-network
@@ -16,7 +16,7 @@ last_modified_date: 2026-12-31
 tags: [iOS, Swift, Objective-C, Core-Data]
 ---
 
-# Core Data의 원리와 Swift·Objective-C 구현
+# Core Data의 컨텍스트와 저장 흐름: Swift·Objective-C로 구현하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/27fb5c77-4ba9-4ebc-9b0f-d075bd0b8e58" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 30분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

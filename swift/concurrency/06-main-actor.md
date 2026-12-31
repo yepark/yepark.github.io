@@ -1,5 +1,5 @@
 ---
-title: "MainActor와 UI 상태 관리"
+title: "MainActor와 UI 상태: 무거운 계산이 메인을 얼마나 막는지 재기"
 parent: Concurrency
 grand_parent: Swift
 nav_order: 6
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, MainActor, UI]
 ---
 
-# MainActor와 UI 상태 관리
+# MainActor와 UI 상태: 무거운 계산이 메인을 얼마나 막는지 재기
 {: .no_toc }
 
 {% include article-toc.md %}

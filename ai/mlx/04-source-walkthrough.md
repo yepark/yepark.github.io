@@ -1,5 +1,5 @@
 ---
-title: "MLX 실행 엔진 소스 분석"
+title: "MLX 실행 엔진 소스 따라가기: Python 바인딩에서 Metal 백엔드까지"
 description: "MLX 실제 소스를 따라 Python 바인딩, C++ array, 지연 계산 그래프, eval과 Metal 백엔드의 역할을 설명합니다."
 parent: MLX
 grand_parent: iOS
@@ -12,7 +12,7 @@ seo:
 last_modified_date: 2026-12-31
 ---
 
-# MLX 실행 엔진 소스 분석
+# MLX 실행 엔진 소스 따라가기: Python 바인딩에서 Metal 백엔드까지
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/ff397d41-d940-4236-8c7c-bc81d116d453" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

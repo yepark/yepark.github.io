@@ -1,5 +1,5 @@
 ---
-title: "TLS 인증서 검증과 피닝"
+title: "TLS 인증서 검증과 피닝: SPKI 피닝과 인증서 교체 위험"
 parent: "보안"
 study_group: certificates
 nav_order: 11
@@ -16,7 +16,7 @@ last_modified_date: 2026-12-01
 tags: [iOS, Swift, SSL, TLS, Pinning, URLSession]
 ---
 
-# TLS 인증서 검증과 피닝
+# TLS 인증서 검증과 피닝: SPKI 피닝과 인증서 교체 위험
 {: .no_toc }
 
 <!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->

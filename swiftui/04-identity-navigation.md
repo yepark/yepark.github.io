@@ -1,5 +1,5 @@
 ---
-title: "뷰의 정체성과 목록·화면 이동"
+title: "뷰의 정체성: .id와 if/else가 @State 수명을 바꾸는 방식"
 description: ".id와 if/else가 뷰 정체성과 @State 수명에 주는 영향, List·ForEach의 식별자, NavigationStack을 설명합니다."
 parent: SwiftUI
 study_group: foundations
@@ -14,7 +14,7 @@ seo:
 tags: [SwiftUI, iOS]
 ---
 
-# 뷰의 정체성과 목록·화면 이동
+# 뷰의 정체성: .id와 if/else가 @State 수명을 바꾸는 방식
 {: .no_toc }
 
 {% include article-toc.md %}

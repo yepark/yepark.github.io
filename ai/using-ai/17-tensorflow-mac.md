@@ -1,5 +1,5 @@
 ---
-title: "Mac에서 TensorFlow 실습"
+title: "TensorFlow 실습: 텐서 연산, GradientTape, Keras로 MNIST 분류하기"
 description: "Apple 실리콘 Mac에 TensorFlow를 설치하고, 텐서 연산, GradientTape 학습 루프, Keras로 MNIST 손글씨 분류 모델을 학습·평가·저장하는 과정을 실행 결과와 함께 따라갑니다."
 parent: AI
 study_group: foundations
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [AI, Machine-Learning, TensorFlow, Keras, Python, macOS]
 ---
 
-# Mac에서 TensorFlow 실습
+# TensorFlow 실습: 텐서 연산, GradientTape, Keras로 MNIST 분류하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/172671ab-600c-4611-ba00-b43790af2926" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 29분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

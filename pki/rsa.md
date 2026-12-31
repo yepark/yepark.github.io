@@ -1,5 +1,5 @@
 ---
-title: "RSA와 PKCS #1의 암호화·전자서명"
+title: "RSA와 PKCS #1: OAEP 190바이트 제한과 PSS 검증 실패 재현"
 parent: "보안"
 study_group: crypto
 nav_order: 5
@@ -17,7 +17,7 @@ last_modified_date: 2026-12-15
 tags: [PKI, RSA, OAEP, PSS, PKCS1]
 ---
 
-# RSA와 PKCS #1의 암호화·전자서명
+# RSA와 PKCS #1: OAEP 190바이트 제한과 PSS 검증 실패 재현
 {: .no_toc }
 
 <!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
