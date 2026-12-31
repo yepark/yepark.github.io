@@ -7,6 +7,7 @@
 ```bash
 python3 -m pip install -r requirements.txt
 python3 mlkem_demo.py
+python3 ek_check.py
 ```
 
 Python 3.13.18, cryptography 50.0.1(내장 OpenSSL 4.0.2)에서 확인했다.
@@ -20,6 +21,7 @@ Python 3.13.18, cryptography 50.0.1(내장 OpenSSL 4.0.2)에서 확인했다.
 5. 다른 개인 키로 역캡슐화할 때의 결과
 6. 공유 비밀을 HKDF로 AES-256-GCM 키로 바꿔 암복호화, 변조 시 InvalidTag
 7. 연산당 시간 (실행 환경마다 다르다)
+8. `ek_check.py`: 계수가 범위를 벗어난 캡슐화 키를 `from_public_bytes`가 거부하는지 (FIPS 203 7.2절 검사)
 
 키, 공유 비밀, 시간 값은 실행할 때마다 달라진다. 크기와 True/False 결과는 같아야 한다.
 예제는 임시 키만 만들고 파일에 아무것도 저장하지 않는다.
