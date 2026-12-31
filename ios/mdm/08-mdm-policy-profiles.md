@@ -599,6 +599,7 @@ bad = {
 | `maxGracePeriod` | `MaximumGracePeriodInMinutes` |
 | `pinHistory` | `PasscodeReuseLimit` |
 | `requireAlphanumeric` | `RequireAlphanumericPasscode` (iOS 16.2+) |
+| `minComplexChars` | `MinimumComplexCharacters` (iOS 16.2+) |
 | `maxPINAgeInDays` | `MaximumPasscodeAgeInDays` (iOS 16.2+) |
 
 두 스키마의 설명을 비교하면 `allowSimple`의 "단순 암호"(반복·증가·감소 문자)와 `RequireComplexPasscode`의 "복잡한 암호"는 같은 조건을 반대로 표현한 것이다.
@@ -619,12 +620,88 @@ DDM 쪽의 큰 차이는 **합치는 규칙이 키마다 적혀 있다**는 점�
 오류: 없음
 ```
 
-`apply: combined`는 같은 종류의 선언이 여러 개면 합쳐서 적용한다는 뜻이다. 최소 길이는 큰 값(`number-max`), 실패 횟수와 잠금 시간은 작은 값(`number-min`), 불리언은 하나라도 `true`면 `true`(`boolean-or`)다. 결과적으로 이 키들은 더 엄격한 쪽으로 합쳐진다. 프로파일 방식에서는 이런 규칙을 찾지 못했던 것과 대비된다.
+`apply: combined`는 같은 종류의 선언이 여러 개면 합쳐서 적용한다는 뜻이다. 최소 길이는 큰 값(`number-max`), 실패 횟수와 잠금 시간은 작은 값(`number-min`), 불리언은 하나라도 `true`면 `true`(`boolean-or`)다. 대부분은 더 엄격한 쪽으로 합쳐진다. 다만 `PasscodeReuseLimit`은 예외다. 값이 클수록 더 많은 과거 암호를 막는데, 합칠 때는 작은 값을 고른다(아래 실험의 3번). 프로파일 방식에서는 이런 규칙 자체를 찾지 못했던 것과 대비된다.
 
 Apple의 방향은 스키마에 이렇게 나타나 있다.
 
 - 암호 정책 프로파일 페이로드 전체가 iOS 27.0에서 deprecated다.
 - 제한 키 중 Siri(`allowAssistant` 등)는 iOS 26.4에서 deprecated이고 DDM `siri.settings`를, 앱 허용·차단 목록(`allowListedAppBundleIDs`, `blockedAppBundleIDs`)은 iOS 27.0에서 deprecated이고 DDM `app.settings`를 쓰라고 적혀 있다.
+
+## 실험: 암호 정책을 DDM으로 옮길 때 달라지는 것
+
+위 대응표는 키 이름만 짝지은 것이다. 이름이 짝지어져도 범위, 기본값, 합치는 방식까지 같은지는 따로 봐야 한다. 그래서 두 스키마(`com.apple.mobiledevice.passwordpolicy`, `passcode.settings`)를 키마다 맞대는 스크립트를 만들어 돌렸다. 앞의 검사기(이 글의 `make_policy_profiles.py`, [1편의 등록 프로파일 검사기]({{ '/ios/mdm/enrollment/' | relative_url }}#실험-등록-프로파일을-apple-스키마로-검사하기))가 "한 프로파일이 스키마에 맞는가"를 본다면, 이 스크립트는 "두 방식이 같은 정책을 뜻하는가"를 본다.
+
+**만든 것.** `compare_passcode.py`가 하는 일은 넷이다.
+
+1. 키 짝 13개마다 범위(`range`), 기본값(`default`), DDM 쪽 iOS 도입 버전, `combinetype`을 나란히 찍고 다른 곳을 표시한다.
+2. 이 글의 `PASSCODE` 예제 값을 DDM 선언으로 옮기고, 원본에서 생략한 키가 두 방식에서 같은 뜻인지 확인한다. `maxGracePeriod`를 뺀 사본도 같은 방식으로 옮긴다.
+3. 합치는 규칙(`number-max`/`number-min`)이 고르는 값이 정말 더 엄격한 값인지 비교한다.
+4. 서로 다른 팀이 보낸 선언 두 개를 `combinetype`대로 합쳐 결과를 계산한다.
+
+키 짝과 "어느 쪽 값이 더 엄격한가"는 스키마에 없는 정보라, 각 키의 설명문(`content`)을 읽고 코드에 적었다. 판단의 근거가 되는 설명문은 결과에 같이 찍었다.
+
+**실행 환경.** 2026-12-31, Linux, Python 3.13.18, PyYAML 6.0.3. 스키마는 `apple/device-management`의 `release` 브랜치를 같은 날 받은 사본이고, 파일별 SHA-256은 예제의 `schema/SOURCE.txt`에 적었다. 기기에는 설치하지 않았다. 4번의 합친 결과도 기기가 계산한 값이 아니라 스키마의 `combinetype` 이름대로 계산한 값이다.
+
+```text
+$ python3 compare_passcode.py
+Python 3.13.18, PyYAML 6.0.3
+프로파일 페이로드 iOS: 4.0~, deprecated 27.0; DDM 선언 iOS 15.0~, apply=combined
+
+== 1. 키 짝과 스키마 값 (iOS)
+프로파일 키                       DDM 키                        범위            기본값               DDM iOS combine
+forcePIN                     RequirePasscode              -             False             -       boolean-or
+allowSimple                  RequireComplexPasscode       -             True(반대)|False    -       boolean-or
+requireAlphanumeric          RequireAlphanumericPasscode  -             False             16.2    boolean-or
+minLength                    MinimumLength                0~16          0                 -       number-max
+minComplexChars              MinimumComplexCharacters     0~4           0                 16.2    number-max
+maxFailedAttempts            MaximumFailedAttempts        2~11          11                -       number-min
+maxInactivity                MaximumInactivityInMinutes   0~15          없음                -       number-min
+maxGracePeriod               MaximumGracePeriodInMinutes  -             0|없음              -       number-min
+maxPINAgeInDays              MaximumPasscodeAgeInDays     1~730|0~730   없음                16.2    number-min
+pinHistory                   PasscodeReuseLimit           1~50          없음                -       number-min
+minutesUntilFailedLoginReset FailedAttemptsResetInMinutes -             없음                n/a     number-min
+changeAtNextAuth             ChangeAtNextAuth             -             False             n/a     boolean-or
+customRegex                  CustomRegex                  -             없음                n/a     -
+짝 없는 키: 프로파일 없음, DDM 없음
+iOS에서 introduced: n/a (macOS 전용): ['minutesUntilFailedLoginReset', 'changeAtNextAuth', 'customRegex']
+차이:
+  기본값이 다름: maxGracePeriod 0, MaximumGracePeriodInMinutes 없음
+  범위가 다름: maxPINAgeInDays 1~730, MaximumPasscodeAgeInDays 0~730
+
+== 2. 프로파일 -> DDM 변환: 글의 예제 그대로
+  DDM Payload: {'RequirePasscode': True, 'RequireComplexPasscode': True, 'MinimumLength': 6, 'MaximumFailedAttempts': 10, 'MaximumInactivityInMinutes': 5, 'MaximumGracePeriodInMinutes': 1, 'PasscodeReuseLimit': 3}
+
+== 2. 프로파일 -> DDM 변환: maxGracePeriod를 뺀 사본
+  DDM Payload: {'RequirePasscode': True, 'RequireComplexPasscode': True, 'MinimumLength': 6, 'MaximumFailedAttempts': 10, 'MaximumInactivityInMinutes': 5, 'PasscodeReuseLimit': 3}
+  주의: maxGracePeriod 생략 = 프로파일 기본값 0. MaximumGracePeriodInMinutes 생략 = 스키마 기본값 없음
+        MaximumGracePeriodInMinutes 설명문: In the absence of this key, the user can select any period
+
+== 3. combinetype이 고르는 값과 '더 엄격한 값' 비교 (iOS 키)
+  MinimumLength               number-max  -> 큰 값, 엄격한 쪽 큰 값: 같음
+  MinimumComplexCharacters    number-max  -> 큰 값, 엄격한 쪽 큰 값: 같음
+  PasscodeReuseLimit          number-min  -> 작은 값, 엄격한 쪽 큰 값: 반대
+    설명문: The number of historical passcode entries the system checks when validating a new passcode. The device refuses a new passcode if it matches a previously used passcode within the specified passcode history range. In the absence of this key, the system performs no historical check.
+  MaximumFailedAttempts       number-min  -> 작은 값, 엄격한 쪽 작은 값: 같음
+  MaximumInactivityInMinutes  number-min  -> 작은 값, 엄격한 쪽 작은 값: 같음
+  MaximumGracePeriodInMinutes number-min  -> 작은 값, 엄격한 쪽 작은 값: 같음
+  MaximumPasscodeAgeInDays    number-min  -> 작은 값, 엄격한 쪽 작은 값: 같음
+
+== 4. 선언 두 개가 합쳐질 때 (combinetype대로 계산)
+  A: {'RequirePasscode': True, 'RequireComplexPasscode': True, 'MinimumLength': 6, 'MaximumFailedAttempts': 10, 'MaximumInactivityInMinutes': 5, 'MaximumGracePeriodInMinutes': 1, 'PasscodeReuseLimit': 3}
+  B: {'RequirePasscode': True, 'MinimumLength': 8, 'MaximumFailedAttempts': 6, 'MaximumInactivityInMinutes': 10, 'PasscodeReuseLimit': 5}
+  결과: {'RequirePasscode': True, 'RequireComplexPasscode': True, 'MinimumLength': 8, 'MaximumFailedAttempts': 6, 'MaximumInactivityInMinutes': 5, 'MaximumGracePeriodInMinutes': 1, 'PasscodeReuseLimit': 3}
+```
+
+결과에서 읽을 수 있는 것은 이렇다.
+
+- **생략하면 뜻이 바뀌는 키가 있다.** `maxGracePeriod`는 프로파일 스키마의 기본값이 0(유예 없음, 바로 암호 요구)이다. 짝인 `MaximumGracePeriodInMinutes`는 기본값이 없고, 설명문은 "이 키가 없으면 사용자가 아무 기간이나 고를 수 있다"고 적는다. 프로파일에 `maxGracePeriod`를 적지 않고 기본값 0에 기대던 정책을, 적힌 키만 옮기는 식으로 DDM으로 바꾸면 스키마 기준으로는 제한이 사라진다. 옮길 때는 생략한 키도 프로파일 기본값을 명시해야 한다. 이 글의 예제는 `maxGracePeriod: 1`을 적어 두어서 해당하지 않았다.
+- **`PasscodeReuseLimit`은 느슨한 쪽으로 합쳐진다.** 설명문에 따르면 이 값은 "새 암호를 검사할 때 확인하는 과거 암호 개수"다. 클수록 엄격하다. 그런데 `combinetype`은 `number-min`이라 작은 값을 고른다. 4번에서 A(3개)와 B(5개)를 합치자 결과는 3이었다. B 팀은 최근 5개 재사용을 막으려 했지만 실제로는 3개만 막히는 셈이다(스키마대로라면). 나머지 키(최소 길이, 실패 횟수, 자동 잠금, 유예, 암호 만료)는 합칠 때 더 엄격한 값을 고른다. 앞 절의 "더 엄격한 쪽으로 합쳐진다"는 문장은 이 결과에 맞춰 고쳤다.
+- **대응표에 하나가 빠져 있었다.** `minComplexChars`(숫자·영문자가 아닌 문자의 최소 개수)는 DDM의 `MinimumComplexCharacters`와 범위(0~4)·기본값(0)이 같고, DDM 쪽은 iOS 16.2부터다. 위 대응표에 추가했다. 반대로 `minutesUntilFailedLoginReset`, `changeAtNextAuth`, `customRegex`와 그 DDM 짝은 iOS에서 `introduced: n/a`, 즉 macOS 전용이다.
+- **범위가 한 군데 다르다.** `maxPINAgeInDays`는 1~730, `MaximumPasscodeAgeInDays`는 0~730이다. 0이 무엇을 뜻하는지는 두 스키마 어디에도 적혀 있지 않다. DDM에서만 허용되는 값이므로 프로파일과 DDM을 함께 쓰는 동안에는 0을 피하는 편이 안전하다.
+
+이 실험이 보여 주지 않는 것도 있다. 실제 기기에 선언을 보내 합쳐진 값을 확인하지 않았고, 같은 기기에 암호 정책 프로파일과 DDM 선언이 함께 있을 때 어느 쪽이 이기는지도 다루지 않았다. 사용자 등록에서 강제되는 값(앞의 `UE=ignored` 설명)도 계산에 넣지 않았다. `PasscodeReuseLimit`이 `number-min`인 것이 의도인지 스키마의 실수인지는 이 실험으로 알 수 없다.
+
+예제 전체는 [mdm-passcode-ddm.zip]({{ '/assets/examples/ios/mdm-passcode-ddm.zip' | relative_url }})으로 받을 수 있다. 파일별로는 [compare_passcode.py]({{ '/assets/examples/ios/mdm-passcode-ddm/compare_passcode.py' | relative_url }}), [README.md]({{ '/assets/examples/ios/mdm-passcode-ddm/README.md' | relative_url }}), 전체 출력 [out.txt]({{ '/assets/examples/ios/mdm-passcode-ddm/out.txt' | relative_url }}), 스키마 출처 [schema/SOURCE.txt]({{ '/assets/examples/ios/mdm-passcode-ddm/schema/SOURCE.txt' | relative_url }})다.
 
 ## 실무에서는
 

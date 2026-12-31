@@ -1,0 +1,46 @@
+Spring Framework 7.1.0, Spring Boot 4.2.0, Java 21.0.13.1
+
+== 1. 생성자 주입 순환
+-- AnnotationConfigApplicationContext
+   UnsatisfiedDependencyException -> 원인 BeanCurrentlyInCreationException
+   Error creating bean with name 'experiments.CtorA': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?
+
+== 2. 필드 주입 순환
+-- AnnotationConfigApplicationContext
+   시작됨: 7개 빈 정의
+-- SpringApplication (Boot 기본값)
+[log] 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+The dependencies of some of the beans in the application context form a cycle:
+
+┌─────┐
+|  experiments.FieldA (field com.example.ioc.Experiments$FieldB com.example.ioc.Experiments$FieldA.b)
+↑     ↓
+|  experiments.FieldB (field com.example.ioc.Experiments$FieldA com.example.ioc.Experiments$FieldB.a)
+└─────┘
+
+
+Action:
+
+Relying upon circular references is discouraged and they are prohibited by default. Update your application to remove the dependency cycle between beans. As a last resort, it may be possible to break the cycle automatically by setting spring.main.allow-circular-references to true.
+
+   UnsatisfiedDependencyException -> 원인 BeanCurrentlyInCreationException
+-- SpringApplication + spring.main.allow-circular-references=true
+   시작됨
+
+== 3. 싱글턴에 prototype 빈 주입
+   필드로 받은 cart: 1, 1, 1
+   ObjectProvider:   2, 3, 4
+   getBean(Cart):    5, 6
+
+== 4. MessageSender 빈 2개, @Primary·@Qualifier 없음
+   매개변수 이름 smsSender -> sms
+-- 매개변수 이름 sender
+   UnsatisfiedDependencyException -> 원인 NoUniqueBeanDefinitionException
+   No qualifying bean of type 'com.example.ioc.Experiments$MessageSender' available: expected single matching bean but found 2: emailSender,smsSender
