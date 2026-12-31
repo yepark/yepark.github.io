@@ -1,0 +1,45 @@
+# 학습용 CA 설정: openssl ca 가 발급·폐기 기록을 index.txt 에 남긴다
+[ca]
+default_ca = study_ca
+
+[study_ca]
+dir              = .
+database         = index.txt
+new_certs_dir    = newcerts
+certificate      = ca.crt
+private_key      = ca.key
+serial           = serial
+crlnumber        = crlnumber
+default_md       = sha256
+default_days     = 30
+default_crl_days = 7
+policy           = any_cn
+unique_subject   = no
+copy_extensions  = none
+
+[any_cn]
+commonName = supplied
+
+[ca_ext]
+basicConstraints     = critical, CA:TRUE
+keyUsage             = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+
+[leaf]
+basicConstraints       = CA:FALSE
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = serverAuth
+authorityKeyIdentifier = keyid
+authorityInfoAccess    = OCSP;URI:http://127.0.0.1:8899
+crlDistributionPoints  = URI:http://127.0.0.1:8898/ca.crl
+
+[ocsp_signer]
+basicConstraints       = CA:FALSE
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = OCSPSigning
+authorityKeyIdentifier = keyid
+
+[no_eku_signer]
+basicConstraints       = CA:FALSE
+keyUsage               = critical, digitalSignature
+authorityKeyIdentifier = keyid
