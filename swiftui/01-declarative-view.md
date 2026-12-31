@@ -1,5 +1,5 @@
 ---
-title: "선언형 UI와 View"
+title: "선언형 UI와 View: 상태가 화면이 되는 순서와 수정자"
 description: "상태가 화면이 되는 순서, View와 some View·ViewBuilder, 버튼·입력 필드·토글, 수정자가 뷰를 감싸는 방식을 설명합니다."
 parent: SwiftUI
 study_group: foundations
@@ -7,14 +7,14 @@ nav_order: 1
 permalink: /swiftui/declarative-view/
 date: 2026-11-26
 first_written: 2026-11-26
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, iOS]
 ---
 
-# 선언형 UI와 View
+# 선언형 UI와 View: 상태가 화면이 되는 순서와 수정자
 {: .no_toc }
 
 {% include article-toc.md %}
@@ -183,5 +183,5 @@ macOS에서 `ImageRenderer`로 그린 결과다. 회색 선은 뷰의 최종 크
 
 ## 이어서 읽기
 
-- 다음 글: [SwiftUI 레이아웃]({{ '/swiftui/layout/' | relative_url }})
+- 다음 글: [상태와 데이터 흐름]({{ '/swiftui/state/' | relative_url }})
 - [SwiftUI 연재 목차]({{ '/swiftui/' | relative_url }})

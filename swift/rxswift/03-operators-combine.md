@@ -1,5 +1,5 @@
 ---
-title: "Operator — 결합"
+title: "RxSwift 결합 연산자: merge, combineLatest, zip의 완료와 에러 규칙"
 description: "merge, combineLatest, zip, withLatestFrom, startWith, concat으로 여러 Observable을 하나의 흐름으로 합치는 방법과 완료·에러 규칙을 마블 다이어그램과 실행 결과로 설명합니다."
 parent: RxSwift
 grand_parent: Swift
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [Swift, RxSwift, Operator, merge, combineLatest, zip]
 ---
 
-# Operator — 결합
+# RxSwift 결합 연산자: merge, combineLatest, zip의 완료와 에러 규칙
 {: .no_toc }
 
 {% include article-toc.md %}

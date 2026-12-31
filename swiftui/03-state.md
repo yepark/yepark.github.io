@@ -1,5 +1,5 @@
 ---
-title: "상태와 데이터 흐름"
+title: "SwiftUI 상태와 데이터 흐름: @State, @Binding, @Observable의 소유권"
 description: "@State, @Binding, @Observable, ObservableObject, @StateObject와 @ObservedObject, @Bindable과 @Environment로 값의 소유권과 전달을 설명합니다."
 parent: SwiftUI
 study_group: foundations
@@ -14,7 +14,7 @@ seo:
 tags: [SwiftUI, iOS]
 ---
 
-# 상태와 데이터 흐름
+# SwiftUI 상태와 데이터 흐름: @State, @Binding, @Observable의 소유권
 {: .no_toc }
 
 {% include article-toc.md %}
@@ -364,6 +364,6 @@ error: 'task(priority:_:)' is only available in iOS 15.0 or newer
 
 ## 이어서 읽기
 
-- 이전 글: [SwiftUI 레이아웃]({{ '/swiftui/layout/' | relative_url }})
+- 이전 글: [선언형 UI와 View]({{ '/swiftui/declarative-view/' | relative_url }})
 - 다음 글: [뷰의 정체성과 목록·화면 이동]({{ '/swiftui/identity-navigation/' | relative_url }})
 - [SwiftUI 연재 목차]({{ '/swiftui/' | relative_url }})

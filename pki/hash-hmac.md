@@ -1,5 +1,5 @@
 ---
-title: "해시 함수와 HMAC"
+title: "해시 함수와 HMAC: 해시만으로는 변조를 막을 수 없는 이유"
 description: "암호학적 해시 함수의 성질(고정 길이, 일방향, 충돌 저항)과 SHA-2·SHA-3, 해시만으로 변조를 막을 수 없는 이유, 비밀 키로 무결성과 출처를 확인하는 HMAC, 시간이 일정한 비교, 키 없이 hash(key + message)를 위조하는 길이 확장 공격을 Python 실행 결과로 설명합니다."
 parent: "보안"
 study_group: crypto
@@ -14,7 +14,7 @@ seo:
 tags: [PKI, Hash, SHA-256, HMAC]
 ---
 
-# 해시 함수와 HMAC
+# 해시 함수와 HMAC: 해시만으로는 변조를 막을 수 없는 이유
 {: .no_toc }
 
 <!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->

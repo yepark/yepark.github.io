@@ -1,5 +1,5 @@
 ---
-title: "대칭 암호와 AES-GCM"
+title: "대칭 암호와 AES-GCM: nonce를 재사용하면 평문이 드러나는 이유"
 description: "대칭 키 암호와 AES, 블록 암호 운용 모드를 설명하고, 암호화와 변조 검사를 함께 하는 인증 암호 AES-GCM의 키·nonce·부가 데이터·인증 태그를 Python으로 확인합니다. nonce를 재사용하면 평문이 드러나는 것도 직접 재현합니다."
 parent: "보안"
 study_group: crypto
@@ -14,7 +14,7 @@ seo:
 tags: [PKI, AES, GCM, AEAD, Symmetric]
 ---
 
-# 대칭 암호와 AES-GCM
+# 대칭 암호와 AES-GCM: nonce를 재사용하면 평문이 드러나는 이유
 {: .no_toc }
 
 <!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
@@ -130,7 +130,7 @@ nonce를 안전하게 만드는 방법은 둘이다.
 ## 실무 원칙
 
 - 새로 만든다면 AES-256-GCM이나 ChaCha20-Poly1305를 쓴다. ECB는 쓰지 않고, CBC는 레거시 호환에만 쓴다.
-- 키는 CSPRNG로 만들고([PKCS #14]({{ '/pki/pkcs13-15/' | relative_url }})), 비밀번호에서 만들 때는 KDF를 거친다([PKCS #5]({{ '/pki/pkcs8/#pbes2' | relative_url }})).
+- 키는 CSPRNG로 만들고, 비밀번호에서 만들 때는 KDF를 거친다([PKCS #5]({{ '/pki/pkcs8/#pbes2' | relative_url }})).
 - nonce는 절대 재사용하지 않는다.
 - 저장 형식에 `버전 | 키 ID | nonce | 암호문 | 태그`를 함께 남겨 키 교체에 대비한다.
 - iOS에서는 CryptoKit의 `AES.GCM.seal(_:using:)`이나 `ChaChaPoly`를 쓴다. 앱이 만든 대칭 키를 다시 사용해야 한다면 [Keychain]({{ '/ios/keychain/' | relative_url }})에 저장한다.

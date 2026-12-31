@@ -1,20 +1,20 @@
 ---
-title: "MVVM + RxSwift"
+title: "MVVM + RxSwift: 검색 뷰모델을 RxTest로 검증하기"
 description: "RxSwift로 검색 뷰모델을 만들고 Single·Driver·Signal로 요청과 화면을 연결합니다. RxTest로 중복 요청, 로딩, 실패 후 다음 검색을 확인합니다."
 parent: RxSwift
 grand_parent: Swift
 nav_order: 7
 permalink: /swift/rxswift/mvvm/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [Swift, RxSwift, MVVM, Architecture, iOS]
 ---
 
-# MVVM + RxSwift
+# MVVM + RxSwift: 검색 뷰모델을 RxTest로 검증하기
 {: .no_toc }
 
 {% include article-toc.md %}

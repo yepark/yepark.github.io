@@ -110,7 +110,7 @@ print(e === f)   // false: 값은 같아도 서로 다른 객체
 print(e === e)   // true
 ```
 
-클래스 인스턴스의 수명은 ARC가 관리한다. [참조 순환]({{ '/swift/swift-closure/' | relative_url }})이 생기면 객체가 해제되지 않을 수 있다. 여러 작업에서 같은 객체를 동시에 고치면 [데이터 경쟁]({{ '/swift/concurrency/actor/' | relative_url }})도 생길 수 있다.
+클래스 인스턴스의 수명은 ARC가 관리한다. [참조 순환]({{ '/swift/arc-retain-cycle/' | relative_url }})이 생기면 객체가 해제되지 않을 수 있다. 여러 작업에서 같은 객체를 동시에 고치면 [데이터 경쟁]({{ '/swift/concurrency/actor/' | relative_url }})도 생길 수 있다.
 
 구조체를 복사해도 안에 저장된 클래스 참조는 같은 객체를 가리킨다. 두 구조체가 안에 든 객체를 함께 수정할 수 있으므로 [Sendable]({{ '/swift/concurrency/sendable-swift-6/' | relative_url }}) 여부도 저장 프로퍼티까지 확인한다. 구조체와 클래스는 값을 전달하는 의미로 구분한다. 컴파일러가 값을 스택이나 힙 중 어디에 놓을지는 이 구분만으로 정해지지 않는다.
 

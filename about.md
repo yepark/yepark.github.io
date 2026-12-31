@@ -4,15 +4,15 @@ nav_order: 99
 permalink: /about/
 adsense_exclude: true
 description: "옙개발을 운영하는 iOS 개발자 yepark(yep) 소개입니다. yepark iOS 기술 블로그에서 다루는 주제와 실행 예제를 정리했습니다. Swift·SwiftUI·AI·Spring·보안을 공부합니다."
-last_modified_at: 2026-12-19
-last_modified_date: 2026-12-19
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 ---
 
 # 소개
 
 안녕하세요. **iOS 개발자 yep**입니다. GitHub에서는 **yepark**라는 이름을 사용합니다.
 
-이곳은 개발하면서 배우고 경험한 기술을 기록하는 개인 기술 블로그 **옙개발**(yepark.github.io)입니다.
+이곳은 개발하면서 공부한 기술을 직접 실행해 확인하고 기록하는 개인 기술 블로그 **옙개발**(yepark.github.io)입니다.
 
 앱을 만들 때 선택해야 하는 API와 데이터 흐름, 실패했을 때 확인할 조건을 기록합니다. 예제에서 실행한 환경과 확인하지 않은 범위도 함께 적습니다.
 
@@ -38,6 +38,12 @@ Swift와 Objective-C를 기반으로 iOS 애플리케이션을 개발하며, 앱
 - [SwiftUI 시트에서 초안 편집하기](/swiftui/sheet-draft/): 편집 중인 값과 저장된 값을 나누고 취소·저장 동작을 확인합니다.
 - [Spring의 요청 검증과 오류 응답](/spring/api-validation-errors/): 정상 생성과 잘못된 입력의 응답을 테스트하고 실행 JAR에 HTTP 요청을 보냅니다.
 - [BPE 토크나이저 직접 만들기](/ai/using-ai/bpe/): 표준 라이브러리만으로 병합 규칙을 만들고 한글 바이트를 원문으로 복원합니다.
+
+## 글을 만드는 방식
+
+- 예제를 실행한 환경을 글마다 적습니다. Mac에서 실행한 글(macOS 15.6과 Xcode 16.2, 또는 macOS 27.2.1과 Xcode 27.2)과 Linux 컨테이너에서 실행한 글이 있어, 같은 시기의 글이라도 환경이 다를 수 있습니다.
+- 출력은 실제로 실행한 결과만 싣고, 실행하지 않은 코드는 "실행하지 않음"으로 표시합니다.
+- 내려받을 수 있는 예제가 있는 글에는 소스 링크를 붙이고, 고친 글은 수정일을 바꿉니다.
 
 ## 읽을 때 확인할 것
 

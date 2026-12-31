@@ -1,5 +1,5 @@
 ---
-title: "Spring Security 기초"
+title: "Spring Security 기초: 필터 체인, 401과 403, CSRF 설정"
 description: "인증과 인가의 차이, Spring Security의 필터 체인 구조, SecurityFilterChain 설정, 비밀번호 저장(BCrypt), 401과 403, @PreAuthorize 메서드 보안, CSRF와 세션 정책을 작은 예제와 실제 curl 응답·테스트로 설명합니다."
 parent: Spring
 study_group: contract
@@ -14,7 +14,7 @@ seo:
 tags: [Spring, Spring-Security, Authentication, Authorization]
 ---
 
-# Spring Security 기초
+# Spring Security 기초: 필터 체인, 401과 403, CSRF 설정
 {: .no_toc }
 
 <!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->

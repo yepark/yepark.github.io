@@ -1,5 +1,5 @@
 ---
-title: "Spring Boot 시작하기"
+title: "Spring Boot 시작하기: 자동 구성, 프로파일, 실행 jar와 Actuator"
 description: "Spring Boot 프로젝트의 구조와 스타터, 자동 구성이 하는 일, application.yml 설정과 프로파일, 실행 가능한 jar와 Actuator 상태 확인을 Spring Boot 4.2.0 예제를 실제로 실행한 결과로 설명합니다."
 parent: Spring
 study_group: foundation
@@ -14,7 +14,7 @@ seo:
 tags: [Spring, Spring-Boot, Auto-Configuration, Actuator]
 ---
 
-# Spring Boot 시작하기
+# Spring Boot 시작하기: 자동 구성, 프로파일, 실행 jar와 Actuator
 {: .no_toc }
 
 {% include article-toc.md %}

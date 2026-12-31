@@ -27,6 +27,11 @@ sponsor:
   github: ""
 
 defaults:
+  # 공유 미리보기 기본 이미지. 글에 image가 따로 있으면 그것을 쓴다.
+  - scope:
+      path: ""
+    values:
+      image: /assets/images/og-default.png
   # 네이버 소유 확인 파일은 사이트맵에서 뺀다. 파일 내용은 그대로 둔다.
   - scope:
       path: "naver28764db0fc00a7e783b7d8c38a09af67.html"
