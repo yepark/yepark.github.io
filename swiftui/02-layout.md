@@ -3,6 +3,7 @@ robots: noindex
 adsense_exclude: true
 sitemap: false
 nav_exclude: true
+search_exclude: true
 title: "SwiftUI 레이아웃"
 description: "VStack·HStack·ZStack, Spacer, frame, padding과 부모가 자식에게 크기를 제안하는 레이아웃 과정을 설명합니다."
 parent: SwiftUI
