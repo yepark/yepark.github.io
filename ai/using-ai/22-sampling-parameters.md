@@ -7,8 +7,8 @@ nav_order: 23
 permalink: /ai/using-ai/sampling-parameters/
 date: 2026-12-20
 first_written: 2026-12-20
-last_modified_at: 2026-12-20
-last_modified_date: 2026-12-20
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [AI, LLM, Sampling, top-p, Python]
@@ -217,14 +217,6 @@ OpenAI 문서는 빈도·존재 페널티가 "지금까지 뽑힌 토큰"에 적
 {: .compare}
 
 마지막 줄은 `test_greedy_ignores_temperature`가 확인한다. 온도는 점수를 같은 값으로 나눌 뿐이라 순서가 바뀌지 않는다.
-
-## 정리
-
-- 모델의 점수는 반복 페널티, 온도, top-k, top-p, min-p를 거쳐 잘린 뒤 뽑힌다. Hugging Face는 이 순서로 적용하고, 순서가 바뀌면 결과도 바뀐다.
-- top-k는 개수로, top-p는 누적 확률로, min-p는 1등 대비 비율로 자른다. top-p와 min-p는 분포 모양에 맞춰 남길 개수가 달라진다.
-- 높은 온도에서는 min-p가 1등이 뚜렷한 문맥을 지키는 데 유리할 수 있다.
-- 반복 페널티는 한 번 나온 토큰을 똑같이, 빈도 페널티는 나온 횟수만큼, 존재 페널티는 한 번만 깎는다. 따옴표·괄호처럼 필요한 반복도 깎이므로 구조화 출력에서는 끈다.
-{: .summary}
 
 ## 참고
 

@@ -5,14 +5,14 @@ parent: MLX
 grand_parent: iOS
 nav_order: 2
 permalink: /ai/mlx/array/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-15
 redirect_from:
   - /mlx/array/
 first_written: 2026-11-15
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [MLX, Python, Array]
 ---
 
@@ -122,8 +122,6 @@ stride는 각 축에서 한 칸 움직일 때 실제 데이터 위치가 얼마�
 ## broadcasting의 정확한 규칙
 
 broadcasting은 shape가 다른 입력의 원소를 일정한 규칙으로 대응시킨다. 오른쪽 축부터 비교하며 두 길이가 같거나 한쪽이 1이면 호환된다. 부족한 앞쪽 축은 길이 1처럼 취급한다.
-
-비교는 다음 순서로 진행된다.
 
 1. **축 맞추기** 부족한 앞쪽 축은 길이 1처럼 취급한다
 2. **오른쪽 축부터 비교** 두 입력에서 같은 위치의 축 길이를 나란히 놓는다

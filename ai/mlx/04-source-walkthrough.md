@@ -6,10 +6,10 @@ grand_parent: iOS
 nav_order: 4
 permalink: /ai/mlx/source-walkthrough/
 date: 2026-11-17
-last_modified_at: 2026-11-20
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-11-20
+last_modified_date: 2026-12-31
 ---
 
 # MLX 실행 엔진 소스 분석
@@ -63,7 +63,7 @@ print(c)
 
 MLX는 Apple 실리콘에서 출발했지만 분석한 트리에는 CUDA 백엔드도 있다. 따라서 ‘MLX 전체가 Metal만 지원한다’고 단정하면 현재 구조를 잘못 이해하게 된다. 이 글의 실행 경로는 Apple 실리콘의 Metal을 중심으로 좁혀 읽는다.
 
-아래에서 따라갈 다섯 단계를 먼저 보면 이렇다.
+아래 다섯 절에서 따라갈 단계를, 각 단계가 일어나는 소스 파일과 함께 먼저 이어 둔다.
 
 1. **Python 바인딩** `python/src/ops.cpp`가 Python의 `add`를 C++ 함수에 연결하고, `to_arrays`로 입력을 C++ 배열 표현으로 맞춘다
 2. **자료형과 모양 맞추기** `mlx/ops.cpp`의 add가 출력 자료형을 정하고 broadcasting으로 모양을 정렬한다

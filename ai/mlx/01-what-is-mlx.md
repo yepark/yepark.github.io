@@ -5,14 +5,14 @@ parent: MLX
 grand_parent: iOS
 nav_order: 1
 permalink: /ai/mlx/what-is-mlx/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-15
 redirect_from:
   - /mlx/what-is-mlx/
 first_written: 2026-11-15
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [MLX, Python, Apple-Silicon]
 ---
 
@@ -140,14 +140,6 @@ print(gradient.tolist())
 ```
 
 손실이 각 원소 제곱의 합이면 원소별 도함수는 `2w`다. 출력은 `[2.0, -4.0, 6.0]`이며, 재현 스크립트에서도 이 값을 검증한다. 실제 학습에서는 손실 정의, 파라미터 선택, 업데이트와 평가 경계가 추가된다.
-
-위 코드가 기울기를 구하는 흐름은 이렇다.
-
-1. **손실 정의** `loss(w)`는 각 원소 제곱의 합 `mx.sum(w * w)`
-2. **함수 변환** `mx.grad(loss)`가 기울기 함수를 만든다
-3. **도함수** 원소별 도함수는 `2w`
-4. **결과** `[1.0, -2.0, 3.0]`에서 `[2.0, -4.0, 6.0]`
-{: .flow}
 
 이 기울기로 무엇을 바꾸는지까지 이어 보려면 [MLX 자동 미분과 학습 루프]({{ '/ai/mlx/training-loop/' | relative_url }})를 읽자. `y = 2x + 1`의 계수를 0에서 출발해 찾으며 첫 손실 9와 첫 기울기 `[-8, -2]`를 직접 계산한다. 모델의 예측 함수, 학습 데이터와 수정할 파라미터를 분리해 설명한다.
 

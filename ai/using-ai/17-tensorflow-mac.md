@@ -5,12 +5,12 @@ parent: AI
 study_group: foundations
 nav_order: 4
 permalink: /ai/using-ai/tensorflow-mac/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-26
 first_written: 2026-11-26
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [AI, Machine-Learning, TensorFlow, Keras, Python, macOS]
 ---
 
@@ -21,7 +21,7 @@ tags: [AI, Machine-Learning, TensorFlow, Keras, Python, macOS]
 
 {% include article-toc.md %}
 
-[머신러닝 기초]({{ '/ai/using-ai/machine-learning/' | relative_url }})에서 학습은 "손실을 재고, 파라미터를 조금 바꾸고, 다시 재는" 반복이라고 했다. 이 글에서는 그 반복을 TensorFlow로 직접 실행한다. 순서는 다음과 같다.
+[머신러닝 기초]({{ '/ai/using-ai/machine-learning/' | relative_url }})에서 학습은 "손실을 재고, 파라미터를 조금 바꾸고, 다시 재는" 반복이라고 했다. 이 글에서는 그 반복을 설치부터 손글씨 숫자 분류까지 네 단계에 걸쳐 TensorFlow로 직접 실행한다.
 
 1. Mac에 TensorFlow 설치
 2. 텐서 다루기
@@ -150,16 +150,6 @@ step 200  loss=0.0027  w=2.008  b=1.005
 
 `GradientTape`는 블록 안에서 일어난 연산을 기록했다가, `tape.gradient`를 호출하면 손실을 각 파라미터로 미분한 값을 돌려준다. 옵티마이저는 그 기울기의 반대 방향으로 파라미터를 `learning_rate`만큼 움직인다.
 
-한 스텝이 따라가는 순서는 이렇다.
-
-1. **연산 기록** `GradientTape` 블록 안에서 `w * x + b`로 예측하고 평균제곱오차를 계산한다
-2. **기울기** `tape.gradient(loss, [w, b])`가 손실을 각 파라미터로 미분한 값을 돌려준다
-3. **갱신** `optimizer.apply_gradients`가 기울기의 반대 방향으로 파라미터를 `learning_rate`만큼 움직인다
-4. **200스텝을 채웠나?**
-   - 아니오: 1단계로 돌아간다
-   - 예: `w=2.008`, `b=1.005`, 손실 0.0027에서 끝난다
-{: .logic-flow data-title="GradientTape 학습 루프의 흐름"}
-
 손실이 0까지 떨어지지 않고 0.0027 근처에서 멈춘 것은 데이터에 넣은 잡음(표준편차 0.05, 분산 0.0025) 때문이다. 잡음은 모델이 설명할 수 없는 부분이다.
 
 `learning_rate`를 `1.5`로 바꿔 실행하면 50번째 스텝에서 손실이 10의 29제곱 수준으로 커지고, 200번째 스텝에서는 `nan`이 된다. 한 번에 너무 크게 움직여서 최솟값을 넘어가기 때문이다.
@@ -277,7 +267,7 @@ Epoch 5/5
 
 `EarlyStopping(patience=2)`는 검증 손실이 2 epoch 연속 나아지지 않으면 학습을 멈추고, `restore_best_weights=True`로 가장 좋았던 시점의 파라미터로 되돌린다. `epochs`를 20으로 늘려 실행해 보면 어느 시점에서 멈추는지 볼 수 있다.
 
-`fit`과 평가가 진행되는 순서는 이렇다.
+조기 종료가 끼어드는 자리는 매 epoch의 검증 직후다. `fit`과 테스트 평가까지 한 흐름으로 이으면 그 위치가 보인다.
 
 1. **epoch 학습** 검증용을 떼고 남은 54,000장을 64장씩 844스텝에 나눠 학습한다
 2. **검증** 떼어 둔 6천 장으로 `val_loss`와 `val_accuracy`를 잰다
