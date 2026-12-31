@@ -1,20 +1,20 @@
 ---
-title: "그래프 엔지니어링"
+title: "그래프 엔지니어링: LangGraph로 분기, 재시도, 승인 단계 설계하기"
 description: "AI 워크플로우를 그래프로 설계하는 법을 LangGraph 1.2.23 실행 결과로 설명합니다. 상태 계약, reducer, 조건 분기와 기본 경로, 반복 상한, fan-out과 합류, 체크포인트와 승인, 시간 여행, 재시도와 멱등성, 버전 변경, 테스트까지 다룹니다."
 parent: AI
 study_group: agent-runtime
 nav_order: 12
 permalink: /ai/using-ai/graph-engineering/
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-12-02
+last_modified_date: 2026-12-31
 tags: [AI, Agent, Graph-Engineering, LangGraph, LangChain]
 ---
 
-# 그래프 엔지니어링
+# 그래프 엔지니어링: LangGraph로 분기, 재시도, 승인 단계 설계하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/513e87f8-a2d3-47fe-a8b3-ce12ef594a7c/artifact/2b781192-7228-4466-b295-8ea0f41ef557" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

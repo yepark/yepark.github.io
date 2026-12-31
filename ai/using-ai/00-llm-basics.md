@@ -1,20 +1,20 @@
 ---
-title: "LLM 기초"
+title: "LLM 기초: 다음 토큰 예측으로 글이 만들어지는 원리"
 description: "LLM이 다음 토큰을 예측해 글을 만드는 원리를 토큰, 확률, 온도, 컨텍스트 창, 학습과 추론으로 나눠 설명하고, 순수 Python으로 다음 토큰 예측기를 직접 만들어 확인합니다."
 parent: AI
 study_group: foundations
 nav_order: 1
 permalink: /ai/using-ai/llm-basics/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [AI, LLM, Token, Python]
 ---
 
-# LLM 기초
+# LLM 기초: 다음 토큰 예측으로 글이 만들어지는 원리
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/09aad411-24ab-4062-a458-78d78bcdc98a" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

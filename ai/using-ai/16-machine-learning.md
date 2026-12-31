@@ -1,20 +1,20 @@
 ---
-title: "머신러닝 기초"
+title: "머신러닝 기초: 과적합, 데이터 누수, 정확도 함정을 숫자로 확인하기"
 description: "규칙을 직접 쓰는 대신 데이터에서 규칙을 찾는 머신러닝의 구성 요소, 학습 종류, 데이터 분할을 설명하고, 과적합·데이터 누수·치우친 클래스의 정확도 함정을 직접 실행한 숫자로 확인합니다."
 parent: AI
 study_group: foundations
 nav_order: 2
 permalink: /ai/using-ai/machine-learning/
-last_modified_at: 2026-12-17
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-26
 first_written: 2026-11-26
-last_modified_date: 2026-12-17
+last_modified_date: 2026-12-31
 tags: [AI, Machine-Learning, Python, NumPy]
 ---
 
-# 머신러닝 기초
+# 머신러닝 기초: 과적합, 데이터 누수, 정확도 함정을 숫자로 확인하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/7e6fbc43-c649-4ab1-bb9a-397c2ab0e7e1" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 18분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

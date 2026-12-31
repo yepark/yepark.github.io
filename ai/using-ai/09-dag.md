@@ -1,5 +1,5 @@
 ---
-title: "DAG"
+title: "DAG와 위상 정렬: 작업 의존성으로 실행 순서와 실패 전파 정하기"
 description: "방향 비순환 그래프의 노드와 의존성, 위상 정렬을 설명하고 Python TopologicalSorter로 실행 순서와 실패 전파를 확인합니다."
 parent: AI
 study_group: agent-runtime
@@ -7,14 +7,14 @@ nav_order: 13
 permalink: /ai/dag/
 date: 2026-11-17
 first_written: 2026-11-17
-last_modified_date: 2026-11-27
-last_modified_at: 2026-11-27
+last_modified_date: 2026-12-31
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 tags: [DAG, Graph, Python]
 ---
 
-# DAG
+# DAG와 위상 정렬: 작업 의존성으로 실행 순서와 실패 전파 정하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/d2c7fd27-a0bd-4af5-9253-43982bea1f08" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 18분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

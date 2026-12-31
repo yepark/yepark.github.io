@@ -1,20 +1,20 @@
 ---
-title: "컨텍스트 엔지니어링"
+title: "컨텍스트 엔지니어링: 모델에 넣는 문서를 토큰 예산으로 고르고 배치하기"
 description: "모델 호출 한 번에 들어가는 시스템 프롬프트·도구·기록·문서를 토큰 예산으로 보고, 선택·압축·격리·배치·캐싱·신뢰 경계를 공식 문서와 로컬 모델 실험으로 설명합니다."
 parent: AI
 study_group: input-retrieval
 nav_order: 7
 permalink: /ai/using-ai/context-engineering/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [AI, Context-Engineering, Agent, Prompt-Caching, RAG]
 ---
 
-# 컨텍스트 엔지니어링
+# 컨텍스트 엔지니어링: 모델에 넣는 문서를 토큰 예산으로 고르고 배치하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/513e87f8-a2d3-47fe-a8b3-ce12ef594a7c/artifact/dad9715f-4dda-4b84-85fe-a190195e39d5" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

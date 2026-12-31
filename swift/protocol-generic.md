@@ -1,5 +1,5 @@
 ---
-title: "프로토콜과 제네릭"
+title: "Swift 프로토콜과 제네릭: 기본 구현, some과 any, associatedtype"
 description: "Swift의 프로토콜로 타입이 지켜야 할 약속을 정하고, 프로토콜 확장으로 기본 구현을 주며, 제네릭과 제약으로 여러 타입에 쓰는 코드를 만드는 방법을 설명합니다. some과 any의 차이, associatedtype까지 예제로 정리합니다."
 parent: Swift
 study_group: language
@@ -7,14 +7,14 @@ nav_order: 5
 permalink: /swift/protocol-generic/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Swift, Protocol, Generic, some, any]
 ---
 
-# 프로토콜과 제네릭
+# Swift 프로토콜과 제네릭: 기본 구현, some과 any, associatedtype
 {: .no_toc }
 
 {% include article-toc.md %}

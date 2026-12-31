@@ -1,5 +1,5 @@
 ---
-title: "A2UI와 SwiftUI"
+title: "A2UI와 SwiftUI: 에이전트가 보낸 화면 JSON을 앱 컴포넌트로 그리기"
 description: "AI 에이전트가 화면을 JSON 데이터로 보내고 앱이 자기 SwiftUI 컴포넌트로 그리는 A2UI 프로토콜을, 공식 Swift 렌더러로 직접 실행한 커피 주문 카드 예제로 설명합니다."
 parent: iOS
 study_group: screens
@@ -12,7 +12,7 @@ seo:
 last_modified_date: 2026-12-31
 ---
 
-# A2UI와 SwiftUI
+# A2UI와 SwiftUI: 에이전트가 보낸 화면 JSON을 앱 컴포넌트로 그리기
 {: .no_toc }
 
 {% include article-toc.md %}

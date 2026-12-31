@@ -1,20 +1,20 @@
 ---
-title: "하네스 엔지니어링"
+title: "하네스 엔지니어링: 도구 권한, 샌드박스, 검증 게이트로 에이전트 감싸기"
 description: "모델을 실제로 일하는 에이전트로 만드는 실행 시스템, 하네스를 도구 설계·권한·샌드박스·기록과 재생·예산·검증 게이트·보안까지 모델 없는 Python 실험으로 설명합니다."
 parent: AI
 study_group: verification
 nav_order: 16
 permalink: /ai/using-ai/harness-engineering/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [AI, Agent, Harness-Engineering, Claude-Code, MCP]
 ---
 
-# 하네스 엔지니어링
+# 하네스 엔지니어링: 도구 권한, 샌드박스, 검증 게이트로 에이전트 감싸기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/513e87f8-a2d3-47fe-a8b3-ce12ef594a7c/artifact/32e54836-916d-488b-bb71-6365849f08b8" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

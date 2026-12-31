@@ -1,18 +1,18 @@
 ---
-title: "LangChain"
+title: "LangChain 1.x 실습: 구조화 출력과 도구 호출을 로컬 모델로 확인하기"
 description: "LangChain 1.x의 메시지와 모델, Runnable과 LCEL, 구조화 출력, 도구 호출, 에이전트 상태를 가짜 모델과 실제 로컬 모델로 실행합니다."
 parent: AI
 study_group: agent-runtime
 nav_order: 14
 permalink: /ai/using-ai/langchain/
 date: 2026-11-17
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 ---
 
-# LangChain
+# LangChain 1.x 실습: 구조화 출력과 도구 호출을 로컬 모델로 확인하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/cb19edb8-e3ed-42b1-bfd1-1cac6762a3a5" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

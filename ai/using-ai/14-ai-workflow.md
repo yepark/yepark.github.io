@@ -1,20 +1,20 @@
 ---
-title: "워크플로우"
+title: "AI 개발 워크플로우: 기준 원본, ADR, 검증 루프로 AI 작업 묶기"
 description: "저장소 작업의 기준 원본인 SSOT를 정하고, ADR과 인수 기준, AI 구현, 검증 루프, 골든 게이트를 연결하는 방법을 Python CLI 실습으로 설명합니다."
 parent: AI
 study_group: verification
 nav_order: 20
 permalink: /ai/using-ai/ai-workflow/
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-31
 tags: [AI, Workflow, Agent, Python, ADR, SSOT]
 ---
 
-# 워크플로우
+# AI 개발 워크플로우: 기준 원본, ADR, 검증 루프로 AI 작업 묶기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/1782bbdf-17c9-49ca-a43c-137d9217eff2" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

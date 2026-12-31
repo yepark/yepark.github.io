@@ -1,5 +1,5 @@
 ---
-title: "트랜잭션과 @Transactional"
+title: "Spring @Transactional: 롤백 규칙과 같은 클래스 호출 함정"
 description: "트랜잭션이 필요한 이유와 Spring의 @Transactional이 프록시로 동작하는 방식, 롤백 규칙, readOnly, 전파를 설명하고, 같은 클래스 안에서 메서드를 호출하면 트랜잭션이 무시되는 함정을 실행 결과로 확인합니다."
 parent: Spring
 study_group: data
@@ -7,14 +7,14 @@ nav_order: 6
 permalink: /spring/transaction/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Transaction, AOP, Proxy]
 ---
 
-# 트랜잭션과 @Transactional
+# Spring @Transactional: 롤백 규칙과 같은 클래스 호출 함정
 {: .no_toc }
 
 {% include article-toc.md %}

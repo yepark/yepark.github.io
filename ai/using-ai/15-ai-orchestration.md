@@ -1,20 +1,20 @@
 ---
-title: "오케스트레이션"
+title: "AI 오케스트레이션: 여러 AI에게 일을 나누고 결과를 검증하기"
 description: "여러 AI에게 일을 나눠 맡기고 결과를 검증하는 법을 처음부터 설명합니다. 서브에이전트에 줄 작업 지시, 의존성, 통합 검증을 익히고 Python 실습으로 재시도와 취소를 확인합니다."
 parent: AI
 study_group: verification
 nav_order: 21
 permalink: /ai/using-ai/ai-orchestration/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [AI, Agent, Orchestration, Multi-Agent, Python]
 ---
 
-# 오케스트레이션
+# AI 오케스트레이션: 여러 AI에게 일을 나누고 결과를 검증하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/ae9d1c55-1557-4944-a1a1-edc2b315d121" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

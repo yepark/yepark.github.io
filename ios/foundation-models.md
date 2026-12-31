@@ -1,5 +1,5 @@
 ---
-title: "Foundation Models"
+title: "Foundation Models: iOS 온디바이스 모델로 메모 요약 기능 만들기"
 description: "Apple Foundation Models의 iOS 26 온디바이스 API와 iOS 27 확장을 구분하고, 세션·컨텍스트 예산·구조화 생성·Tool 호출·오류 복구를 메모 요약 사례로 설명합니다."
 parent: iOS
 study_group: apple-ai
@@ -17,7 +17,7 @@ related:
   - "/ai/using-ai/sampling-parameters/"
 ---
 
-# Foundation Models
+# Foundation Models: iOS 온디바이스 모델로 메모 요약 기능 만들기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/7b5d052b-6f48-4e27-b8b2-65ceb3a40de0/artifact/6f55d2ec-29ff-44f4-aa28-29c4eb2a37fd" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
