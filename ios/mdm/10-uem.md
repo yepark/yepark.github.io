@@ -17,6 +17,8 @@ tags: [MDM, UEM, EMM, MAM, Android-Enterprise, Windows-MDM, Intune]
 # UEM: 모든 기기를 한 곳에서 관리하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/2444cf56-3bd9-454c-810a-0a667bdb1224" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 20분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 어느 회사의 IT 담당자가 관리하는 기기를 세어 보자. 직원 iPhone 300대, 영업팀 Android 폰 150대, 사무실 Windows 노트북 400대, 디자인팀 Mac 80대, 교육실 Chromebook 40대. 이 연재에서 본 Apple MDM은 이 중 iPhone과 Mac만 맡는다. 나머지는 각자 다른 방식으로 관리된다.

@@ -19,6 +19,8 @@ redirect_from:
 # MAM: 기기 대신 앱과 업무 데이터 관리하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/0ffcc333-78d1-469c-998d-8d5b12f1944b" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 직원이 자기 iPhone으로 회사 메일을 보고 싶다고 하자. 회사는 메일 첨부 파일이 개인 클라우드나 개인 메신저로 새어 나가는 것을 막고 싶다. 하지만 직원은 회사가 자기 휴대폰 전체를 관리하는 것이 싫다. 사진, 개인 앱, 위치는 회사가 상관할 일이 아니다.

@@ -17,6 +17,8 @@ tags: [iOS, MDM, ABM, ASM, Apple-Business, Managed-Apple-Account]
 # ABM과 ASM: 기관의 Apple 관리 포털
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/ee178de4-99ef-4644-97a8-c6798957d171" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 회사가 iPad 200대를 샀다고 하자. 상자를 직원에게 나눠 주면, 직원이 전원을 켜는 순간 회사 MDM 서버에 자동으로 등록되어야 한다([1편]({{ '/ios/mdm/enrollment/' | relative_url }})의 ADE). 그런데 Apple은 "이 200대가 이 회사 것이고, 이 회사의 MDM 서버는 저것"이라는 사실을 어떻게 알까?
