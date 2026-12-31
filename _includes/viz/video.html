@@ -1,0 +1,32 @@
+{%- comment -%}
+Manim으로 만든 짧은 설명 영상. 소스는 tools/manim/.
+  {% include viz/video.html name="embedding-cosine" title="무엇을 보여 주는지" note="영상 속 숫자의 출처" %}
+영상의 숫자와 결론은 본문 글에도 그대로 적는다(검색, 화면 낭독기, 영상이 안 뜨는 환경).
+움직임 줄이기 설정이면 자동 재생하지 않고 재생 버튼만 둔다.
+{%- endcomment -%}
+<figure class="viz-video">
+<video class="viz-video__media" src="{{ '/assets/videos/' | append: include.name | append: '.mp4' | relative_url }}" poster="{{ '/assets/videos/' | append: include.name | append: '.jpg' | relative_url }}" width="960" height="540" muted loop playsinline preload="none" data-viz-video aria-label="{{ include.title | escape }}"></video>
+{%- if include.title %}<figcaption class="viz-video__title">{{ include.title | escape }}{% if include.note %}<span class="viz-video__note">{{ include.note | escape }}</span>{% endif %}</figcaption>{% endif %}
+</figure>
+<script>
+(function () {
+  if (window.__vizVideo) return; window.__vizVideo = true;
+  function setup() {
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var vids = document.querySelectorAll('video[data-viz-video]');
+    if (still || !('IntersectionObserver' in window)) {
+      vids.forEach(function (v) { v.controls = true; v.preload = 'metadata'; });
+      return;
+    }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); }
+        else v.pause();
+      });
+    }, { threshold: 0.4 });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+})();
+</script>
