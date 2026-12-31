@@ -104,14 +104,6 @@ public class TodoApplication {
 
 어떤 자동 구성이 적용됐고 왜 빠졌는지 궁금하면 `--debug`로 실행한다. 시작 로그에 조건 평가 보고서(Conditions Evaluation Report)가 찍힌다.
 
-1. **클래스패스에 이 라이브러리가 있나?**
-   - 아니오: 이 자동 구성은 빠진다
-   - 예: 다음 단계로
-2. **개발자가 같은 종류의 빈을 직접 만들었나?**
-   - 예: Boot는 물러나고 개발자의 빈을 쓴다
-   - 아니오: Boot가 기본 빈을 만든다
-{: .logic-flow data-title="자동 구성이 기본 빈을 만들지 정하는 흐름"}
-
 ## 설정: application.yml
 
 ```yaml

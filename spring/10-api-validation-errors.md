@@ -167,16 +167,6 @@ ProblemDetail missing() {
 
 표는 결과만 보여 준다. 생성 요청에서는 JSON 읽기가 검증보다 먼저라서, 두 가지 400 중 어느 쪽이 나오는지는 실패한 단계가 정한다.
 
-1. **요청 도착** `POST /notes`가 JSON 본문을 보낸다
-2. **JSON을 DTO로 읽을 수 있나?**
-   - 아니오: 깨진 JSON, 빈 본문, JSON `null`이면 `HttpMessageNotReadableException`이 나고 400 `unreadable-body`
-   - 예: 다음 단계로
-3. **`@Valid` 제약 조건을 통과했나?**
-   - 아니오: `MethodArgumentNotValidException`이 나고 400 `invalid-fields`와 `errors` 배열
-   - 예: 다음 단계로
-4. **저장** 노트를 저장하고 `201`과 `Location`을 돌려준다
-{: .logic-flow data-title="노트 생성 요청이 응답으로 갈리는 흐름"}
-
 {: .warning }
 `IllegalArgumentException` 전체를 `400`으로 바꾸지 않는다. 내부 코드의 잘못된 인수도 이 예외를 쓴다. 페이지 입력에는 다음 글의 `InvalidPage`처럼 뜻이 좁은 예외를 둔다. 예외의 `getMessage()`를 그대로 외부에 내보내지 않는다.
 
