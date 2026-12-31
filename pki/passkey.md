@@ -7,8 +7,8 @@ nav_order: 14.5
 permalink: /pki/passkey/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Security, Passkey, WebAuthn, FIDO2, iOS, Python]
@@ -160,13 +160,6 @@ sequenceDiagram
 `allowCredentials`를 비워 보내면 인증기가 rpId로 자기 자격 증명을 찾는다. 이것이 discoverable credential이 필요한 이유다. 응답의 `userHandle`은 등록 때 넣은 `user.id`이므로, 서버는 이 값으로 계정을 찾는다.
 
 서명 대상은 `authenticatorData`에 `SHA-256(clientDataJSON)`을 이어 붙인 바이트열이다. MDN의 `AuthenticatorAssertionResponse.signature` 문서는 서명이 이 두 값을 함께 덮는다고 설명하고, py_webauthn 3.0.1의 검증 코드도 `authenticator_data_bytes + client_data_hash_bytes`로 같은 입력을 만든다. 로그인 때는 AT 비트가 꺼져 있어 authenticatorData가 고정 부분 37바이트뿐이므로, 서명 입력은 37 + 32 = 69바이트가 된다.
-
-1. **authenticatorData** rpIdHash, flags, signCount
-2. **clientDataJSON** type, challenge, origin
-3. **SHA-256** clientDataJSON을 32바이트로
-4. **서명 입력** authData 뒤에 해시를 붙인다
-5. **ECDSA P-256 서명** 기기의 비밀 키로
-{: .flow}
 
 - **148바이트** 예제 등록 응답의 authenticatorData 길이
 - **37바이트** 로그인 응답의 authenticatorData 길이
@@ -533,16 +526,6 @@ Apple 문서는 같은 user ID로 다시 등록하면 사용자 기기의 기존
 | `webcredentials` 없이 iOS에서 요청한다 | Apple 문서 기준 요청이 오류를 낸다 | entitlement와 apple-app-site-association을 함께 배포한다 |
 | 복구를 이메일 링크 하나로 연다 | 계정 보안이 이메일 수준으로 내려간다 | 다른 패스키나 보안 키, 추가 확인을 요구한다 |
 {: .compare}
-
-## 정리
-
-- 패스키는 discoverable WebAuthn 자격 증명이다. 서버는 공개 키만 저장하고, 로그인은 challenge에 대한 서명이다.
-- 피싱 저항성은 브라우저가 적는 origin과 인증기가 넣는 rpIdHash에서 나온다. 서버는 두 값을 모두 정확히 비교한다.
-- 로그인 서명은 authenticatorData + SHA-256(clientDataJSON)을 덮는다. UP·UV·BE·BS 플래그도 서명 안에 있어 조작하면 서명 검증에서 걸린다.
-- challenge의 1회 사용은 서버의 책임이다. 예제에서 py_webauthn은 같은 challenge를 다시 받으면 재전송을 통과시켰다.
-- 동기화 패스키는 BE·BS가 켜지고 signCount가 0일 수 있다. 0/0은 통과, 그 밖에는 증가를 요구한다.
-- iOS는 `ASAuthorizationPlatformPublicKeyCredentialProvider`와 `webcredentials` associated domain으로 같은 바이트를 만들고, 서버 검증 코드는 웹과 같다.
-{: .summary}
 
 ## 참고
 

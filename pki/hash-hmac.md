@@ -7,8 +7,8 @@ nav_order: 1
 permalink: /pki/hash-hmac/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-23
-last_modified_date: 2026-12-23
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [PKI, Hash, SHA-256, HMAC]
@@ -108,13 +108,6 @@ print("다른 키:", verify(secrets.token_bytes(32), msg, tag))
 
 키는 실행할 때마다 새로 만들므로 `tag` 값은 매번 다르게 나온다. 금액을 바꾸면 검증에 실패하고, 키가 다르면 원본조차 검증되지 않는다.
 
-1. **태그 만들기** 보내는 쪽이 비밀 키와 메시지로 HMAC-SHA256 태그를 만든다
-2. **다시 계산** 받는 쪽이 같은 키와 받은 메시지로 `expected`를 계산한다
-3. **`compare_digest`로 비교한 값이 같은가?**
-   - 일치: 메시지가 바뀌지 않았고, 키를 가진 쪽이 만들었다
-   - 불일치: 금액이 바뀌었거나 키가 다르다
-{: .logic-flow data-title="HMAC 태그를 검증하는 흐름"}
-
 ### 왜 hash(key + message)가 아니라 HMAC인가
 
 "키를 앞에 붙여 해시하면 되지 않나?" 싶지만, SHA-256 같은 해시는 내부 구조 때문에 `hash(key + message)`의 결과만 알면 키를 몰라도 `hash(key + message + 추가 데이터)`를 계산할 수 있다(길이 확장 공격). HMAC은 키를 두 번, 서로 다른 방식으로 섞어 이 문제를 막도록 설계됐다. 직접 조합하지 말고 표준 HMAC을 쓴다.
@@ -173,15 +166,6 @@ dict(parse_qsl()) 결과 amount: 1000000
 ## 비밀번호 저장에는 HMAC도 SHA-256도 아니다
 
 SHA-256이나 HMAC만 적용하면 비밀번호 후보를 확인하는 데 드는 비용이 작다. 비밀번호 저장에는 후보 하나를 시험하더라도 계산 비용이 드는 전용 함수를 쓴다. Argon2id와 scrypt는 메모리 비용도 조절한다. [Argon2id 저장과 갱신 예제]({{ '/pki/argon2id-password-storage/' | relative_url }})와 [Spring Security의 BCrypt 예제]({{ '/spring/security/' | relative_url }})에서 저장과 검증 흐름을 볼 수 있다.
-
-## 정리
-
-- 해시 함수는 임의 길이 입력을 고정 길이 지문으로 바꾸며, 일방향이고 충돌을 찾기 어려워야 한다.
-- MD5와 SHA-1은 보안 용도로 쓰지 않는다. SHA-256 이상을 쓴다.
-- 해시는 누구나 계산할 수 있으므로 혼자서는 변조를 막지 못한다.
-- HMAC은 공유 비밀 키로 무결성과 출처를 확인한다. 직접 만든 `hash(key + msg)`는 키 없이 길이 확장으로 위조됐다(16번 시도). 표준 HMAC과 시간이 일정한 비교를 쓴다.
-- 비밀번호 저장에는 느리게 설계된 전용 함수를 쓴다.
-{: .summary}
 
 ## 실습 소스
 

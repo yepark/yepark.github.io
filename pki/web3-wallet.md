@@ -7,8 +7,8 @@ nav_order: 22.5
 permalink: /pki/web3-wallet/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [PKI, Web3, Ethereum, 지갑, BIP-39, BIP-32, EIP-712, SIWE, ERC-4337, 패스키]
@@ -457,15 +457,6 @@ PBKDF2 반복 2048회는 [Argon2id](/pki/argon2id-password-storage/) 같은 비�
 | 컨트랙트 계정 로그인을 `ecrecover`로 검증한다 | 컨트랙트에는 개인 키가 없다 | ERC-1271 `isValidSignature`를 호출한다 |
 | EIP-7702 권한 서명을 일반 서명처럼 받는다 | 계정 전체가 위임 코드에 넘어간다 | 지갑 수준에서 별도 절차로만 다룬다 |
 {: .compare}
-
-## 정리
-
-- 주소는 secp256k1 공개 키 64바이트의 Keccak-256에서 마지막 20바이트이고, EIP-55는 대소문자로 체크섬을 표시한다.
-- 니모닉은 PBKDF2-HMAC-SHA512 2048회로 시드가 되고, BIP-32/44가 `m/44'/60'/0'/0/i` 경로로 키를 만든다. 일반 유도 아래의 키 하나와 xpub이 새면 그 층 전체가 샌다.
-- 트랜잭션, EIP-191, EIP-712는 서명 대상 바이트가 달라 서로 섞이지 않는다. EIP-712 도메인은 체인과 앱을 묶지만, 재사용은 nonce로 막아야 한다.
-- SIWE 로그인은 서버가 도메인, nonce, 시각, 복원 주소를 모두 검사해야 성립한다.
-- ERC-4337 스마트 계정은 검증 로직을 코드로 옮기고, P-256 프리컴파일(RIP-7212, EIP-7951)로 패스키 서명을 체인에서 검증할 수 있다.
-{: .summary}
 
 ## 참고
 

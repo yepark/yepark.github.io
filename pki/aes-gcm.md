@@ -7,8 +7,8 @@ nav_order: 2
 permalink: /pki/aes-gcm/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [PKI, AES, GCM, AEAD, Symmetric]
@@ -101,18 +101,6 @@ except InvalidTag:
 
 `user-id`를 부가 데이터로 넣는 이유는, 공격자가 A 사용자의 암호문을 B 사용자의 레코드로 옮겨 붙이는 공격을 막기 위해서다. 암호문은 멀쩡해도 부가 데이터가 달라 복호화에 실패한다.
 
-위 예제에서 암호문이 복호화되기까지의 흐름은 이렇다.
-
-1. **암호화** 키, 12바이트 nonce, 평문, 부가 데이터로 암호문과 16바이트 태그를 만든다
-2. **복호화 요청** 같은 nonce와 부가 데이터를 넣어 `decrypt`를 부른다
-3. **암호문과 부가 데이터가 태그와 맞나?**
-   - 일치: 평문을 돌려준다
-   - 불일치: `InvalidTag`로 복호화 자체가 실패한다
-4. **예외가 났나?**
-   - 예: 결과를 절대 쓰지 않는다
-   - 아니오: 평문을 사용한다
-{: .logic-flow data-title="AES-GCM 복호화가 변조를 거르는 흐름"}
-
 ## nonce를 재사용하면
 
 GCM 내부의 CTR 모드는 키와 nonce로 만든 키스트림을 평문에 XOR한다. 같은 키와 nonce로 두 평문을 암호화하면 **같은 키스트림**이 쓰이므로, 두 암호문을 XOR하면 키스트림이 지워지고 두 평문의 XOR만 남는다.
@@ -146,14 +134,6 @@ nonce를 안전하게 만드는 방법은 둘이다.
 - nonce는 절대 재사용하지 않는다.
 - 저장 형식에 `버전 | 키 ID | nonce | 암호문 | 태그`를 함께 남겨 키 교체에 대비한다.
 - iOS에서는 CryptoKit의 `AES.GCM.seal(_:using:)`이나 `ChaChaPoly`를 쓴다. 앱이 만든 대칭 키를 다시 사용해야 한다면 [Keychain]({{ '/ios/keychain/' | relative_url }})에 저장한다.
-
-## 정리
-
-- 실제 데이터는 대칭 키 암호로 암호화하고, 대칭 키는 공개 키 암호로 나눈다.
-- AES는 블록 암호이며, 긴 데이터에는 운용 모드가 필요하다. ECB는 금지, CBC·CTR은 변조 검사가 없다.
-- AES-GCM은 암호화와 변조 검사를 함께 하는 AEAD이며, 부가 데이터로 문맥까지 묶을 수 있다.
-- 같은 키로 nonce를 재사용하면 평문이 드러난다는 것을 직접 확인했다.
-{: .summary}
 
 ## 실습 소스
 

@@ -7,8 +7,8 @@ nav_order: 14
 permalink: /pki/openid-connect/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Security, OAuth, OIDC, JWT, Python]
@@ -122,20 +122,6 @@ def verify_id_token(token, state, leeway=0):
 
 `pending_logins.pop()`이 로그인 상태를 한 번 쓰고 없애므로, 같은 토큰을 다시 보내면 거부된다. OIDC Core는 `nonce`를 클라이언트 세션과 ID 토큰을 묶고 재전송 공격을 줄이는 값으로 설명한다.
 
-1. **`kid`로 키 선택** 헤더의 `kid`가 신뢰하는 JWKS에 없으면 거부한다
-2. **서명과 표준 클레임** `jwt.decode()`가 `RS256` 서명, `iss`, `aud`, `iat`, `exp`를 검증하고 필수 클레임을 요구한다
-   - 실패: `InvalidSignatureError`, `InvalidIssuerError` 같은 `InvalidTokenError`
-   - 통과: 다음 단계로
-3. **`azp`가 있다면 `client_id`와 같은가?**
-   - 다름: `ValueError`로 거부한다
-   - 같음: 다음 단계로
-4. **로그인 상태 소비** `state`로 보관한 `nonce`를 꺼내고 지운다
-   - 없음: 이미 쓴 요청이거나 모르는 요청이므로 거부한다
-5. **`nonce` 비교** `compare_digest`로 비교한다
-   - 불일치: `ValueError`로 거부한다
-   - 일치: `(iss, sub)`를 돌려준다
-{: .logic-flow data-title="verify_id_token이 ID 토큰을 검증하는 흐름"}
-
 ## 잘못된 토큰을 하나씩 넣는다
 
 예제는 정상 클레임에서 한 가지만 바꾼 토큰을 만들어 검증한다. 공격자 키를 쓴 두 줄과 서명 뒤에 페이로드를 바꾼 마지막 줄을 빼면, 모두 발급자의 진짜 개인 키로 서명한 토큰이다.
@@ -232,16 +218,6 @@ Authorization Code Flow에서는 사용자가 제공자에서 로그인한 뒤 �
 
 실제 앱에서 공개 키의 출처는 설정한 제공자의 Discovery 문서다. 문서의 `issuer`를 설정과 대조하고 문서의 `jwks_uri`에서 검증용 공개 키 목록을 읽는다. 제공자는 키를 바꿀 수 있다. 처음 보는 `kid`가 오면 키 교체 직후일 수 있으므로 JWKS를 다시 받아 확인하되, 다시 받는 빈도는 제한한다. 운영에서는 제공자 설정과 키 교체를 처리하는 OIDC 클라이언트 라이브러리를 사용한다.
 
-1. **인증 요청** 앱이 `state`와 `nonce`를 실어 보내고 요청 당시 값을 서버의 로그인 세션에 보관한다
-2. **코드 수신** 사용자가 제공자에서 로그인한 뒤 앱이 코드 하나를 돌려받는다
-3. **토큰 교환** 앱이 코드를 제공자의 토큰 엔드포인트에 보내 토큰을 받는다
-4. **공개 키 준비** Discovery 문서의 `issuer`를 설정과 대조하고 `jwks_uri`에서 공개 키 목록을 읽는다
-5. **ID 토큰 검증** `kid`로 키를 고르고 서명, `iss`, `aud`, `exp`를 확인한다
-6. **응답의 `nonce`가 요청 때 값과 같은가?**
-   - 다름: 로그인을 거부한다
-   - 같음: 그 요청의 상태를 소비하고 `(iss, sub)`로 계정을 찾는다
-{: .logic-flow data-title="Authorization Code Flow에서 토큰을 받는 흐름"}
-
 {: .note }
 OIDC 표준은 `aud`가 여러 앱의 배열인 형태도 정의한다. 해당 형태를 지원한다면 자신의 클라이언트 ID가 들어 있는지, 추가 대상이 모두 신뢰할 수 있는지 확인한다. `azp`를 사용하는 경우에는 그 값이 이 앱의 클라이언트 ID와 맞는지도 확인한다. 예제는 단일 대상만 받도록 `strict_aud`를 사용해서 배열을 거부했다.
 
@@ -258,15 +234,6 @@ OIDC 표준은 `aud`가 여러 앱의 배열인 형태도 정의한다. 해당 �
 | `leeway`를 크게 잡는다 | 30초에 10초 전 만료 토큰이 통과 | 시계 차이만큼만 짧게 둔다 |
 | `sub`만으로 계정을 찾는다 | 다른 발급자의 같은 `sub` 문자열이 같은 계정에 연결될 수 있다 | `(iss, sub)`를 함께 쓴다 |
 {: .compare}
-
-## 정리
-
-- 서명은 발급자가 만들었다는 것만 보장한다. 다른 앱용, 만료된 토큰, 다른 로그인 요청의 토큰도 서명은 올바르다.
-- 검증할 알고리즘은 앱이 정한다. 헤더의 `alg`를 따르면 `alg: none`과 alg 혼동 토큰이 통과한다.
-- 헤더에서는 `kid`만 읽어 신뢰하는 JWKS에서 키를 고른다. JWKS에 이전 키를 남겨 두면 키 교체 중에도 로그인이 이어진다.
-- `iss`는 정확히, `aud`와 `azp`는 이 앱의 `client_id`로, `exp`와 `iat`는 짧은 `leeway`로 확인한다.
-- `nonce`는 필수로 요구하고, 로그인 상태와 함께 한 번 쓰고 지운다. 계정은 `(iss, sub)`로 연결한다.
-{: .summary}
 
 다음에는 신뢰한 공개 키로 서명을 확인한다는 원리가 HTTPS 인증서에 어떻게 쓰이는지 이어서 볼 수 있다. [X.509 인증서와 신뢰 체인]({{ '/pki/x509/' | relative_url }})
 

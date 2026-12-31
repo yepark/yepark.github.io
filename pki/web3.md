@@ -5,12 +5,12 @@ parent: "보안"
 study_group: identity
 nav_order: 22
 permalink: /pki/web3/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [PKI, Web3, 블록체인, 스마트컨트랙트, DeFi, NFT, Ethereum]
 ---
 
@@ -82,21 +82,6 @@ function release() external {
 처리 순서는 조건 검사, 상태 변경, 외부 호출이다. 판매자가 컨트랙트라면 지급 중 그 코드가 실행될 수 있다. 외부 호출 전에 처리 상태를 바꾸는 것은 Checks–Effects–Interactions의 한 적용이다. 이것만으로 임의의 컨트랙트가 보안 감사를 통과한다는 뜻은 아니다.
 
 `transfer` 대신 `call`을 쓰며 반환된 성공 여부를 검사했다. 지급이 실패하면 `TransferFailed`로 전체 호출을 되돌린다. 반대로 실패를 무시한 채 성공으로 응답하면 예치금이 남았는데 `released`만 참이 되는 상태를 만들 수 있다.
-
-`release()`가 따라가는 순서는 이렇다.
-
-1. **호출자가 구매자인가?** `msg.sender`로 확인한다
-   - 아니오: `Unauthorized`로 되돌린다
-   - 예: 다음 단계로
-2. **아직 지급하지 않았나?**
-   - 아니오: `AlreadyReleased`로 되돌린다
-   - 예: 다음 단계로
-3. **상태 변경** 외부 호출 전에 `released`를 참으로 바꾼다
-4. **판매자에게 지급이 성공했나?** `call`이 반환한 성공 여부를 검사한다
-   - 실패: `TransferFailed`로 전체 호출을 되돌린다
-   - 성공: 다음 단계로
-5. **완료** 예치금이 판매자에게 전달된다
-{: .logic-flow data-title="Escrow.release가 지급을 처리하는 흐름"}
 
 ## 소스·ABI·실행 바이트코드를 연결한다
 

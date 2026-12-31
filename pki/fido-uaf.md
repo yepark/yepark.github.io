@@ -7,8 +7,8 @@ nav_order: 14.6
 permalink: /pki/fido-uaf/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [PKI, FIDO, UAF, U2F, 인증, 생체인증]
@@ -236,7 +236,7 @@ header.op=Reg upv=1.2 챌린지=32바이트
 
 인증 결과는 `TAG_UAFV1_AUTH_ASSERTION`(0x3E02) 안에 `TAG_UAFV1_SIGNED_DATA`(0x3E04)와 `TAG_SIGNATURE`를 나란히 둔다. 서명 대상 안에는 AAID, 인증 정보, 인증기가 만든 8~64바이트 난수(`TAG_AUTHENTICATOR_NONCE`), 챌린지 해시, 거래 내용 해시(`TAG_TRANSACTION_CONTENT_HASH`), 키 ID, 4바이트 서명 카운터가 들어간다. 인증 정보의 모드는 일반 인증이면 0x01, 거래 내용을 화면에 보여 주고 확인받았으면 0x02다. 모드가 0x01이면 거래 내용 해시의 길이는 0이다.
 
-서버의 판정 순서를 예제 코드대로 적으면 다음과 같다.
+예제 서버는 아래 검사를 차례로 하고, 하나라도 맞지 않으면 그 자리에서 거부한다. 2단계는 클라이언트가 이미 한 FacetID 검사를 서버가 다시 하는 자리다.
 
 1. **fcParams 해석** `appID`가 서버의 것인가
    - 아니오: 거부
@@ -381,16 +381,6 @@ FIDO2 인증기는 `authenticatorGetInfo`의 `versions`에 `U2F_V2`를 넣어 U2
 | 메타데이터를 한 번 받아 두고 갱신하지 않는다 | 폐기·키 유출 상태를 놓친다 | MDS BLOB를 주기적으로 받고 상태 보고를 반영한다 |
 | U2F 키 핸들을 비밀로 보고 암호화해 저장하려 한다 | 키 핸들은 토큰만 풀 수 있는 값이다. 서버가 지켜야 할 것은 공개 키와 카운터의 무결성이다 | 계정별 공개 키, 키 핸들, 카운터를 함께 보관하고 변경을 감사한다 |
 {: .compare}
-
-## 정리
-
-- UAF는 인증기, ASM, 클라이언트, RP 서버, FIDO 서버로 나뉘고, 서버는 메타데이터의 증명 루트로 인증기를 확인한다.
-- 동작은 `Reg`, `Auth`, `Dereg` 세 가지이며, 거래 확인은 `Auth`에 거래 내용을 담아 모드 0x02로 서명한다.
-- 피싱 방지는 AppID와 FacetID의 대조다. 클라이언트와 서버가 모두 확인한다.
-- 등록 결과는 KRD를 증명 키로 서명한 TLV이고, 서명은 수신한 원본 바이트로 검증한다.
-- U2F는 AppID 해시를 서명 대상에 넣어 피싱 사이트에서 키 핸들이 풀리지 않게 한다.
-- 카운터는 복제를 알아채는 신호다. 저장값보다 커야 한다.
-{: .summary}
 
 ## 참고
 

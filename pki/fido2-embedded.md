@@ -7,8 +7,8 @@ nav_order: 14.7
 permalink: /pki/fido2-embedded/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [PKI, FIDO2, CTAP, CBOR, 보안키, FDO, IoT]
@@ -353,16 +353,6 @@ def extend(voucher: dict, current_owner_key, next_owner_pub: bytes) -> None:
 | 예제나 시험용 AAGUID를 제품에 그대로 쓴다 | 다른 모델과 겹치면 서버의 정책이 엉뚱하게 적용된다 | 제조사가 모델마다 고유한 AAGUID를 정한다 |
 | FDO 바우처를 비밀 문서처럼 다룬다 | 바우처는 공개 키 사슬이라 유출 자체로 소유권이 넘어가지 않는다 | 마지막 소유자 개인 키를 보호하고, 이중 확장을 막는 절차를 둔다 |
 {: .compare}
-
-## 정리
-
-- FIDO2는 WebAuthn(서버·브라우저)과 CTAP(플랫폼·인증기)의 조합이다. 서버는 CTAP을 직접 보지 않는다.
-- CTAP2 프레임은 명령·상태 1바이트 + 정규 CBOR 맵이며, 맵 키는 작은 정수다. 최신 제안 표준은 CTAP 2.3(2026-02-26)이다.
-- GetInfo는 버전, AAGUID, 옵션, PIN/UV 프로토콜, 전송, 알고리즘을 알린다. `FIDO_2_2`는 정의된 버전 값이 아니다.
-- authData는 rpIdHash 32 + flags 1 + signCount 4에, 등록 때는 aaguid·자격 증명 ID·COSE 키가 붙는다. 서명은 `authData || clientDataHash`에 대해 검증한다.
-- 하드웨어 인증기의 보증 수준은 보안 요소와 증명, FIDO 인증 등급(L1~L3+)과 MDS로 확인한다.
-- FDO는 설치 시점에 소유자를 정하는 IoT 온보딩 규격이며, 소유권 바우처는 소유자 키를 차례로 서명한 사슬이다.
-{: .summary}
 
 ## 참고
 

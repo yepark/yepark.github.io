@@ -6,10 +6,10 @@ study_group: crypto
 nav_order: 6
 permalink: /pki/pkcs3/
 date: 2026-11-17
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [PKI, PKCS3, Diffie-Hellman]
 redirect_from:
   - /pki/pkcs/pkcs3/
@@ -30,12 +30,6 @@ PKCS #3는 유한체 DH를 다룬 초기 문서다. 현재 코드를 읽을 때�
 ## 먼저 공개값과 비밀값을 구분한다
 
 공개 파라미터가 p, g이고 Alice의 비밀 지수가 a, Bob의 비밀 지수가 b라고 하자. 각자 `A = g^a mod p`, `B = g^b mod p`를 교환하면 Alice는 `B^a mod p`, Bob은 `A^b mod p`를 계산한다. 둘 다 `g^(ab) mod p`다.
-
-1. **공개 파라미터** p, g
-2. **공개값 교환** `A = g^a mod p`, `B = g^b mod p`
-3. **각자 계산** Alice는 `B^a mod p`, Bob은 `A^b mod p`
-4. **공유값** 둘 다 `g^(ab) mod p`
-{: .flow}
 
 작은 학습용 수 `p=23, g=5, a=6, b=15`에서는 공개값이 8과 19이고 공유값은 2다. 비밀 지수 자체를 전송하지 않았다는 관계를 보는 예제다. 이 정도 크기는 후보를 모두 시험할 수 있어 실제 암호 통신에는 사용하지 않는다.
 
@@ -74,7 +68,7 @@ with TemporaryDirectory(prefix="dh-agreement-") as folder:
 
 파라미터 파일을 공유하고 Alice·Bob·Eve의 개인 키와 공개 키를 각각 만든다. 상대에게 전달할 것은 공개 키다. `pkeyutl -derive`는 로컬 개인 키와 상대 공개 키를 받아 원시 공유 비밀을 계산한다. 결과는 메모리에서만 비교하고 출력하지 않는다.
 
-위 스크립트가 따라가는 순서는 이렇다.
+실행이 갈리는 지점은 두 곳이다. 4단계에서 양쪽 결과가 다르면 `assert`에서 멈추고, 5단계에서는 Eve의 공개 키로 바꿔도 연산이 그대로 성공한다.
 
 1. **파라미터 생성** ffdhe2048 그룹으로 파라미터 파일을 만든다
 2. **키 생성** Alice·Bob·Eve의 개인 키와 공개 키를 각각 만든다

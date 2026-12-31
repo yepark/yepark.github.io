@@ -7,8 +7,8 @@ nav_order: 23
 permalink: /pki/did/
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [PKI, DID, SSI, Verifiable-Credential, W3C, did-key, did-web, SD-JWT, OpenID4VP]
@@ -69,11 +69,6 @@ method-char        = %x61-7A / DIGIT          ; 소문자와 숫자만
 method-specific-id = *( *idchar ":" ) 1*idchar
 idchar             = ALPHA / DIGIT / "." / "-" / "_" / pct-encoded
 ```
-
-1. **`did:`** 고정 접두사
-2. **method 이름** 소문자·숫자. `key`, `web`, `peer` 등
-3. **method별 식별자** 콜론으로 구간을 나눌 수 있다
-{: .flow}
 
 `method-name`은 소문자와 숫자만 허용한다. 그래서 `did:Key:...`는 문법 오류다. 예제의 해석기도 이 규칙으로 `INVALID_DID`를 돌려준다.
 
@@ -145,7 +140,7 @@ dereference(didUrl, dereferenceOptions)
 
 오류 코드는 `INVALID_DID`(문법 위반), `METHOD_NOT_SUPPORTED`(지원하지 않는 method), `NOT_FOUND`(없는 DID), `INVALID_OPTIONS`, `INTERNAL_ERROR` 등이다. 비활성화된 DID는 오류가 아니다. 문서는 `null`이고 `didDocumentMetadata.deactivated`가 `true`로 나온다. 검증자는 오류와 비활성화를 구분해 처리해야 한다.
 
-해석 단계의 흐름은 이렇다.
+오류 코드마다 어느 검사에서 갈리는지 따라가 보면, 비활성화는 오류가 아니라 문서를 비운 채 끝나는 마지막 분기다.
 
 1. **DID 문법이 맞나?**
    - 아니오: `INVALID_DID`
@@ -585,15 +580,6 @@ DID가 TLS 인증서를 대체하는 것은 아니다. did:web부터가 HTTPS �
 | DID 해석 오류와 비활성화를 같은 것으로 처리한다 | 일시 오류로 정상 DID를 거부하거나, 비활성화를 놓친다 | `error`와 `deactivated`를 따로 처리한다 |
 | did:key를 장기 발급자 식별자로 쓴다 | 키 교체·폐기 수단이 없다 | 발급자는 갱신이 되는 method를 쓴다 |
 {: .compare}
-
-## 정리
-
-- DID는 식별자에서 검증 방법을 찾는 규칙이고, VC는 발급자가 서명한 주장이다. 발급자를 믿을지는 검증자의 정책이다.
-- DID Core 1.0은 2022년 권고안이고, v1.1과 DID Resolution은 2026년 12월 현재 후보 권고안 초안이다. VC 2.0 계열은 2025년 권고안이다.
-- did:key는 `0xed01` + 공개 키를 base58btc로 바꾼 값이라 네트워크 없이 해석되지만 갱신이 없다. did:web는 콜론을 슬래시로 바꾼 URL의 `did.json`을 HTTPS로 받는다.
-- 검증자는 서명뿐 아니라 검증 관계, `issuer`와 서명 키의 일치, holder, 유효 기간, nonce·aud, 서명된 상태 목록을 모두 확인해야 한다. 예제에서 각 검사는 서로 다른 공격을 막았다.
-- 지갑 연동은 OpenID4VCI·OpenID4VP가, 모바일 운전면허는 ISO/IEC 18013-5가 맡는다. 선택적 공개는 SD-JWT처럼 발급 때 고른 방식이 지원해야 한다.
-{: .summary}
 
 ## 참고
 
