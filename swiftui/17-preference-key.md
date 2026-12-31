@@ -204,7 +204,7 @@ private func row(_ label: String, text: Binding<String>) -> some View {
 }
 ```
 
-라벨 열을 맞추면 가장 긴 라벨이 입력칸의 너비를 정한다. 아주 큰 글자 크기에서는 라벨 열이 화면 절반 가까이 차지할 수 있다. 그럴 때는 너비를 맞추는 대신 라벨을 입력칸 위로 올리는 편이 읽기 쉽다. `ViewThatFits`나 `dynamicTypeSize` 환경 값으로 배치를 바꾸는 방법은 [글자 크기와 VoiceOver 지원하기](/swiftui/dynamic-type-accessibility/)에서 다뤘다.
+라벨 열을 맞추면 가장 긴 라벨이 입력칸의 너비를 정한다. 아주 큰 글자 크기에서는 라벨 열이 화면 절반 가까이 차지할 수 있다. 그럴 때는 너비를 맞추는 대신 라벨을 입력칸 위로 올리는 편이 읽기 쉽다. `ViewThatFits`나 `dynamicTypeSize` 환경 값으로 배치를 바꿀 수 있다.
 
 ### Form 안에서는 확인하고 쓴다
 

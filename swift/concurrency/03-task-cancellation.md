@@ -1,5 +1,5 @@
 ---
-title: "Task 수명과 취소"
+title: "Task 수명과 취소: 검색에서 최신 결과만 남기는 방법"
 parent: Concurrency
 grand_parent: Swift
 nav_order: 3
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Task, Cancellation]
 ---
 
-# Task 수명과 취소
+# Task 수명과 취소: 검색에서 최신 결과만 남기는 방법
 {: .no_toc }
 
 {% include article-toc.md %}

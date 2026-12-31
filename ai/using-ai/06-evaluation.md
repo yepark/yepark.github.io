@@ -1,5 +1,5 @@
 ---
-title: "AI 평가와 개선"
+title: "AI 평가와 개선: 평가 데이터셋과 회귀 테스트로 프롬프트와 에이전트 재기"
 description: "AI 프롬프트와 에이전트의 정확성·안전성·비용을 평가 데이터셋과 회귀 테스트로 측정하는 방법을 설명합니다."
 parent: AI
 study_group: verification
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [AI, Evaluation, Evals, Agent]
 ---
 
-# AI 평가와 개선
+# AI 평가와 개선: 평가 데이터셋과 회귀 테스트로 프롬프트와 에이전트 재기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/c1069423-fdfc-4372-80fc-926d0b7bf549" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

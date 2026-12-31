@@ -275,7 +275,7 @@ private func load() async {
 
 - `reveal`은 타이머 역할만 한다. 응답이 먼저 오면 `reveal.cancel()`로 `Task.sleep`이 취소되어 스켈레톤을 띄우지 않는다. 두 작업 모두 메인 액터에서 돌기 때문에 `state`를 읽고 쓰는 순서가 꼬이지 않는다.
 - 스켈레톤을 띄운 시각을 `skeletonShownAt`에 남겨 두고, 응답이 오면 그 시각부터 흐른 시간을 뺀 만큼만 더 기다린다.
-- `.task(id: reloadToken)`에서 부르므로 화면이 사라지거나 "다시 시도"로 `reloadToken`이 바뀌면 진행 중이던 `load()`는 취소된다. 취소는 오류 화면으로 보내지 않고 그냥 끝낸다. 이 취소 방식은 [task(id:)로 이전 요청 취소하기](/swiftui/task-id/)에서 자세히 다뤘다.
+- `.task(id: reloadToken)`에서 부르므로 화면이 사라지거나 "다시 시도"로 `reloadToken`이 바뀌면 진행 중이던 `load()`는 취소된다. 취소는 오류 화면으로 보내지 않고 그냥 끝낸다.
 
 화면은 상태에 따라 셋 중 하나를 그린다.
 

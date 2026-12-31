@@ -1,5 +1,5 @@
 ---
-title: "TLS 1.3 핸드셰이크"
+title: "TLS 1.3 핸드셰이크: OpenSSL로 메시지 순서 직접 관찰하기"
 description: "HTTPS의 바탕인 TLS 1.3이 키를 합의하고 서버를 인증하는 핸드셰이크를 메시지 단위로 설명합니다. 로컬 OpenSSL 서버·클라이언트로 실제 메시지 순서를 관찰하고, TLS 1.2와의 차이, 순방향 비밀성, HelloRetryRequest, 세션 재개, 0-RTT와 재전송 거절까지 실행 결과로 확인합니다."
 parent: "보안"
 study_group: certificates
@@ -14,7 +14,7 @@ seo:
 tags: [PKI, TLS, TLS13, HTTPS, Handshake]
 ---
 
-# TLS 1.3 핸드셰이크
+# TLS 1.3 핸드셰이크: OpenSSL로 메시지 순서 직접 관찰하기
 {: .no_toc }
 
 <!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->

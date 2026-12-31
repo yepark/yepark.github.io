@@ -23,7 +23,7 @@ tags: [Swift, ARC, Memory, Closure, Concurrency]
 
 Swift는 ARC(Automatic Reference Counting)로 클래스 인스턴스의 메모리를 관리한다. 강한 참조가 하나도 남지 않은 순간 인스턴스를 해제한다. 가비지 컬렉터처럼 나중에 한꺼번에 찾아서 치우는 단계가 없으므로, 서로를 강하게 붙잡은 객체는 영원히 남는다.
 
-[클로저 글](/swift/swift-closure/)에서 캡처 목록과 순환 참조를 짧게 봤다. 이 글은 실행 예제 하나로 해제 순서를 직접 찍고, 순환이 생기는 모양 네 가지와 끊는 방법, 그리고 `weak`와 `unowned`를 고르는 기준을 정리한다.
+이 글은 실행 예제 하나로 해제 순서를 직접 찍고, 순환이 생기는 모양 네 가지와 끊는 방법, 그리고 `weak`와 `unowned`를 고르는 기준을 정리한다.
 
 ## 예제를 실행한다
 
@@ -254,7 +254,7 @@ deinit {
 {: .note }
 이 예제의 `PriceBoard`는 `@MainActor` 클래스다. 클래스의 `deinit`은 기본적으로 메인 액터에 격리되지 않으므로, 여기서는 `Sendable`인 `Task` 프로퍼티에 `cancel()`만 부르고 UI 상태는 건드리지 않는다.
 
-SwiftUI의 `.task` 수정자는 이 문제를 구조적으로 피한다. 화면이 사라지면 SwiftUI가 작업을 취소하므로 모델이 `Task`를 직접 저장할 필요가 없다. [task(id:)로 화면과 함께 작업 취소하기](/swiftui/task-id/)에서 확인할 수 있다.
+SwiftUI의 `.task` 수정자는 이 문제를 구조적으로 피한다. 화면이 사라지면 SwiftUI가 작업을 취소하므로 모델이 `Task`를 직접 저장할 필요가 없다.
 
 ## unowned는 약속을 어기면 멈춘다
 

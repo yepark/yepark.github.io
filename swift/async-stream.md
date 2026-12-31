@@ -160,7 +160,7 @@ after cancellation: stops=1
 
 여러 화면이 같은 스트림의 모든 값을 각각 받아야 한다면 별도 배포 계층이 필요하다. `AsyncStream` 하나를 여러 번 순회하는 것으로 각 소비자에게 모든 이벤트가 복제된다고 가정하지 않는다.
 
-화면 소유 Task의 종료는 [SwiftUI의 task(id:)와 취소]({{ '/swiftui/task-id/' | relative_url }})에서, 늦게 도착한 응답을 배제하는 문제는 [MVVM의 취소와 상태 갱신]({{ '/swift/mvvm-swift/' | relative_url }})에서 이어서 다룬다.
+늦게 도착한 응답을 배제하는 문제는 [MVVM의 취소와 상태 갱신]({{ '/swift/mvvm-swift/' | relative_url }})에서 이어서 다룬다.
 
 ## 참고
 
