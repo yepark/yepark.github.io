@@ -1,20 +1,20 @@
 ---
-title: "루프 엔지니어링"
+title: "루프 엔지니어링: 에이전트 루프의 종료 조건과 오류 처리 설계"
 description: "에이전트 루프의 한 바퀴 구조와 상태·종료·오류 처리·자기 수정·관찰·테스트 설계를 모델 없는 Python 실험과 로컬 모델 실행 결과로 자세히 설명합니다."
 parent: AI
 study_group: agent-runtime
 nav_order: 11
 permalink: /ai/using-ai/loop-engineering/
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-31
 tags: [AI, Agent, Loop-Engineering, ReAct]
 ---
 
-# 루프 엔지니어링
+# 루프 엔지니어링: 에이전트 루프의 종료 조건과 오류 처리 설계
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/513e87f8-a2d3-47fe-a8b3-ce12ef594a7c/artifact/78c05d9c-9e0e-4e70-901e-6083364b04d1" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 28분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

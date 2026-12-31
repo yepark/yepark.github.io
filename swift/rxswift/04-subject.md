@@ -1,20 +1,20 @@
 ---
-title: "Subject"
+title: "RxSwift Subject와 Relay: 종류별 차이와 share로 구독 나누기"
 description: "PublishSubject, BehaviorSubject, ReplaySubject, AsyncSubject와 Relay의 차이, hot·cold Observable, share와 share(replay:scope:)로 구독을 나눠 쓰는 방법을 실행 결과로 설명합니다."
 parent: RxSwift
 grand_parent: Swift
 nav_order: 4
 permalink: /swift/rxswift/subject/
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-31
 tags: [Swift, RxSwift, Subject, BehaviorSubject, PublishSubject]
 ---
 
-# Subject
+# RxSwift Subject와 Relay: 종류별 차이와 share로 구독 나누기
 {: .no_toc }
 
 {% include article-toc.md %}

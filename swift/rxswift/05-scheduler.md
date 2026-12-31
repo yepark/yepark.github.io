@@ -1,20 +1,20 @@
 ---
-title: "Scheduler"
+title: "RxSwift Scheduler: subscribe(on:)과 observe(on:)이 실행되는 큐"
 description: "subscribe(on:)과 observe(on:)이 구독과 이벤트를 어느 큐에서 실행하는지 비교하고, TestScheduler의 가상 시간과 iOS 화면 업데이트를 설명합니다."
 parent: RxSwift
 grand_parent: Swift
 nav_order: 5
 permalink: /swift/rxswift/scheduler/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [Swift, RxSwift, Scheduler, Thread, MainScheduler]
 ---
 
-# Scheduler
+# RxSwift Scheduler: subscribe(on:)과 observe(on:)이 실행되는 큐
 {: .no_toc }
 
 {% include article-toc.md %}

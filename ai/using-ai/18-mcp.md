@@ -1,20 +1,20 @@
 ---
-title: "MCP"
+title: "MCP 서버와 클라이언트 만들기: AI 앱에 도구와 데이터를 연결하는 표준"
 description: "AI 애플리케이션이 외부 도구와 데이터에 연결하는 표준 프로토콜 MCP(Model Context Protocol)의 구조와 도구·리소스·프롬프트를 설명하고, 공식 Python SDK 2.x로 서버와 클라이언트를 직접 만들어 실행합니다. A2A와의 차이와 보안 주의점도 다룹니다."
 parent: AI
 study_group: verification
 nav_order: 18
 permalink: /ai/using-ai/mcp/
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-31
 tags: [AI, MCP, Agent, Tool-Calling, Python]
 ---
 
-# MCP
+# MCP 서버와 클라이언트 만들기: AI 앱에 도구와 데이터를 연결하는 표준
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/a302f77e-99cc-4166-b69e-e13aeafbe574" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 16분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

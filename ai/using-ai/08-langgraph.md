@@ -1,18 +1,18 @@
 ---
-title: "LangGraph"
+title: "LangGraph 실습: 상태, 분기, 체크포인트와 재개를 API 키 없이 실행하기"
 description: "LangGraph의 상태와 분기, 병렬 실행, 스트리밍, 체크포인트와 재개를 모델 API 키 없이 실행하는 Python 실습입니다."
 parent: AI
 study_group: agent-runtime
 nav_order: 15
 permalink: /ai/using-ai/langgraph/
 date: 2026-11-17
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-31
 ---
 
-# LangGraph
+# LangGraph 실습: 상태, 분기, 체크포인트와 재개를 API 키 없이 실행하기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/a500093b-2a88-4d7e-b1f0-c3bae725f194/artifact/ad746ee6-20bc-42a6-a7ef-d38a807ac8b7" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

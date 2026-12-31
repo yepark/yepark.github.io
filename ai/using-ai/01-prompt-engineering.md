@@ -1,20 +1,20 @@
 ---
-title: "프롬프트 엔지니어링"
+title: "프롬프트 엔지니어링: 고객 문의 분류로 합격 기준과 회귀 평가 만들기"
 description: "고객 문의 분류를 로컬 모델로 실험하고, 합격 기준, 예시, 출력 스키마, 근거 검증, 프롬프트 회귀 평가를 다룹니다."
 parent: AI
 study_group: input-retrieval
 nav_order: 6
 permalink: /ai/using-ai/prompt-engineering/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [AI, Prompt-Engineering, LLM]
 ---
 
-# 프롬프트 엔지니어링
+# 프롬프트 엔지니어링: 고객 문의 분류로 합격 기준과 회귀 평가 만들기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/d67bd50f-4801-492a-92f1-0702bef9ea1b/artifact/6ac045bc-6bb6-418b-9515-a79209f9c970" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

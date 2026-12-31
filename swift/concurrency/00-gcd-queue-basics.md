@@ -1,20 +1,20 @@
 ---
-title: "GCD와 DispatchQueue"
+title: "GCD와 DispatchQueue: sync와 async, Serial과 Concurrent 큐의 실행 순서"
 description: "Swift GCD의 sync와 async, Serial Queue와 Concurrent Queue 차이를 실행 순서와 데드락 예제로 자세히 설명합니다."
 parent: Concurrency
 grand_parent: Swift
 nav_order: 0
 permalink: /swift/concurrency/gcd-queue-basics/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, GCD, DispatchQueue]
 ---
 
-# GCD와 DispatchQueue
+# GCD와 DispatchQueue: sync와 async, Serial과 Concurrent 큐의 실행 순서
 {: .no_toc }
 
 {% include article-toc.md %}

@@ -1,20 +1,20 @@
 ---
-title: "Observable과 Subscribe"
+title: "RxSwift Observable과 Subscribe: 이벤트 흐름과 DisposeBag"
 description: "RxSwift의 핵심인 Observable 생성과 구독, next·error·completed 이벤트 흐름, Dispose와 DisposeBag, [weak self]로 메모리 누수를 막는 방법을 실행 결과와 함께 설명합니다."
 parent: RxSwift
 grand_parent: Swift
 nav_order: 1
 permalink: /swift/rxswift/observable/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [Swift, RxSwift, Observable, Reactive]
 ---
 
-# Observable과 Subscribe
+# RxSwift Observable과 Subscribe: 이벤트 흐름과 DisposeBag
 {: .no_toc }
 
 {% include article-toc.md %}

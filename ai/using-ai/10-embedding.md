@@ -1,25 +1,27 @@
 ---
-title: "임베딩"
+title: "임베딩과 코사인 유사도: 의미 검색 점수가 어긋나는 경우"
 description: "텍스트를 벡터로 바꾸는 원리와 코사인 유사도를 Python으로 확인하고, 부정문·긴 문서·다른 모델을 넣었을 때 점수가 어떻게 어긋나는지 실행 결과로 살펴봅니다."
 parent: AI
 study_group: input-retrieval
 nav_order: 8
 permalink: /ai/using-ai/embedding/
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-31
 tags: [AI, Embedding, RAG, Vector, Python]
 ---
 
-# 임베딩
+# 임베딩과 코사인 유사도: 의미 검색 점수가 어긋나는 경우
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/3f5c486b-b4fc-44b8-9f0d-7c0c7f96885c/artifact/468a688d-f667-408a-84c8-0cef4fc84d3b" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 19분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
 
 {% include article-toc.md %}
+
+**임베딩은 텍스트를 의미가 비슷할수록 가까운 위치에 놓이는 숫자 배열(벡터)로 바꾼 것이다.**
 
 검색창에 "사과 먹기"를 치면 "과일 섭취 방법"을 다루는 글도 찾아준다. 단어가 같지 않은데 의미가 가깝다고 판단한 것이다. 이처럼 **의미 기반 검색**의 핵심에는 임베딩이 있다.
 

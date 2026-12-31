@@ -1,20 +1,20 @@
 ---
-title: "Error Handling"
+title: "RxSwift 오류 처리: catch로 복구하고 retry에 백오프 넣기"
 description: "실패한 RxSwift 요청을 catch로 복구하고, retry의 시도 횟수와 지수 백오프를 실제 출력과 가상 시간 테스트로 설명합니다."
 parent: RxSwift
 grand_parent: Swift
 nav_order: 6
 permalink: /swift/rxswift/error-handling/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [Swift, RxSwift, Error, catch, retry]
 ---
 
-# Error Handling
+# RxSwift 오류 처리: catch로 복구하고 retry에 백오프 넣기
 {: .no_toc }
 
 {% include article-toc.md %}
