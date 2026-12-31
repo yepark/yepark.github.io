@@ -7,8 +7,8 @@ nav_order: 15
 permalink: /spring/idempotency-key/
 date: 2026-12-19
 first_written: 2026-12-19
-last_modified_at: 2026-12-19
-last_modified_date: 2026-12-19
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, REST, Idempotency, HTTP, JPA]
@@ -313,15 +313,6 @@ public void purgeExpired() {
 | 클라이언트가 재시도마다 새 키를 만든다 | 서버 입장에서 모두 새 요청이다 | 사용자의 한 번의 동작마다 키 하나 |
 | 기록을 지우지 않는다 | 테이블이 계속 커지고, 죽은 `IN_PROGRESS`가 영원히 남는다 | 보관 기간을 정해 정리한다 |
 {: .compare}
-
-## 정리
-
-- `POST`는 멱등하지 않아서 응답을 못 받은 재시도가 주문을 하나 더 만든다. 클라이언트는 실패와 응답 유실을 구별할 수 없다.
-- 클라이언트가 한 번의 동작마다 `Idempotency-Key`를 만들어 재시도에도 같이 보내고, 서버는 키를 기본 키로 하는 기록 테이블로 처음 보는 요청인지 판단한다.
-- 선점 기록은 먼저 커밋하고, 주문 저장과 완료 기록은 한 트랜잭션으로 묶는다. 실패하면 키를 푼다.
-- 같은 키의 같은 요청에는 첫 응답을 그대로, 다른 내용에는 `422`, 처리 중이면 `409`를 돌려준다.
-- 기록은 보관 기간을 정해 지운다. 기간은 클라이언트가 재시도를 멈추는 시간보다 길게 잡는다.
-{: .summary}
 
 ## 참고
 

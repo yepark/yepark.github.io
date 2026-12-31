@@ -7,8 +7,8 @@ nav_order: 14
 permalink: /spring/optimistic-lock/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, JPA, Hibernate, Optimistic-Lock, ETag]
@@ -111,17 +111,6 @@ update todo set done=?,title=?,version=? where id=? and version=?
 
 A의 완료 표시가 남았고, B의 트랜잭션은 롤백됐다. 데이터베이스 행에 잠금을 오래 걸어 두지 않고, 쓸 때만 충돌을 검사한다는 점에서 이 방식을 **낙관적 락**이라고 부른다.
 
-B의 저장이 어떻게 갈렸는지 순서대로 보면 이렇다.
-
-1. **읽기** A와 B가 같은 행을 읽는다. 둘 다 version 0을 들고 있다
-2. **A 커밋** `where id=1 and version=0`이 1행을 바꾸고 version은 1이 된다
-3. **B 커밋** 같은 조건 `where id=1 and version=0`으로 `UPDATE`를 보낸다
-4. **바뀐 행이 있는가?**
-   - 1행: 정상 커밋 (먼저 온 쪽)
-   - 0행: 낙관적 락 실패, B의 트랜잭션 롤백
-5. **결과** 데이터에는 A의 변경만 남고, B는 예외를 받아 다시 읽을지 정한다
-{: .logic-flow data-title="@Version이 나중 커밋을 막는 흐름"}
-
 {: .note }
 `@Version`은 같은 엔티티를 거쳐 바꿀 때만 지킨다. 이 예제에서 JPQL 대량 `UPDATE`로 제목을 바꿔 보니 SQL에 version이 없었고 값도 0 그대로였다. 직접 실행한 SQL도 마찬가지로 version을 검사하지도 올리지도 않는다. 그런 경로가 있다면 그 쿼리에 version 조건과 증가를 직접 넣어야 한다.
 
@@ -222,15 +211,6 @@ BUILD SUCCESS
 ## 비관적 락이 나은 경우
 
 낙관적 락은 충돌이 드물다고 보고, 충돌하면 한쪽을 실패시킨다. 같은 행을 많은 요청이 한꺼번에 고치는 경우, 예를 들어 재고 하나를 여러 주문이 동시에 줄이는 경우에는 실패와 재시도가 계속 쌓인다. 그때는 `@Lock(LockModeType.PESSIMISTIC_WRITE)`로 읽을 때부터 행을 잠그는 비관적 락이나, `set stock = stock - 1 where stock > 0`처럼 조건을 넣은 원자적 `UPDATE`를 검토한다. 사람이 화면에서 편집하는 데이터처럼 충돌이 드물고 잠금을 오래 잡을 수 없는 경우에는 낙관적 락이 맞다.
-
-## 정리
-
-- `@Version` 없이 두 트랜잭션이 같은 행을 고치면 나중 커밋이 앞의 변경을 오류 없이 지운다.
-- `@Version`은 `UPDATE`에 `and version=?`을 붙여, 0행이 바뀌면 `ObjectOptimisticLockingFailureException`을 낸다.
-- 트랜잭션 밖에서 오래 열려 있던 화면은 `@Version`만으로 못 막는다. version을 `ETag`로 내려 주고 `If-Match`로 받아 직접 비교한다.
-- 영속 엔티티의 version에 클라이언트 값을 덮어써도 비교되지 않는다. 이 실행에서는 옛 값이 그대로 저장됐다.
-- 충돌은 `412`로 알리고, 앱은 다시 조회해 사용자에게 고르게 한다.
-{: .summary}
 
 ## 참고
 

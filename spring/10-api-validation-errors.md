@@ -7,8 +7,8 @@ nav_order: 9
 permalink: /spring/api-validation-errors/
 date: 2026-12-02
 first_written: 2026-12-02
-last_modified_at: 2026-12-02
-last_modified_date: 2026-12-02
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Boot, Validation, REST]
@@ -165,7 +165,7 @@ ProblemDetail missing() {
 
 이 네 가지는 소스 테스트와 실제 HTTP 요청에서 확인했다. `GET /notes/abc`처럼 경로의 숫자 변환이 실패하는 요청은 이 글의 사용자 정의 오류 계약 범위 밖이다. 모든 Spring MVC 오류를 같은 형태로 만들려면 `ResponseEntityExceptionHandler`까지 확장해야 한다.
 
-노트 생성 요청 하나가 어느 응답으로 갈리는지 순서대로 보면 이렇다.
+표는 결과만 보여 준다. 생성 요청에서는 JSON 읽기가 검증보다 먼저라서, 두 가지 400 중 어느 쪽이 나오는지는 실패한 단계가 정한다.
 
 1. **요청 도착** `POST /notes`가 JSON 본문을 보낸다
 2. **JSON을 DTO로 읽을 수 있나?**
@@ -206,10 +206,6 @@ BUILD SUCCESS
 별도로 실행 JAR을 띄워 `201`, 세 종류의 오류 본문, 페이지 오류 `400`을 HTTP로 확인했다. 본문 예시는 그 실행 결과다.
 
 Spring Framework 7.1은 `ProblemDetail.instance`에 요청 경로를 자동으로 넣지 않는다. 이 예제도 `instance`를 정하지 않아 응답에서 생략된다. 이전 버전 예제의 경로 필드를 그대로 기대하면 테스트가 실패한다.
-
-## 정리
-
-입력 DTO는 허용할 값을 정한다. `@Valid`는 컨트롤러 진입 전에 그 값을 검사한다. `@RestControllerAdvice`는 읽기 실패, 필드 오류, 조회 실패를 서로 다른 문제 유형으로 응답한다.
 
 다음 편에서는 같은 노트 API에 페이지 번호와 크기를 받고, `Page`와 `Slice`가 실행하는 SQL을 비교한다.
 

@@ -7,8 +7,8 @@ nav_order: 13
 permalink: /spring/actuator-health/
 date: 2026-12-02
 first_written: 2026-12-02
-last_modified_at: 2026-12-02
-last_modified_date: 2026-12-02
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Boot, Actuator, Health]
@@ -149,18 +149,6 @@ curl -i http://127.0.0.1:8082/actuator/env
 
 이 설정에서 전체 `/actuator/health`도 장애 시 `503`이다. 전체 상태와 readiness 그룹은 주소와 구성 목적이 다르다. 트래픽 유입 판단에 쓸 그룹 주소를 명시한다.
 
-두 그룹 주소가 다른 응답을 낸 과정을 순서대로 보면 이렇다.
-
-1. **의존 상태 검사** `DependencyHealthIndicator`가 `demo.dependency-up` 값에 따라 `Health.up()` 또는 `Health.down()`을 반환한다
-2. **어느 그룹 주소인가?**
-   - readiness: `readinessState`와 `dependency`를 함께 본다. 다음 단계로
-   - liveness: `livenessState`만 본다. 외부 의존 상태와 관계없이 200 UP
-3. **`dependency`가 DOWN인가?**
-   - 예: readiness는 503 DOWN
-   - 아니오: readiness도 200 UP
-4. **응답 본문** 세부 정보와 구성 요소를 숨겨 최상위 `status`만 보낸다
-{: .logic-flow data-title="readiness와 liveness가 갈리는 흐름"}
-
 ## MockMvc로 공개 범위를 고정한다
 
 장애 테스트는 `demo.dependency-up=false`로 Spring 컨텍스트를 시작한다. readiness의 실패와 liveness의 성공을 같은 테스트에서 검사한다.
@@ -196,10 +184,6 @@ BUILD SUCCESS
 ```
 
 MockMvc는 MVC 응답을 검증한다. 실행 JAR을 실제로 띄운 HTTP 검증은 포트 연결, 자동 설정, 노출 주소가 함께 작동하는지도 확인했다. 실제 외부 서비스 장애를 만든 실험은 아니다.
-
-## 정리
-
-readiness에는 이 앱이 요청 처리에 필요한 의존 상태를 포함했다. liveness에는 앱 자체 상태만 남겼다. 세부 정보와 구성 요소를 숨기면서 HTTP 상태 코드로 준비 여부를 판단할 수 있다.
 
 후속 실습에서는 Boolean 대신 실제 의존 서비스 호출을 연결할 수 있다. 연결 제한 시간과 실패 판정 기준을 정하고 같은 `503`, `200` 계약이 유지되는지 확인한다.
 

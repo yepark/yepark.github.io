@@ -7,8 +7,8 @@ nav_order: 2
 permalink: /spring/spring-boot/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-04
-last_modified_date: 2026-12-04
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Spring-Boot, Auto-Configuration, Actuator]
@@ -104,15 +104,12 @@ public class TodoApplication {
 
 어떤 자동 구성이 적용됐고 왜 빠졌는지 궁금하면 `--debug`로 실행한다. 시작 로그에 조건 평가 보고서(Conditions Evaluation Report)가 찍힌다.
 
-자동 구성 규칙 하나가 판단하는 순서는 이렇다.
-
 1. **클래스패스에 이 라이브러리가 있나?**
    - 아니오: 이 자동 구성은 빠진다
    - 예: 다음 단계로
 2. **개발자가 같은 종류의 빈을 직접 만들었나?**
    - 예: Boot는 물러나고 개발자의 빈을 쓴다
    - 아니오: Boot가 기본 빈을 만든다
-3. **확인** 어떤 자동 구성이 적용됐고 왜 빠졌는지는 `--debug` 실행의 조건 평가 보고서에서 본다
 {: .logic-flow data-title="자동 구성이 기본 빈을 만들지 정하는 흐름"}
 
 ## 설정: application.yml
@@ -137,7 +134,7 @@ logging:
 | `spring.jpa.open-in-view: false` | 요청 전체에 영속성 컨텍스트를 열어 두는 동작을 끈다. JDBC 연결 수명과는 구분한다. 4편에서 설명 |
 | `logging.level.org.hibernate.SQL: debug` | 실행되는 SQL을 로그로 본다 |
 
-같은 설정을 환경에 따라 바꿔야 할 때가 많다. Boot는 여러 곳의 설정을 정해진 우선순위로 합친다. 대표적인 순서는 이렇다(아래로 갈수록 우선).
+같은 설정을 환경에 따라 바꿔야 할 때가 많다. Boot는 여러 곳의 설정을 정해진 우선순위로 합치는데, 아래 목록에서 뒤에 오는 것이 앞의 값을 덮어쓴다.
 
 1. **`application.yml`**
 2. **`application-{프로파일}.yml`** 예: `application-prod.yml`
@@ -177,16 +174,6 @@ curl localhost:8089/actuator/health
 ```
 
 `status`가 `UP`이면 앱과 DB 연결이 정상이라는 뜻이다. 로드 밸런서나 Kubernetes는 이 주소로 서버 상태를 확인한다. `liveness`(살아 있나)와 `readiness`(요청을 받을 준비가 됐나)를 나눠 볼 수도 있다. 기본으로는 `health`만 웹에 공개되며, 메트릭이나 환경 정보 같은 다른 엔드포인트는 `management.endpoints.web.exposure.include`로 골라 공개한다. 환경 정보에는 비밀 값이 섞일 수 있으므로 외부에 그대로 공개하지 않는다.
-
-## 정리
-
-- Spring Boot는 스타터(라이브러리 묶음), 자동 구성(기본 빈), 내장 서버로 Spring 애플리케이션의 반복 준비를 없앤다.
-- 부모 POM이 라이브러리 버전 조합을 관리하므로 Boot 버전 하나만 관리하면 된다. Boot 4는 모듈이 기능별로 나뉘어 스타터 이름이 일부 바뀌었다.
-- `@SpringBootApplication`은 설정 + 컴포넌트 스캔 + 자동 구성이며, 진입점 패키지 아래만 스캔한다.
-- 자동 구성은 개발자가 같은 빈을 만들면 물러난다.
-- 설정은 파일 → 프로파일 파일 → 환경 변수 → 명령줄 순으로 덮어쓴다.
-- `mvn package`로 만든 jar 하나로 실행하고, Actuator로 상태를 확인한다.
-{: .summary}
 
 ## 실습 소스
 

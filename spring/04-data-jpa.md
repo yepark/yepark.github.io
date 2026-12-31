@@ -7,8 +7,8 @@ nav_order: 5
 permalink: /spring/data-jpa/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-15
-last_modified_date: 2026-12-15
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, JPA, Hibernate, Spring-Data-JPA]
@@ -144,14 +144,6 @@ update todo set created_at=?,done=?,title=? where id=?
 
 JPA는 트랜잭션 동안 읽어 온 엔티티를 **영속성 컨텍스트**라는 작업 공간에 기억해 둔다. 트랜잭션이 끝날 때 처음 읽은 상태와 지금 상태를 비교해 바뀐 엔티티에 대해 UPDATE를 만든다. 이것을 **변경 감지(dirty checking)**라고 한다. 같은 트랜잭션 안에서 같은 ID를 다시 조회하면 DB에 가지 않고 이 작업 공간의 객체를 돌려준다.
 
-위 `complete()` 호출에서 일어난 일을 순서대로 놓으면 이렇다.
-
-1. **조회** `get(id)`의 SELECT로 읽은 엔티티를 영속성 컨텍스트에 기억한다
-2. **변경** `todo.complete()`로 객체만 바꾼다. `save()`는 부르지 않는다
-3. **비교** 트랜잭션이 끝날 때 처음 읽은 상태와 지금 상태를 비교한다
-4. **UPDATE** 바뀐 엔티티에 대해 UPDATE를 만들어 실행한다
-{: .flow}
-
 그래서 JPA에서는 "객체를 바꾸면 DB가 따라 바뀐다"고 생각하면 된다. 단, **트랜잭션 안에서만** 그렇다. 트랜잭션은 [5편]({{ '/spring/transaction/' | relative_url }})에서 다룬다.
 
 ## 조심할 것 두 가지
@@ -256,16 +248,6 @@ Could not initialize proxy [com.example.nplusone.Category#8] - no session
 Spring Boot의 서블릿 JPA 웹 앱은 기본적으로 **open-in-view**를 켠다. 서비스 트랜잭션이 끝난 뒤에도 요청이 끝날 때까지 영속성 컨텍스트가 유지된다. 컨트롤러나 응답을 JSON으로 변환하는 도중 지연 로딩이 일어나면 그 시점에 추가 쿼리가 나갈 수 있다. JDBC 연결을 얼마나 오래 유지하는지는 하이버네이트의 연결 처리 방식과 트랜잭션 경계에 따라 달라진다.
 
 이 연재는 `spring.jpa.open-in-view: false`로 끄고, 서비스 안(트랜잭션 안)에서 필요한 데이터를 모두 읽어 DTO로 바꿔 내보낸다.
-
-## 정리
-
-- JPA는 객체와 테이블을 대응시키는 표준 명세, Hibernate는 그 구현, Spring Data JPA는 리포지토리 구현을 자동으로 만들어 주는 모듈이다.
-- 엔티티는 `@Entity`와 `@Id`로 선언하고, 상태 변경은 의미 있는 메서드로만 한다.
-- 리포지토리는 인터페이스만 선언하면 되고, 메서드 이름이 쿼리가 된다.
-- 트랜잭션 안에서 엔티티를 바꾸면 변경 감지로 UPDATE가 자동 실행된다.
-- 연관 객체가 있는 목록은 N+1 쿼리가 생기지 않는지 SQL 로그로 확인한다. `LAZY`로 두고, 필요한 조회에서만 `join fetch`나 `@EntityGraph`로 함께 읽는다.
-- open-in-view는 끈다.
-{: .summary}
 
 ## 실습 소스
 

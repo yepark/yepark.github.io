@@ -7,8 +7,8 @@ nav_order: 3
 permalink: /spring/rest-api/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Spring, Spring-MVC, REST, Validation, ProblemDetail]
@@ -201,7 +201,7 @@ HTTP/1.1 400
 {"detail":"입력값을 확인하세요","status":400,"title":"Bad Request","errors":{"title":"제목은 비어 있을 수 없습니다"}}
 ```
 
-앞의 요청 흐름에 이 오류 처리까지 더하면 이렇다.
+맨 앞의 요청 흐름에서 실패가 갈라져 나오는 곳은 검증과 조회, 두 군데다.
 
 1. **HTTP 요청** DispatcherServlet이 받아 주소와 메서드에 맞는 컨트롤러 메서드를 찾는다
 2. **`@Valid` 검증을 통과했나?** JSON 본문을 Java 객체로 바꾼 뒤 메서드 호출 전에 검사한다
@@ -238,15 +238,6 @@ HTTP/1.1 400
 | 현재 상태와 충돌(이미 완료됨 등) | 409 Conflict |
 | 서버 오류 | 500 (내부 정보는 응답에 넣지 않는다) |
 {: .compare}
-
-## 정리
-
-- `@RestController`와 매핑 어노테이션으로 HTTP 메서드·주소를 메서드에 연결한다. 컨트롤러는 HTTP 일만 하고 처리는 서비스에 맡긴다.
-- 엔티티 대신 요청·응답 DTO(`record`)를 쓴다.
-- `@Valid`와 Bean Validation 어노테이션으로 입력을 검증한다.
-- `@RestControllerAdvice`와 ProblemDetail로 오류 응답 형식을 통일한다.
-- 표준 예외 처리를 바꾸려면 `ResponseEntityExceptionHandler`를 상속해 재정의한다. 같은 예외를 따로 잡으면 Boot의 기본 처리기가 먼저 응답할 수 있다.
-{: .summary}
 
 ## 실습 소스
 
