@@ -17,6 +17,8 @@ tags: [iOS, MDM, DDM, Declarative-Device-Management, Software-Update, Status-Cha
 # DDM: 선언형 기기 관리 구현
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/656542e5-7aa3-4b3f-9fb2-0e5037ed5098" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 25분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 기존 MDM으로 "모든 iPad의 OS를 특정 버전으로 올리고, 다 올라갔는지 확인하라"는 일을 한다고 해 보자. 서버는 기기마다 OS 버전을 묻고, 업데이트 명령을 보내고, 다운로드가 끝났는지 다시 묻고, 설치를 예약하고, 설치됐는지 또 묻는다. 기기가 1만 대면 왕복이 수만 번이고, 그 사이 기기가 꺼지거나 잠기면 서버가 아는 상태와 실제 상태가 어긋난다.

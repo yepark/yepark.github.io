@@ -19,6 +19,8 @@ redirect_from:
 # MDM 프로파일과 정책 프로파일
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/f4bde773-d05a-4e70-9a02-abecb1181b2c" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 14분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 회사 iPhone에 설치되는 프로파일은 두 가지 역할로 나뉜다.
