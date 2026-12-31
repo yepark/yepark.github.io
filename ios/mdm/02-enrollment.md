@@ -19,6 +19,8 @@ redirect_from:
 # MDM 등록: 프로파일, ADE(DEP), 사용자 등록
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/d6627d6e-341b-4d47-98ef-513f7e7c724a" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 16분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 **등록(enrollment)**은 기기가 특정 MDM 서버를 "나를 관리하는 서버"로 받아들이는 과정이다. 등록이 끝나면 기기에는 서버 주소, 푸시 토픽, 기기 ID 인증서가 남고, 서버에는 기기의 푸시 토큰이 저장된다. 그 뒤로는 아래 [통신 흐름](#통신-흐름-깨우고-가져간다)대로 명령을 주고받는다.

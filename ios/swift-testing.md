@@ -17,6 +17,8 @@ tags: [iOS, Swift, Swift-Testing, Testing]
 # Swift Testing으로 경계값 테스트하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/afb89c72-6a89-4bac-9088-1c038c363783/artifact/45d7e578-dee3-4445-aba5-12332e73474b" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 14분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 배송비가 3,000원이고 30,000원부터 배송비가 무료라고 하자. 이 정책을 세 값으로 확인할 수 있다. 29,999원은 유료, 30,000원과 30,001원은 무료다.
