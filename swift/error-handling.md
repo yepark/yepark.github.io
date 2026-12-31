@@ -7,8 +7,8 @@ nav_order: 6
 permalink: /swift/error-handling/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Swift, Error, throws, Result]
@@ -73,18 +73,6 @@ do {
 ```
 
 `throws` 함수를 `try` 없이 부르면 컴파일 오류가 난다. 실패 가능성을 무시하고 넘어갈 수 없다. 마지막 `catch`는 위에서 걸러지지 않은 모든 오류를 받으며, 그 안에서는 `error`라는 이름으로 오류를 쓸 수 있다.
-
-위 호출이 지나가는 순서는 이렇다.
-
-1. **이메일에 `@`가 있나?**
-   - 아니오: `SignUpError.invalidEmail`을 던지고 즉시 빠져나간다
-   - 예: 다음 검사로
-2. **비밀번호가 8자 이상인가?**
-   - 아니오: `SignUpError.passwordTooShort(minimum: 8)`을 던진다
-   - 예: `가입 완료` 문장을 반환하고 `print(message)`가 실행된다
-3. **`catch` 고르기** 던진 오류는 맞는 `catch`로 간다. 위에서 걸러지지 않은 오류는 마지막 `catch`가 `error`로 받는다
-4. **결과** `kim`에는 `@`가 없어 `이메일 형식이 아닙니다: kim`을 출력한다
-{: .logic-flow data-title="signUp 호출이 do-catch로 처리되는 흐름"}
 
 처리하지 않고 위로 넘기고 싶다면 호출하는 함수도 `throws`로 선언하고 `try`만 쓰면 된다. 오류는 처리할 수 있는 계층까지 올라간다.
 
@@ -180,16 +168,6 @@ do throws(SignUpError) {
 {: .compare}
 
 중간 계층에서 `catch`로 잡아 아무것도 하지 않고 넘어가는 것(오류 삼키기)이 가장 나쁘다. 실패했는데 성공한 것처럼 다음 단계가 진행된다. 처리할 수 없으면 그대로 던진다.
-
-## 정리
-
-- 오류는 `Error`를 따르는 타입이며, 보통 열거형으로 실패 이유와 정보를 담는다.
-- `throws` 함수는 `try` 없이 부를 수 없어서, 실패 가능성을 무시할 수 없다.
-- `try?`는 이유를 버리고, `try!`는 실패 시 종료한다. 기본은 `try`와 `do-catch`다.
-- `defer`로 성공·실패와 상관없는 정리 코드를 한 번만 쓴다.
-- `Result`는 오류를 값으로 담을 때, typed throws는 오류 종류가 고정된 내부 코드에 쓴다.
-- 오류는 처리할 수 있는 계층까지 올려 보내고, 중간에서 삼키지 않는다.
-{: .summary}
 
 ## 참고
 

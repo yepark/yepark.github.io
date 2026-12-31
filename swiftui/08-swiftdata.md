@@ -7,8 +7,8 @@ nav_order: 11
 permalink: /swiftui/swiftdata/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-15
-last_modified_date: 2026-12-15
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, SwiftData, Persistence, iOS17]
@@ -340,7 +340,7 @@ swiftc -swift-version 6 migration.swift -o migration
 
 출시 후에는 "앱을 지우고 다시 설치"로 해결할 수 없으므로, 모델을 바꿀 때마다 이전 버전 데이터로 업데이트를 시험한다.
 
-위 실험에서 모델 변경이 갈린 지점을 모으면 이렇다.
+모델을 바꾸기 전에 확인할 질문은 위 실험에서 결과가 갈린 세 가지다.
 
 1. **모델 변경** 출시 후 모델의 프로퍼티를 바꾼다
 2. **값을 바꿔야 하는 변경인가?**
@@ -380,15 +380,6 @@ context.insert(TodoItem(title: "테스트"))
 {: .compare}
 
 iOS 17 이상만 지원하는 새 SwiftUI 앱이라면 SwiftData로 시작할 만하다. iOS 16 이하를 지원해야 하거나, 이미 Core Data를 쓰고 있거나, 복잡한 마이그레이션·대량 일괄 처리처럼 세밀한 제어가 필요하면 Core Data가 낫다. 모델 구성을 맞춘 경우 두 스택이 같은 저장소 파일을 쓸 수 있다. Apple의 공존 예제에서는 저장소 URL을 일치시키고 Core Data의 영구 변경 이력(`NSPersistentHistoryTrackingKey`)을 켠다. [Apple · Core Data 앱에서 SwiftData 도입하기](https://developer.apple.com/documentation/coredata/adopting-swiftdata-for-a-core-data-app)
-
-## 정리
-
-- SwiftData는 iOS 17부터 쓰는 Swift 중심의 저장 프레임워크로, `@Model` 클래스가 곧 스키마다.
-- `ModelContainer`가 저장소를, `ModelContext`가 변경 추적과 저장을 맡는다. 메인 컨텍스트는 자동 저장된다.
-- SwiftUI에서는 `@Query`로 조회하고 데이터가 바뀌면 화면이 자동 갱신된다. 조건은 `#Predicate`로 컴파일 시점에 검사한다.
-- 관계는 `@Relationship`과 삭제 규칙으로 표현한다. 작업별 컨텍스트는 `@ModelActor`로 분리하고, 저장된 모델은 식별자로 찾는다.
-- 모델 변경은 가벼운 마이그레이션이나 `VersionedSchema`로 옮긴다. 새 프로퍼티에는 기본값을, 이름을 바꾼 프로퍼티에는 `originalName`을 적는다.
-{: .summary}
 
 ## 이어서 읽기
 

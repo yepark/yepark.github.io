@@ -301,12 +301,6 @@ Main Queue는 **메인 스레드에서 작업을 하나씩 실행하는 Serial Q
 
 오래 걸리는 네트워크 처리나 이미지 계산을 Main Queue에서 실행하면 그동안 화면 그리기와 터치 처리도 밀린다. 그래서 무거운 작업은 백그라운드에서 처리하고 UI 반영만 메인으로 돌아오는 패턴을 많이 사용했다.
 
-1. **Global Queue** `DispatchQueue.global(qos: .userInitiated).async`로 무거운 작업을 맡긴다
-2. **무거운 작업** `makeThumbnail()`이 백그라운드에서 실행된다
-3. **Main Queue** `DispatchQueue.main.async`로 메인으로 돌아온다
-4. **UI 반영** `imageView.image = image`
-{: .flow}
-
 ```swift
 DispatchQueue.global(qos: .userInitiated).async {
     let image = makeThumbnail() // 무거운 작업
@@ -466,18 +460,6 @@ func loadImage() async throws -> Image {
 ### “백그라운드 큐에서 UI를 바꿔도 된다”
 
 아니다. UI 상태 변경은 메인 실행 문맥에서 해야 한다. GCD에서는 Main Queue, 현대 Swift Concurrency 코드에서는 주로 `@MainActor`를 사용한다.
-
-## 한 문장씩 다시 정리하기
-
-- `sync`: 작업이 끝날 때까지 **호출자가 기다린다**.
-- `async`: 작업을 맡기고 **호출자는 기다리지 않는다**.
-- Serial Queue: 큐 안의 작업을 **한 번에 하나씩** 실행한다.
-- Concurrent Queue: 큐 안의 여러 작업을 **겹쳐 실행할 수 있다**.
-- Main Queue: 메인 스레드에서 실행되는 **Serial Queue**다.
-- Global Queue: 시스템이 제공하는 **Concurrent Queue**다.
-- `async == concurrent`, `sync == serial`이 아니다.
-- 같은 Serial Queue에 `sync`로 다시 진입하면 데드락이 발생할 수 있다.
-{: .summary}
 
 ## 주요 API
 

@@ -124,15 +124,6 @@ print(largest(["kiwi", "apple"]) ?? "")   // kiwi
 
 `T: Comparable`이라서 `>`를 쓸 수 있다. 조건이 여럿이면 `where T: Comparable & Hashable`처럼 쓴다.
 
-`largest`가 값을 고르는 순서는 이렇다.
-
-1. **`values.first`가 있나?**
-   - 아니오: 빈 배열이므로 `nil`을 반환한다
-   - 예: 첫 값을 `result`에 담는다
-2. **순회** `v > result`인 값을 만나면 `result`를 그 값으로 바꾼다. `T: Comparable`이라서 `>`를 쓸 수 있다
-3. **결과** `result`를 반환한다. `[3, 9, 2]`에서는 9다
-{: .logic-flow data-title="largest가 가장 큰 값을 고르는 흐름"}
-
 ## some과 any
 
 프로토콜을 타입처럼 쓸 때 앞에 `some`이나 `any`를 붙인다. 둘은 뜻이 다르다.
@@ -176,15 +167,6 @@ struct MemoRepository: Repository {
 ```
 
 `Collection`의 `Element`, SwiftUI `View`의 `Body`가 이런 연관 타입이다. 연관 타입이 있는 프로토콜은 Swift 5.7부터 `any Repository`처럼 상자로 쓸 수 있지만, 그 상자에서 `findAll()`의 결과 타입은 구체적으로 알 수 없게 된다. 연관 타입이 중요하다면 제네릭이나 `some`으로 다룬다.
-
-## 정리
-
-- 프로토콜은 타입이 지켜야 할 약속이다. 코드가 구체 타입 대신 프로토콜에 의존하면 교체와 테스트가 쉬워진다.
-- 프로토콜 확장으로 기본 구현을 주면 상속 없이 공통 기능을 붙일 수 있다.
-- 제네릭은 타입을 매개변수로 받아 여러 타입에 쓰는 코드를 만들고, 제약(`T: Comparable`)으로 필요한 능력을 요구한다.
-- 반환 타입의 `some`은 하나의 구체 타입을 숨긴다. `any`에는 같은 프로토콜을 따르는 서로 다른 타입의 값을 담을 수 있다.
-- `associatedtype`은 프로토콜을 따르는 타입이 함께 정하는 연관 타입이다.
-{: .summary}
 
 ## 참고
 

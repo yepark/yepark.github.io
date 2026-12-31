@@ -95,14 +95,6 @@ catch(server) error: server
 
 이때 `catchAndReturn(.anonymous)`은 익명 사용자와 완료를 내보냈다. 값이 하나인 대체 소스라서 그렇다. `catch`에서 `.error(error)`를 반환한 경우에는 구독자가 그대로 오류를 받는다.
 
-세 번째 예제의 `catch`가 오류를 가르는 순서는 이렇다.
-
-1. **오류 도착** `fetchUser`가 error를 보낸다
-2. **`notFound`인가?**
-   - 예: `.just(.anonymous)`로 바꾼다. 구독자는 익명 사용자와 완료를 받는다
-   - 아니오: `.error(error)`를 반환한다. 구독자는 그대로 오류를 받는다
-{: .logic-flow data-title="catch가 고칠 오류만 고치는 흐름"}
-
 ## retry의 숫자는 전체 시도 횟수
 
 `retry(3)`을 쓰면 첫 구독을 포함해 최대 세 번 구독한다. 실패가 두 번까지 이어져도 세 번째 시도에서 성공할 수 있다.

@@ -4,13 +4,13 @@ parent: "Swift"
 study_group: language
 nav_order: 3
 permalink: /swift/swift-property/
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "Swift 저장·연산·지연 프로퍼티가 언제 만들어지는지, 부모와 자식의 초기화 순서와 willSet·didSet이 불리는 때를 실행해 확인합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-31
 tags: [Swift, Property]
 ---
 
@@ -163,16 +163,6 @@ didSet 0 → 150
 최종 값 100
 ```
 
-지금까지 본 옵저버의 동작을 한 흐름으로 모으면 이렇다.
-
-1. **값을 넣는 곳이 자기 `init`인가?**
-   - 예: 옵저버는 불리지 않는다
-   - 아니오: 다음 단계로
-2. **`willSet`** 새 값이 저장되기 직전에 불린다. 같은 값을 넣어도 불린다
-3. **저장** 구조체라면 값 하나만 바꿔도 구조체 전체를 새 값으로 바꾸는 것과 같다
-4. **`didSet`** 저장된 직후에 불린다. 안에서 자기 프로퍼티를 다시 고쳐도 옵저버가 또 불리지는 않는다
-{: .logic-flow data-title="프로퍼티 옵저버가 불리는 흐름"}
-
 ## 프로퍼티 래퍼
 
 프로퍼티 래퍼는 "값을 저장할 때마다 범위를 검사한다"처럼 여러 프로퍼티에 반복되는 저장 로직을 타입 하나로 만들어 `@이름` 표시로 재사용하게 하는 기능이다. SwiftUI의 `@State`, `@Binding`도 프로퍼티 래퍼다. 래퍼 타입은 `wrappedValue`를 제공해야 한다.
@@ -310,26 +300,12 @@ super.init() 다음
 
 자식의 값이 부모보다 먼저 채워진다. `given`을 넣기 전에 `super.init()`을 부르면 컴파일되지 않는다. 부모의 값이나 자기 메서드를 쓰는 코드는 `super.init()` 다음에 적는다.
 
-1. **자식의 프로퍼티** 선언에 적은 `child`가 먼저 만들어진다
-2. **자식 init 시작** `given`에 값을 넣는다. 이 값을 넣기 전에 `super.init()`을 부르면 컴파일되지 않는다
-3. **`super.init()`** 부모의 프로퍼티가 만들어지고 부모 init 본문이 실행된다
-4. **`super.init()` 다음** 부모의 값이나 자기 메서드를 쓰는 코드를 여기에 적는다
-{: .logic-flow data-title="부모와 자식 클래스의 초기화 흐름"}
-
 전체 코드는 [Types.swift](/assets/examples/swift/property-order/Types.swift)와 [main.swift](/assets/examples/swift/property-order/main.swift)에 있다.
 
 ```bash
 swiftc -swift-version 6 main.swift Types.swift -o property
 ./property
 ```
-
-## 정리
-
-- 저장 프로퍼티는 `init` 본문보다 먼저, `lazy`와 `static`, 전역 변수는 처음 읽을 때 만들어진다.
-- 연산 프로퍼티는 저장하지 않고 읽을 때마다 계산한다.
-- 옵저버는 자기 `init`에서 불리지 않고, 같은 값을 넣어도 불린다.
-- 자식 클래스는 자기 프로퍼티를 모두 채운 뒤 `super.init()`을 부른다.
-{: .summary}
 
 ## 참고 자료
 

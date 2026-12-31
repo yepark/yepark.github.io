@@ -264,12 +264,6 @@ Observable.of(1, 2)
 
 구독(subscribed) → 값 두 개 → completed → 정리(isDisposed) 순서가 그대로 보인다. "왜 값이 안 오지?" 싶을 때 가장 먼저 꺼내 보는 도구다.
 
-1. **subscribed** 구독이 시작된다
-2. **next(1), next(2)** 값 두 개가 온다
-3. **completed** 시퀀스가 끝난다
-4. **isDisposed** 구독이 정리된다
-{: .flow}
-
 ## Dispose와 메모리 관리
 
 구독은 리소스를 소모한다. 타이머, 네트워크 요청, UI 바인딩이 구독으로 살아 있으면 화면을 떠난 뒤에도 계속 실행된다.
@@ -489,7 +483,7 @@ print("응답이 오지 않았다")
 
 dispose하자마자 정리 코드가 실행되어 작업이 취소됐다. 실제 앱에서는 여기에 `URLSessionDataTask.cancel()`을 둔다. 사용자가 화면을 닫으면(DisposeBag 해제) 진행 중이던 요청도 함께 취소된다.
 
-두 실험을 합치면 `fetchUser`가 따라가는 순서는 이렇다.
+두 실험을 합치면, 응답 전에 dispose했는지와 id에 따라 경로가 세 갈래로 나뉜다.
 
 1. **구독 시작** `create` 클로저가 실행되어 "요청 시작"을 찍고, 0.5초 뒤 실행할 `work`를 예약한다
 2. **응답 전에 dispose됐나?**
@@ -524,12 +518,6 @@ dispose하자마자 정리 코드가 실행되어 작업이 취소됐다. 실제
 | `Disposables.create { }` | 구독이 끝날 때 정리 코드 |
 | `disposed(by: bag)`, `DisposeBag` | 가방이 해제될 때 구독을 함께 해제 |
 | `dispose()` | 구독 직접 해제 |
-
-## 정리
-
-`Observable`은 이벤트를 시간 순서대로 내보내는 시퀀스다. `create`의 구독 클로저는 구독이 시작될 때 실행된다. 같은 cold Observable을 두 번 구독하면 소스가 두 번 실행된다. 이벤트는 `next* (error | completed)?` 규칙을 따른다.
-
-구독은 `Disposable`을 돌려주고, `DisposeBag`으로 수명을 객체에 묶는다. 이때 클로저가 `self`를 강하게 잡으면 객체가 해제되지 않으므로 `[weak self]`를 쓴다.
 
 다음에는 흐름을 가공하는 [Operator — 변환]({{ "/swift/rxswift/operators-transform/" | relative_url }})을 살펴본다.
 

@@ -7,8 +7,8 @@ nav_order: 15
 permalink: /swift/arc-retain-cycle/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-18
-last_modified_date: 2026-12-18
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Swift, ARC, Memory, Closure, Concurrency]
@@ -351,15 +351,6 @@ func testDownloaderIsReleased() {
 | 반복 타이머·블록 알림 관찰을 정리하지 않는다 | 실행 루프와 알림 센터가 블록을 계속 갖고 있다 | `[weak self]`로 해제되게 하고 `deinit`에서 `invalidate()`·관찰 해제 |
 | `deinit` 로그가 없으니 누수도 없다고 판단 | `deinit`이 아예 불리지 않는 것이 누수의 증상이다 | 로그가 "찍히는지"를 확인하고, 메모리 그래프로 남은 인스턴스를 찾는다 |
 {: .compare}
-
-## 정리
-
-- ARC는 마지막 강한 참조가 사라지는 순간 인스턴스를 해제한다. `deinit` 본문이 먼저 실행되고 저장 프로퍼티는 그 뒤에 놓인다.
-- 순환은 서로를 강하게 잡는 두 객체, 또는 `self`가 소유한 클로저가 `self`를 강하게 잡을 때 생긴다. 소유하지 않는 쪽을 `weak`로 바꿔 끊는다.
-- 클로저를 바깥이 갖고 있으면 순환이 아니라 수명 연장이다. 반복 타이머와 알림 관찰처럼 바깥이 놓지 않는 경우에만 누수가 된다.
-- 캡처 목록은 클로저를 만드는 순간에 평가된다. `[weak self]`의 `guard let self`는 끝나지 않는 반복문 앞에 두지 않는다.
-- `unowned`는 대상이 반드시 더 오래 산다는 약속이고, 어기면 앱이 멈춘다. 확신이 없으면 `weak`를 쓴다.
-{: .summary}
 
 ## 참고
 

@@ -5,12 +5,12 @@ parent: RxSwift
 grand_parent: Swift
 nav_order: 3
 permalink: /swift/rxswift/operators-combine/
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-31
 tags: [Swift, RxSwift, Operator, merge, combineLatest, zip]
 ---
 
@@ -425,18 +425,6 @@ loginButton.rx.tap
 `rx.text.orEmpty`는 텍스트필드의 현재 값을 구독하자마자 하나 내보낸다. 그래서 combineLatest가 처음부터 동작한다.
 
 `flatMapFirst`는 요청이 진행 중일 때 들어온 탭을 버린다. `catch`를 `flatMapFirst` **안쪽**에 둔 것도 중요하다. 바깥에 두면 한 번 실패한 뒤로 버튼이 더 이상 반응하지 않는다. 이유는 [Error Handling]({{ "/swift/rxswift/error-handling/" | relative_url }})에서 실행해 본다.
-
-탭 한 번이 처리되는 순서는 이렇다.
-
-1. **탭** 로그인 버튼을 누른다
-2. **값 가져오기** `withLatestFrom`이 탭 순간의 아이디와 비밀번호를 가져간다
-3. **요청이 진행 중인가?**
-   - 예: `flatMapFirst`가 이 탭을 버린다
-   - 아니오: `viewModel.login` 요청을 보낸다
-4. **요청이 성공했나?**
-   - 성공: "로그인 성공"을 출력한다
-   - 실패: 안쪽 `catch`가 에러를 출력하고 `.empty()`로 바꾼다. 버튼은 계속 동작한다
-{: .logic-flow data-title="로그인 버튼 탭이 처리되는 흐름"}
 
 ## 정리
 

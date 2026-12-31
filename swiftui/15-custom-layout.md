@@ -7,8 +7,8 @@ nav_order: 13
 permalink: /swiftui/custom-layout/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, Layout, UI]
@@ -163,8 +163,6 @@ SwiftUI 부모는 자식에게 쓸 수 있는 크기를 **제안**한다. 자식
 
 계산이 끝난 뒤 높이는 `y + rowHeight`다. 마지막 줄 뒤에 불필요한 세로 간격을 더하지 않는다. 자식이 하나도 없으면 너비와 높이가 모두 0인 결과가 나온다.
 
-`plan(sizes:width:)`이 태그 하나씩 처리하는 순서는 이렇다.
-
 1. **준비** `limit`은 제안 너비와 가장 넓은 태그 너비 중 큰 값이고(너비가 `nil`이거나 무한하면 한 줄에 놓는 너비), `x`, `y`, `rowHeight`는 0에서 시작한다
 2. **다음 태그를 놓으면 `limit`을 넘고 현재 줄에 이미 태그가 있나?**
    - 예: `x`를 0으로, `y`에 `rowHeight + spacing`을 더하고 `rowHeight`를 0으로 돌려 다음 줄로 내려간다
@@ -214,10 +212,6 @@ Xcode 27.2의 iPhone 17e 시뮬레이터, iOS 27.2에서 실행했다. UI 테스
 간격은 `spacing` 하나로 고정했다. SwiftUI 각 자식이 선호하는 간격을 반영하려면 `LayoutSubview.spacing`에서 이웃 뷰 사이의 거리를 계산할 수 있다.
 
 배치 순서는 왼쪽부터다. 오른쪽에서 왼쪽으로 읽는 언어까지 지원하려면 앱의 `layoutDirection`과 배치 방향을 함께 설계하고 실제 언어 환경에서 확인한다.
-
-## 정리
-
-`Layout`에서는 필요한 크기를 답하는 단계와 실제 좌표를 주는 단계를 구현한다. 태그가 다음 줄로 넘어가는 규칙은 한 함수에서 계산하고, 측정과 배치가 같은 규칙을 사용하게 했다.
 
 다음 글에서는 긴 목록에서 특정 ID의 항목을 찾아 화면 안으로 이동시킨다. [ScrollViewReader로 원하는 노트로 이동하기]({{ '/swiftui/scroll-control/' | relative_url }})
 

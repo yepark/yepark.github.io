@@ -7,8 +7,8 @@ nav_order: 4
 permalink: /swiftui/identity-navigation/
 date: 2026-11-26
 first_written: 2026-11-26
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, iOS]
@@ -118,7 +118,7 @@ Child.body serial=1
 
 보기에는 둘 다 "여백이 생긴다"로 같다. 하지만 방법 1은 상태가 초기화됐고(`serial=2`), 방법 2는 유지됐다(`serial=1`).
 
-두 실험에서 `@State`가 이어지거나 새로 만들어진 순서를 모으면 이렇다.
+두 실험의 결과는 결국 한 질문, 정체성이 같은가로 갈린다.
 
 1. **부모 다시 계산** 부모의 `body`가 다시 계산되며 `Child()` struct도 새로 만들어진다
 2. **기본값 생성** `@State`의 기본값이 새로 만들어진다(`nextSerial()`)
@@ -178,12 +178,6 @@ struct MailListView: View {
 ```
 
 `NavigationLink`는 "어디로 갈지(뷰)"가 아니라 **"무슨 값을 보여 줄지(`mail`)"** 만 넘긴다. 그 값을 받아 어떤 화면을 띄울지는 `.navigationDestination(for:)`이 정한다. Apple 문서의 설명대로, 링크를 누르면 상세 화면이 스택 위에 올라가고 뒤로 가면 빠진다.
-
-1. **링크 탭** `NavigationLink`가 보여 줄 값 `mail`을 넘긴다
-2. **목적지 결정** `.navigationDestination(for: Mail.self)`가 그 값으로 띄울 화면을 정한다
-3. **스택에 추가** 상세 화면이 스택 위에 올라간다
-4. **뒤로 가기** 상세 화면이 스택에서 빠진다
-{: .flow}
 
 {: .warning }
 이 코드는 iOS 16 배포 대상으로 컴파일만 확인했고 실제로 화면을 눌러 보지는 않았다. iOS 15 대상으로 컴파일하면 `'NavigationStack' is only available in iOS 16.0 or newer` 오류가 난다. iOS 15 이하는 예전 `NavigationView`를 써야 한다.

@@ -7,8 +7,8 @@ nav_order: 14
 permalink: /swiftui/scroll-control/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-15
-last_modified_date: 2026-12-15
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, ScrollViewReader, LazyVStack]
@@ -132,15 +132,6 @@ UI 테스트용 문자열 `note-80`은 `scrollTo`의 정수 80과 별개다. 스
 
 버튼 안에서 배열에 추가한 직후 `scrollTo`까지 호출하면, 화면에 새 ID를 반영하는 시점과 이동 요청 시점을 함께 다뤄야 한다. 예제는 목록 개수의 변경에 반응하도록 이동 요청을 연결한다. 이 흐름은 아래 시뮬레이터에서 노트 101로 이동하는 것으로 확인했다.
 
-1. **추가 버튼** `마지막 ID + 1`로 새 노트를 만들어 `notes`에 넣는다
-2. **개수 변경 감지** `.onChange(of: notes.count)`가 반응한다
-3. **마지막 ID가 있나?**
-   - 아니오: guard에서 이동 요청을 끝낸다
-   - 있다: 다음 단계로
-4. **이동 요청** `proxy.scrollTo(lastID, anchor: .bottom)`이 `.id(note.id)`가 같은 행을 찾는다
-5. **결과** 노트 101이 표시 영역에 들어온다
-{: .logic-flow data-title="노트를 추가한 뒤 마지막 행으로 이동하는 흐름"}
-
 새 행 하나를 서버에서 받아 추가하는 기능이라면 서버에서 받은 안정적인 ID를 사용한다. 예제의 `마지막 ID + 1`은 메모리 안에서 연습하기 위한 규칙이다.
 
 {: .warning }
@@ -178,10 +169,6 @@ Xcode 27.2, iOS 27.2의 iPhone 17e 시뮬레이터에서 UI 테스트를 실행�
 {: .steps}
 
 사용자에게 이동을 애니메이션으로 보여 주려면 호출을 `withAnimation`으로 감쌀 수 있다. 동작 줄을 바꾼 뒤에는 Reduce Motion 설정과 실제 기기에서 속도와 읽기 편의성을 확인한다.
-
-## 정리
-
-스크롤 이동은 행의 안정적인 ID에서 시작한다. `ScrollViewReader`가 제공하는 프록시에 그 ID와 정렬 지점을 넘긴다. 데이터를 추가해 이동할 때는 새 항목이 목록에 반영되는 시점과 사용자가 읽던 위치를 함께 고려한다.
 
 이어서 폼처럼 입력이 많은 화면에서는 키보드와 포커스도 제어해야 한다. [폼 검증과 포커스 이동]({{ '/swiftui/form-focus/' | relative_url }})
 

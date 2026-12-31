@@ -7,8 +7,8 @@ nav_order: 7
 permalink: /swift/string-unicode/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Swift]
@@ -100,12 +100,6 @@ NSRange: 12 3
 
 `family`는 `startIndex`에서 한 글자 이동한 위치다. 거기서 두 글자 더 이동한 `end`까지 반열린 범위를 만들면 가족 이모지와 한글이 들어간다. 범위 끝 위치 자체는 결과에 포함되지 않는다.
 
-1. **`startIndex`** 첫 글자 `A`의 위치
-2. **`family`** `index(after:)`로 한 글자 이동한 가족 이모지 위치
-3. **`end`** `index(family, offsetBy: 2)`로 두 글자 더 이동한 위치
-4. **`excerpt`** `family..<end`는 끝 위치를 빼고 `👨‍👩‍👧‍👦한`을 담는다
-{: .flow}
-
 {: .warning }
 `endIndex`는 마지막 글자 바로 뒤 위치다. 빈 문자열에서는 `startIndex`와 `endIndex`가 같다. 두 경우 모두 그 위치를 첨자로 글자를 읽을 수 없다. 문자열 변경 후에는 변경 전 인덱스를 계속 사용하지 말고 필요한 범위를 다시 구한다.
 
@@ -131,19 +125,6 @@ Foundation 문자열 API의 `NSRange`는 UTF-16 코드 단위로 해석한다. �
 `NSRange(range, in: note)`는 Swift 범위를 그 문자열의 UTF-16 범위로 바꾼다. 반대 방향은 `Range(nsRange, in: note)`다. 변환에 넘기는 문자열은 범위를 계산했던 문자열과 같아야 한다.
 
 외부에서 받은 범위는 변환 결과가 없을 수 있다. 예제는 같은 문자열에서 만든 범위를 곧바로 되돌리므로 강제 추출했다. 정규식 결과나 편집기 입력을 연결할 때는 옵셔널 결과를 확인하고 유효한 범위만 처리한다.
-
-1. **Swift 범위** `note.range(of:)`로 `한é`의 범위를 구한다
-2. **UTF-16 범위로 변환** `NSRange(range, in: note)`가 위치 12, 길이 3을 만든다
-3. **Swift 범위로 복원** `Range(nsRange, in: note)`에는 범위를 계산했던 문자열과 같은 문자열을 넘긴다
-4. **변환 결과가 있나?**
-   - 있다: 유효한 범위이므로 처리한다. 예제는 같은 문자열에서 만든 범위라 강제 추출했다
-   - 없다: 외부에서 받은 범위는 변환 결과가 없을 수 있으니 처리하지 않는다
-5. **결과** `note[restored]`가 `한é`를 돌려준다
-{: .logic-flow data-title="NSRange와 Swift 범위를 오가는 흐름"}
-
-## 정리
-
-화면 글자 수, 유니코드 구성 값, 저장 바이트 수를 따로 확인했다. 인덱스는 해당 문자열에서 계산하고, Foundation과 범위를 교환할 때 같은 문자열을 사용했다.
 
 다음 글에서는 값이 같다는 판단이 컬렉션에 미치는 영향을 본다. [Hashable과 식별자](/swift/hashable-identity/)
 

@@ -5,12 +5,12 @@ parent: RxSwift
 grand_parent: Swift
 nav_order: 2
 permalink: /swift/rxswift/operators-transform/
-last_modified_at: 2026-11-26
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-25
 first_written: 2026-11-25
-last_modified_date: 2026-11-26
+last_modified_date: 2026-12-31
 tags: [Swift, RxSwift, Operator, map, flatMap, filter]
 ---
 
@@ -472,7 +472,7 @@ extension P2Tests {
 2. `distinctUntilChanged`: 250에 debounce를 통과한 "sw"는 직전 값과 같아서 버려졌다. 요청 목록에 "sw"가 한 번만 있다.
 3. `flatMapLatest`: 350에 "co" 요청이 나갔다(응답 예정 430). 410에 "rx"가 오자 "co" 요청은 취소됐다. 그래서 `["Combine"]`은 화면에 그려지지 않았다.
 
-입력 하나가 세 연산자를 지나는 순서를 한 번에 보면 이렇다.
+위 세 단계를 입력 하나의 입장에서 다시 보면, 값이 버려질 수 있는 지점이 세 군데다.
 
 1. **입력** 검색창에 새 값이 들어온다
 2. **50틱 동안 조용했나?**

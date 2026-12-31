@@ -440,7 +440,7 @@ do(onNext:) 실행 횟수: 2
 | `share(replay: 1, scope: .forever)` | 마지막 1개 먼저 | 저장한 값을 계속 기억 |
 {: .compare}
 
-새 구독자가 `share`된 Observable을 구독할 때 위 실행 결과가 갈린 지점을 흐름으로 보면 이렇다.
+위 실행에서 새 구독자가 받은 값은 두 가지, 다른 구독자가 남아 있었는지와 scope에 따라 갈렸다.
 
 1. **구독** 공유된 Observable을 새로 구독한다
 2. **지금 다른 구독자가 있나?**
@@ -514,12 +514,6 @@ Input과 Output을 명시적으로 분리하면 테스트할 때 Input에 값을
 | `PublishRelay` / `BehaviorRelay` / `ReplayRelay` | `RxRelay`. 오류·완료 없이 `accept(_:)`로 값만 전달 |
 | `relay.value` | `BehaviorRelay`의 현재 값 |
 | `share()`, `share(replay:scope:)` | 하나의 구독을 여러 구독자가 공유 |
-
-## 정리
-
-Subject는 Observable과 Observer를 겸한다. 외부에서 이벤트를 주입해야 할 때 쓴다. 네 Subject는 늦은 구독자에게 무엇을 주는지가 다르다. 끝난 Subject는 되살릴 수 없으므로 UI 바인딩에서는 종료 없는 Relay가 더 안전하다.
-
-Subject는 구독자가 생기기 전에 이벤트를 받을 수 있다. 앞서 만든 서버 예제는 구독마다 새 요청이 시작되는 cold Observable이다. 여러 구독이 요청을 함께 사용하거나 마지막 값을 다시 받아야 할 때는 `share`의 replay 값과 scope를 정한다.
 
 다음에는 어떤 스레드에서 작업을 실행하고 결과를 받을지 제어하는 [Scheduler]({{ "/swift/rxswift/scheduler/" | relative_url }})를 살펴본다.
 

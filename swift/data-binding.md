@@ -4,13 +4,13 @@ parent: "Swift"
 study_group: design
 nav_order: 11
 permalink: /swift/data-binding/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "MainActor에 격리한 Box에서 초기 값, 다중 구독, 취소 토큰, 콜백 중 구독 변경과 중첩 대입을 구현하고 테스트합니다. Observation·Combine과의 선택 기준도 구분합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [Swift, Data-Binding, MVVM, Observation]
 ---
 
@@ -133,12 +133,6 @@ public final class ValueBox<Value> {
 
 `observe`는 ID와 클로저를 저장하고, 토큰을 만든 뒤 현재 값을 즉시 전달한다. 따라서 호출자가 토큰을 받기 전에 초기 콜백이 실행된다. API 사용자는 이 순서를 알아야 한다. 초기 콜백에서 아직 대입되지 않은 자기 토큰을 참조하는 코드로 설계하지 않는다.
 
-1. **저장** 새 `UUID`와 listener 클로저를 저장하고 순서 배열에 ID를 넣는다
-2. **토큰 생성** Box를 약하게 캡처한 취소 클로저로 토큰을 만든다
-3. **초기 전달** 현재 값을 listener에 즉시 전달한다
-4. **반환** 호출자는 초기 콜백이 끝난 뒤에 토큰을 받는다
-{: .flow}
-
 다운로드 소스의 `StateFlowProbe` 실행 파일이다. `swift run StateFlowProbe`로 실행한다.
 
 ```swift
@@ -205,8 +199,6 @@ A1 B1 A2 B2
 
 `isDelivering`이 켜져 있으면 안쪽 `drain()`은 반환한다. 바깥 `while`이 `pending`에 추가된 이벤트를 이어서 처리한다. 매번 `removeFirst()`로 배열 앞을 이동시키는 대신 인덱스로 읽고 마지막에 비운다.
 
-값 대입부터 전달까지의 순서는 이렇다.
-
 1. **대입** setter가 `storedValue`를 즉시 바꾸고 새 값을 `pending`에 넣은 뒤 `drain()`을 부른다
 2. **이미 전달 중인가?**
    - 예: 안쪽 `drain()`은 반환한다. 바깥 `while`이 추가된 이벤트를 이어서 처리한다
@@ -267,10 +259,6 @@ BOX weak cancellation capture: box released
 {: .compare}
 
 기능이 늘 때마다 이 Box에 연산자를 계속 붙이기 전에 기존 도구가 제공하는 보장을 비교한다. 한 값의 변경 알림과 네트워크 요청의 취소는 같은 API가 아니다.
-
-## 정리
-
-바인딩은 값을 저장하는 것과 값을 전달하는 것, 전달을 끝내는 것을 함께 설계해야 한다. 구독 토큰을 실제 ID 제거에 연결하고, 알림 중 구독 변경과 중첩 쓰기의 순서를 정해 실행했다. UI에만 필요한 관찰이라면 격리 범위도 UI 상태의 소유자와 맞춘다.
 
 이어서 [UIKit 입력을 SwiftUI에 연결하기](/swiftui/uikit-preview/)에서 UIKit의 입력 이벤트를 Binding으로 전달하는 경계를 확인한다.
 

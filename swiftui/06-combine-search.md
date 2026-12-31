@@ -7,8 +7,8 @@ nav_order: 9
 permalink: /swiftui/combine-search/
 date: 2026-11-26
 first_written: 2026-11-26
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, iOS, Combine]
@@ -86,8 +86,6 @@ final class SearchModel: ObservableObject {
 이 검색에서는 새 검색어가 들어오는 즉시 이전 구독을 끊는다. 입력을 먼저 `debounce`하고 나서 `switchToLatest`에 전달하면, 300ms 대기 중에는 이전 요청이 살아 있어 오래된 응답이 화면에 올 수 있다. 여기서는 **검색어마다 대기와 요청을 하나의 내부 Publisher로 묶고**, 새 검색어를 받는 즉시 `switchToLatest`로 바꾼다. 이는 이전 대기까지 취소해서 결과적으로 300ms 동안 잠잠해진 검색어만 서버에 보낸다.
 
 `catch`는 한 검색의 내부에 있다. 오류를 화면 상태 `.failed`로 바꾼 뒤에도 바깥 `$query` 구독은 다음 입력을 받을 수 있다. 같은 검색어로 다시 시도하는 버튼을 추가하려면 별도 재시도 입력을 연결한다. 현재 코드는 정리한 검색어가 같으면 요청을 건너뛴다.
-
-`SearchModel`의 파이프라인이 검색어 하나를 처리하는 순서는 이렇다.
 
 1. **정리** `$query`가 보낸 문자열의 앞뒤 공백을 제거한다
 2. **이전과 같은 검색어인가?**

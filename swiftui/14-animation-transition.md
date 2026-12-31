@@ -7,8 +7,8 @@ nav_order: 12
 permalink: /swiftui/animation-transition/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [SwiftUI, Animation, Transition]
@@ -123,7 +123,7 @@ SwiftUI는 뷰의 정체성을 바탕으로 이전 뷰와 새 뷰의 관계를 �
 
 동작을 줄인 상태에서 안내 영역을 아예 표시하지 않으면 정보에 접근하는 기능까지 바뀐다. 움직임에 관한 설정이 어떤 정보를 숨길지 정하는 값으로 쓰이지 않도록 한다.
 
-버튼을 한 번 눌렀을 때 예제가 거치는 순서를 모으면 이렇다.
+버튼 한 번에 동작이 갈리는 곳은 동작 줄이기 설정과, 바뀐 것이 같은 뷰의 속성인지 뷰의 삽입·제거인지 두 군데다.
 
 1. **버튼 탭** 버튼 동작이 시작된다
 2. **동작 줄이기가 켜져 있나?**
@@ -185,10 +185,6 @@ Xcode 27.2, iOS 27.2의 iPhone 18 Pro 시뮬레이터에서 UI 테스트를 실�
 
 {: .question }
 상세 영역의 `if expanded`를 없애고 항상 뷰를 남긴 채 opacity만 0으로 만들면, 레이아웃 공간과 뷰 상태는 어떻게 달라질까? 삽입·제거가 발생하는지를 기준으로 생각해 보자.
-
-## 정리
-
-하나의 상태가 목표 각도와 상세 뷰의 존재 여부를 정한다. `withAnimation`은 상태 변경에 애니메이션을 지정하고, `transition`은 뷰가 들어오고 나갈 때의 효과를 정한다. 뷰의 수명과 편집 상태 소유권은 따로 결정한다.
 
 다음에는 컨테이너가 자식 뷰의 크기를 측정하고 위치를 직접 정하는 `Layout`으로 넘어간다. [직접 만드는 레이아웃](/swiftui/custom-layout/)
 

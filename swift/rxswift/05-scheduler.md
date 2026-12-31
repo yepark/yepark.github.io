@@ -127,12 +127,6 @@ wait(0.2)
 
 두 번째 예제에서 소스는 `main`에서 구독됐고, 이벤트는 `io`, `work`, `main` 순서로 이동했다. 큐를 옮기는 지점이 실제 이벤트 경계다.
 
-1. **create 클로저** `main`에서 구독되어 값을 낸다
-2. **map1** `observe(on: io)` 뒤라 `io`에서 실행
-3. **map2** `observe(on: work)` 뒤라 `work`에서 실행
-4. **subscribe** `observe(on: MainScheduler.instance)` 뒤라 `main`에서 받는다
-{: .flow}
-
 ## MainScheduler.instance와 asyncInstance
 
 메인 큐에서 `MainScheduler.instance`에 작업을 맡기면 현재 호출 안에서 바로 실행될 수 있다. `asyncInstance`는 메인 큐에 비동기로 예약한다. 구독 호출 다음 줄과 수신 출력의 순서를 확인한다.
@@ -295,19 +289,6 @@ loadBytes(imageURL)
     .disposed(by: disposeBag)
 ```
 
-위 코드에서 이미지 하나가 화면에 들어가기까지의 순서는 이렇다.
-
-1. **요청** `loadBytes`가 URLSession 작업을 시작한다
-2. **응답에 error가 있나?**
-   - 예: `onError`로 끝나고 구독이 "이미지 로드 실패"를 출력한다
-   - 아니오: 다음 단계로
-3. **data가 있나?**
-   - 예: `onNext(data)` 뒤 `onCompleted()`
-   - 아니오: `onError(URLError(.badServerResponse))`
-4. **디코딩** `observe(on: decodeQueue)` 뒤의 `map`이 디코딩 큐에서 `UIImage`로 바꾼다
-5. **화면 반영** `observe(on: MainScheduler.instance)` 뒤 메인 큐에서 `imageView.image`에 넣는다
-{: .logic-flow data-title="이미지 비동기 로드 흐름"}
-
 ## 주요 API
 
 | API | 역할 |
@@ -319,10 +300,6 @@ loadBytes(imageURL)
 | `ConcurrentDispatchQueueScheduler(qos:)` | 동시 큐 스케줄러 |
 | `TestScheduler(initialClock:)` | `RxTest`. 가상 시간 스케줄러 |
 | `createHotObservable`, `createObserver`, `start()` | 가상 시간에 이벤트를 배치하고 기록 |
-
-## 정리
-
-`subscribe(on:)`은 구독과 해제를, `observe(on:)`은 이벤트 전달을 옮긴다. 소스가 자체 큐에서 이벤트를 내보내면 이벤트가 나오는 위치부터 확인한다. 테스트에서는 실제 시간 대신 `TestScheduler`를 쓰고, `resolution`을 연산자 단위와 맞춘다.
 
 다음에는 [Error Handling]({{ "/swift/rxswift/error-handling/" | relative_url }})에서 실패한 요청을 복구하거나 재시도한다.
 
