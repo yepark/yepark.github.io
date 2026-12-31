@@ -1,5 +1,5 @@
 ---
-title: "Siri AI와 App Intents"
+title: "Siri AI와 App Intents: AppEntity 조회와 이름이 같은 항목 처리"
 description: "Siri AI와 App Intents의 실행 경로, AppEntity·EntityQuery의 ID 조회와 동명 항목 처리, Spotlight·스키마·화면 문맥 및 데이터 검증을 실행 예제로 설명합니다."
 parent: iOS
 study_group: apple-ai
@@ -16,7 +16,7 @@ related:
   - "/ai/using-ai/structured-output/"
 ---
 
-# Siri AI와 App Intents
+# Siri AI와 App Intents: AppEntity 조회와 이름이 같은 항목 처리
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/7b5d052b-6f48-4e27-b8b2-65ceb3a40de0/artifact/b173ae77-ecd2-4d63-a524-96c2838c1499" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

@@ -1,5 +1,5 @@
 ---
-title: "MLX 자동 미분과 학습 루프"
+title: "MLX 자동 미분과 학습 루프: y=2x+1을 직접 학습시키기"
 description: "MLX로 y=2x+1을 직접 학습하며 예측·평균제곱오차·자동 미분·경사 하강법·평가 경계와 파라미터 저장을 실행 결과로 설명합니다."
 parent: MLX
 grand_parent: iOS
@@ -14,7 +14,7 @@ seo:
 tags: [MLX, Python, Autodiff, Training]
 ---
 
-# MLX 자동 미분과 학습 루프
+# MLX 자동 미분과 학습 루프: y=2x+1을 직접 학습시키기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/1c26f93b-3765-4adf-8653-f26c7d2430fc" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

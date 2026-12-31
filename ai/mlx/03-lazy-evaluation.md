@@ -1,5 +1,5 @@
 ---
-title: "MLX 지연 평가와 성능 측정"
+title: "MLX 지연 평가: 계산이 실제로 끝나는 시점을 알고 시간 재기"
 description: "MLX 계산 그래프의 구성·스케줄링·완료 대기를 구분하고, 재현 가능한 CPU/GPU 벤치마크와 메모리 지표를 해석합니다."
 parent: MLX
 grand_parent: iOS
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [MLX, Python, Lazy-Evaluation, Benchmark]
 ---
 
-# MLX 지연 평가와 성능 측정
+# MLX 지연 평가: 계산이 실제로 끝나는 시점을 알고 시간 재기
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/c0d96d05-0ad7-40af-b915-8e1d3a1ba755" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 22분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

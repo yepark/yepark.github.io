@@ -1,5 +1,5 @@
 ---
-title: "Swift 프로퍼티와 초기화"
+title: "Swift 프로퍼티와 초기화: 만들어지는 시점과 초기화 순서 확인하기"
 parent: "Swift"
 study_group: language
 nav_order: 3
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [Swift, Property]
 ---
 
-# Swift 프로퍼티와 초기화
+# Swift 프로퍼티와 초기화: 만들어지는 시점과 초기화 순서 확인하기
 {: .no_toc }
 
 {% include article-toc.md %}

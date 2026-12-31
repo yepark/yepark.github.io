@@ -1,5 +1,5 @@
 ---
-title: "구조화된 동시성과 TaskGroup"
+title: "구조화된 동시성과 TaskGroup: 자식 작업의 수명과 오류 전파"
 parent: Concurrency
 grand_parent: Swift
 nav_order: 4
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Async-Let, TaskGroup]
 ---
 
-# 구조화된 동시성과 TaskGroup
+# 구조화된 동시성과 TaskGroup: 자식 작업의 수명과 오류 전파
 {: .no_toc }
 
 {% include article-toc.md %}

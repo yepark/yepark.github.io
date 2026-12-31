@@ -1,5 +1,5 @@
 ---
-title: "MLX 배열과 수치 연산"
+title: "MLX 배열 연산: shape, broadcasting, 행렬곱과 실패 사례"
 description: "MLX 배열의 shape, dtype, stride, broadcasting, reduction과 행렬곱을 수식·실행 결과·실패 사례로 분석합니다."
 parent: MLX
 grand_parent: iOS
@@ -16,7 +16,7 @@ last_modified_date: 2026-12-31
 tags: [MLX, Python, Array]
 ---
 
-# MLX 배열과 수치 연산
+# MLX 배열 연산: shape, broadcasting, 행렬곱과 실패 사례
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/4c80f51e-dc58-4ffe-957f-4ab48eea29f9/artifact/fb96462b-9d37-4c25-ba6a-7b4b79db6a52" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 13분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

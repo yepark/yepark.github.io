@@ -1,5 +1,5 @@
 ---
-title: "MDM 프로파일과 정책 프로파일"
+title: "MDM 프로파일과 정책 프로파일: .mobileconfig 구조와 설치·교체·제거"
 description: "Apple 구성 프로파일(.mobileconfig)의 구조와 주요 페이로드, 식별자 규칙, 설치·교체·제거 동작, 서명과 민감 정보 처리, 그리고 기기를 MDM 서버에 묶는 com.apple.mdm 페이로드의 키(ServerURL, Topic, AccessRights 비트, ServerCapabilities, 피닝)와 바꿀 수 없는 값, 암호 정책·제한 프로파일의 키와 감독·사용자 등록 조건을 Apple 공식 스키마로 검사한 Python 예제로 설명합니다."
 parent: Apple MDM
 grand_parent: iOS
@@ -16,7 +16,7 @@ redirect_from:
   - /ios/mdm/profiles/
 ---
 
-# MDM 프로파일과 정책 프로파일
+# MDM 프로파일과 정책 프로파일: .mobileconfig 구조와 설치·교체·제거
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/f4bde773-d05a-4e70-9a02-abecb1181b2c" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 14분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

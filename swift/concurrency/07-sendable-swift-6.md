@@ -1,5 +1,5 @@
 ---
-title: "Sendable과 Swift 6 동시성 검사"
+title: "Sendable과 Swift 6 동시성 검사: 자주 나오는 오류 세 가지 고치기"
 parent: Concurrency
 grand_parent: Swift
 nav_order: 7
@@ -14,7 +14,7 @@ last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Sendable, Swift-6]
 ---
 
-# Sendable과 Swift 6 동시성 검사
+# Sendable과 Swift 6 동시성 검사: 자주 나오는 오류 세 가지 고치기
 {: .no_toc }
 
 {% include article-toc.md %}
