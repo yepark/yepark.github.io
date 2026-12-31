@@ -1,0 +1,62 @@
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+
+== 0. 시험용 루트 CA
+subject=CN = Example Lab Test CA
+
+== 1. 요청자가 보낸 CSR: 검토 안 한 도메인 + CA:TRUE + keyCertSign
+Certificate request self-signature verify OK
+            Requested Extensions:
+                X509v3 Subject Alternative Name: 
+                    DNS:www.example.com, DNS:login.bank.example
+                X509v3 Basic Constraints: critical
+                    CA:TRUE
+                X509v3 Key Usage: critical
+                    Digital Signature, Certificate Sign
+                X509v3 Extended Key Usage: 
+                    TLS Web Server Authentication
+
+== 2. CA가 -copy_extensions copy 로만 발급
+X509v3 Subject Alternative Name: 
+    DNS:www.example.com, DNS:login.bank.example
+X509v3 Basic Constraints: critical
+    CA:TRUE
+X509v3 Key Usage: critical
+    Digital Signature, Certificate Sign
+
+== 3. 요청자가 발급받은 인증서로 다른 이름의 인증서를 직접 서명
+subject=CN = pay.other.example
+issuer=CN = www.example.com
+leaf.pem: OK
+
+== 4. CA가 -extfile로 기본 제약·용도를 정하고 copy/copyall
+-- -copy_extensions copy -extfile server.ext
+X509v3 Subject Alternative Name: 
+    DNS:www.example.com, DNS:login.bank.example
+X509v3 Basic Constraints: critical
+    CA:FALSE
+X509v3 Key Usage: critical
+    Digital Signature
+-- -copy_extensions copyall -extfile server.ext
+X509v3 Subject Alternative Name: 
+    DNS:www.example.com, DNS:login.bank.example
+X509v3 Basic Constraints: critical
+    CA:FALSE
+X509v3 Key Usage: critical
+    Digital Signature
+
+== 5. challengePassword 속성
+  132:d=4  hl=2 l=   9 prim:     OBJECT            :challengePassword
+  145:d=5  hl=2 l=  10 prim:      UTF8STRING        :Otp-482913
+
+== 6. 정책 검사 (review_csr.py)
+cryptography 50.0.1
+== good.csr  (CN=www.example.com)
+   발급 가능
+== evil.csr  (CN=www.example.com)
+   거부
+   - SAN login.bank.example: 검토하지 않은 도메인
+   - basicConstraints CA:TRUE 요청
+   - keyUsage에 keyCertSign/cRLSign 요청
+== pw.csr  (CN=www.example.com)
+   거부
+   - challengePassword가 평문으로 들어 있음: Otp-482913

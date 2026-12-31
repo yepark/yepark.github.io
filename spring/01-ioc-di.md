@@ -191,12 +191,94 @@ public class TodoService {
 
 ## 같은 타입의 빈이 여럿이면
 
-`EmailSender`와 `SmsSender`를 둘 다 빈으로 등록하면, `MessageSender`를 원하는 곳에서 컨테이너는 무엇을 넣어야 할지 모른다. 시작할 때 "`MessageSender` 타입 빈이 2개"라는 오류가 난다. 어느 쪽에서 정하느냐에 따라 방법이 셋으로 나뉜다.
+`EmailSender`와 `SmsSender`를 둘 다 빈으로 등록하면, `MessageSender`를 원하는 곳에서 컨테이너는 무엇을 넣어야 할지 모른다. 시작할 때 "`MessageSender` 타입 빈이 2개"라는 오류가 난다. 단, 받는 쪽 매개변수 이름이 빈 이름과 같으면(`MessageSender smsSender`) 컨테이너가 그 빈을 고른다. 이 동작은 아래 실험 4에서 확인한다. 어느 쪽에서 정하느냐에 따라 방법이 셋으로 나뉜다.
 
 - **`@Primary`** 기본으로 쓸 빈에 붙인다.
 - **`@Qualifier("smsSender")`** 받는 쪽에서 이름을 지정한다.
 - **`List<MessageSender>`** 로 받아 전부 쓴다(여러 채널로 동시에 알림 보내기 등).
 {: .card-grid}
+
+## 실험: 순환 의존, prototype, 같은 타입 빈 둘
+
+위에서 말한 규칙은 Spring 문서에 있는 내용이다. 규칙을 어기면 실제로 무엇이 출력되는지, 그리고 같은 코드가 순수 Spring 컨테이너와 Spring Boot에서 다르게 동작하는지 직접 돌려 봤다. 실험마다 빈 클래스를 직접 등록한 새 컨테이너를 만들고, 성공하면 결과를, 실패하면 예외와 그 원인(가장 안쪽 예외)을 출력한다.
+
+| 번호 | 만든 상황 |
+| --- | --- |
+| 1 | `CtorA(CtorB)`, `CtorB(CtorA)`: 생성자 주입끼리 서로를 요구 |
+| 2 | `FieldA`의 `@Autowired FieldB b`, `FieldB`의 `@Autowired FieldA a`: 필드 주입끼리 서로를 요구 |
+| 3 | prototype 빈 `Cart`를 싱글턴 `CartService`의 생성자로 받기, 그리고 `ObjectProvider<Cart>`로 받기 |
+| 4 | `MessageSender` 빈 두 개(`emailSender`, `smsSender`)에 `@Primary`·`@Qualifier` 없이 생성자 매개변수 하나로 받기 |
+
+**실행 환경.** 2026-12-31, Linux, Java 21.0.13.1, Maven 3.9.11, Spring Boot 4.2.0(Spring Framework 7.1.0). 로그는 ERROR만 남겼다.
+
+```text
+$ mvn -q compile exec:java
+Spring Framework 7.1.0, Spring Boot 4.2.0, Java 21.0.13.1
+
+== 1. 생성자 주입 순환
+-- AnnotationConfigApplicationContext
+   UnsatisfiedDependencyException -> 원인 BeanCurrentlyInCreationException
+   Error creating bean with name 'experiments.CtorA': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?
+
+== 2. 필드 주입 순환
+-- AnnotationConfigApplicationContext
+   시작됨: 7개 빈 정의
+-- SpringApplication (Boot 기본값)
+[log] 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+The dependencies of some of the beans in the application context form a cycle:
+
+┌─────┐
+|  experiments.FieldA (field com.example.ioc.Experiments$FieldB com.example.ioc.Experiments$FieldA.b)
+↑     ↓
+|  experiments.FieldB (field com.example.ioc.Experiments$FieldA com.example.ioc.Experiments$FieldB.a)
+└─────┘
+
+
+Action:
+
+Relying upon circular references is discouraged and they are prohibited by default. Update your application to remove the dependency cycle between beans. As a last resort, it may be possible to break the cycle automatically by setting spring.main.allow-circular-references to true.
+
+   UnsatisfiedDependencyException -> 원인 BeanCurrentlyInCreationException
+-- SpringApplication + spring.main.allow-circular-references=true
+   시작됨
+
+== 3. 싱글턴에 prototype 빈 주입
+   필드로 받은 cart: 1, 1, 1
+   ObjectProvider:   2, 3, 4
+   getBean(Cart):    5, 6
+
+== 4. MessageSender 빈 2개, @Primary·@Qualifier 없음
+   매개변수 이름 smsSender -> sms
+-- 매개변수 이름 sender
+   UnsatisfiedDependencyException -> 원인 NoUniqueBeanDefinitionException
+   No qualifying bean of type 'com.example.ioc.Experiments$MessageSender' available: expected single matching bean but found 2: emailSender,smsSender
+```
+
+결과에서 읽을 수 있는 것은 이렇다.
+
+- **생성자 주입의 순환은 어디서든 실패한다.** `CtorA`를 만들려면 `CtorB`가, `CtorB`를 만들려면 다시 `CtorA`가 필요하다. 컨테이너는 아직 만들고 있는 `CtorA`를 다시 요청받은 순간 `BeanCurrentlyInCreationException`을 던진다. 생성자가 끝나기 전에는 넘겨줄 객체가 없으니 피할 방법이 없다.
+- **필드 주입의 순환은 컨테이너에 따라 갈린다.** 같은 `FieldA`·`FieldB`가 순수 `AnnotationConfigApplicationContext`에서는 오류 없이 시작됐다. 객체를 먼저 만들고 필드를 나중에 채우기 때문에, 덜 채운 객체를 서로에게 넘길 수 있다. 그런데 Spring Boot의 `SpringApplication`으로 띄우면 실패하고, 실패 보고에 순환 경로가 그림으로 나온다. Boot가 순환 참조를 기본으로 금지하기 때문이다(보고의 "prohibited by default"). `spring.main.allow-circular-references=true`를 주자 다시 시작됐다. 즉 "필드 주입이면 순환이 돌아간다"는 말은 순수 Spring 기준이고, Spring Boot 애플리케이션에서는 설정을 바꾸지 않는 한 맞지 않는다. 앞에서 생성자 주입을 권한 이유가 하나 더 생긴다. 순환을 처음부터 드러내 주기 때문이다.
+- **싱글턴에 넣은 prototype은 한 번만 만들어진다.** `CartService`가 생성자로 받은 `cart`는 몇 번을 읽어도, `CartService`를 다시 꺼내도 1번이다. prototype이 "꺼낼 때마다 새로"인 것은 컨테이너에 요청할 때 이야기이고, 싱글턴은 생성될 때 한 번만 요청한다. 매번 새 객체가 필요하면 `ObjectProvider<Cart>`를 받아 `getObject()`를 부른다. 2, 3, 4처럼 부를 때마다 새로 만들어졌다.
+- **같은 타입 빈이 둘이어도 매개변수 이름이 빈 이름과 같으면 오류가 나지 않는다.** `ByParamName(MessageSender smsSender)`는 `@Qualifier` 없이 `smsSender` 빈을 받았다. 매개변수 이름이 `sender`인 쪽만 `NoUniqueBeanDefinitionException`으로 실패했다. 이 이름 맞추기는 컴파일된 클래스에 매개변수 이름이 남아 있어야 동작한다. `spring-boot-starter-parent`는 `javac`에 `-parameters`를 켜 둔다. 같은 소스를 `-parameters` 없이 `javac`로 컴파일해 돌리면(`no-parameters.sh`), `smsSender`라는 이름을 쓴 쪽도 똑같이 실패했다.
+
+```text
+$ sh no-parameters.sh
+== 4. MessageSender 빈 2개, @Primary·@Qualifier 없음
+Exception in thread "main" org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'experiments.ByParamName': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'com.example.ioc.Experiments$MessageSender' available: expected single matching bean but found 2: emailSender,smsSender
+```
+
+빌드 설정 하나에 따라 같은 코드가 시작되기도, 실패하기도 하는 셈이다. 어느 빈을 쓸지는 이름에 기대지 말고 `@Qualifier`나 `@Primary`로 드러내는 편이 안전하다.
+
+이 실험이 보여 주지 않는 것도 있다. 웹 서버·데이터베이스·`@Transactional` 같은 프록시가 끼어 있는 빈의 순환은 다루지 않았고, `@Lazy`로 순환을 끊는 방법도 실험하지 않았다. 결과는 위 버전에서만 확인했다.
+
+예제 전체는 [ioc-pitfalls.zip]({{ '/assets/examples/spring/ioc-pitfalls.zip' | relative_url }})으로 받을 수 있다. 파일별로는 [Experiments.java]({{ '/assets/examples/spring/ioc-pitfalls/src/main/java/com/example/ioc/Experiments.java' | relative_url }}), [pom.xml]({{ '/assets/examples/spring/ioc-pitfalls/pom.xml' | relative_url }}), [no-parameters.sh]({{ '/assets/examples/spring/ioc-pitfalls/no-parameters.sh' | relative_url }}), [README.md]({{ '/assets/examples/spring/ioc-pitfalls/README.md' | relative_url }}), 전체 출력 [out.txt]({{ '/assets/examples/spring/ioc-pitfalls/out.txt' | relative_url }})다.
 
 ## 실습 소스
 

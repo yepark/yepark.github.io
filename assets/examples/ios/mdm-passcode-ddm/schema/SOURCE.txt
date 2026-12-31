@@ -1,0 +1,9 @@
+이 폴더의 YAML 2개는 Apple의 device-management 저장소(MIT 라이선스, APPLE-LICENSE.txt)에서
+release 브랜치를 2026-12-31에 raw.githubusercontent.com으로 받아 그대로 둔 사본이다.
+커밋 SHA는 받을 수 없어서 적지 않았다. 대신 파일별 SHA-256을 적어 둔다.
+
+https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.mobiledevice.passwordpolicy.yaml
+https://raw.githubusercontent.com/apple/device-management/release/declarative/declarations/configurations/passcode.settings.yaml
+
+7e42cfbd33776362591b9753bc91c7a7c96fc20b39abb6d0d095e802b7821694  com.apple.mobiledevice.passwordpolicy.yaml
+1304d91ccb5a3de68e0c3674eea9505073d06ef4c27b65437a61297e33a44bcf  passcode.settings.yaml

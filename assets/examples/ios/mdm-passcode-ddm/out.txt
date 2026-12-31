@@ -1,0 +1,46 @@
+Python 3.13.18, PyYAML 6.0.3
+프로파일 페이로드 iOS: 4.0~, deprecated 27.0; DDM 선언 iOS 15.0~, apply=combined
+
+== 1. 키 짝과 스키마 값 (iOS)
+프로파일 키                       DDM 키                        범위            기본값               DDM iOS combine
+forcePIN                     RequirePasscode              -             False             -       boolean-or
+allowSimple                  RequireComplexPasscode       -             True(반대)|False    -       boolean-or
+requireAlphanumeric          RequireAlphanumericPasscode  -             False             16.2    boolean-or
+minLength                    MinimumLength                0~16          0                 -       number-max
+minComplexChars              MinimumComplexCharacters     0~4           0                 16.2    number-max
+maxFailedAttempts            MaximumFailedAttempts        2~11          11                -       number-min
+maxInactivity                MaximumInactivityInMinutes   0~15          없음                -       number-min
+maxGracePeriod               MaximumGracePeriodInMinutes  -             0|없음              -       number-min
+maxPINAgeInDays              MaximumPasscodeAgeInDays     1~730|0~730   없음                16.2    number-min
+pinHistory                   PasscodeReuseLimit           1~50          없음                -       number-min
+minutesUntilFailedLoginReset FailedAttemptsResetInMinutes -             없음                n/a     number-min
+changeAtNextAuth             ChangeAtNextAuth             -             False             n/a     boolean-or
+customRegex                  CustomRegex                  -             없음                n/a     -
+짝 없는 키: 프로파일 없음, DDM 없음
+iOS에서 introduced: n/a (macOS 전용): ['minutesUntilFailedLoginReset', 'changeAtNextAuth', 'customRegex']
+차이:
+  기본값이 다름: maxGracePeriod 0, MaximumGracePeriodInMinutes 없음
+  범위가 다름: maxPINAgeInDays 1~730, MaximumPasscodeAgeInDays 0~730
+
+== 2. 프로파일 -> DDM 변환: 글의 예제 그대로
+  DDM Payload: {'RequirePasscode': True, 'RequireComplexPasscode': True, 'MinimumLength': 6, 'MaximumFailedAttempts': 10, 'MaximumInactivityInMinutes': 5, 'MaximumGracePeriodInMinutes': 1, 'PasscodeReuseLimit': 3}
+
+== 2. 프로파일 -> DDM 변환: maxGracePeriod를 뺀 사본
+  DDM Payload: {'RequirePasscode': True, 'RequireComplexPasscode': True, 'MinimumLength': 6, 'MaximumFailedAttempts': 10, 'MaximumInactivityInMinutes': 5, 'PasscodeReuseLimit': 3}
+  주의: maxGracePeriod 생략 = 프로파일 기본값 0. MaximumGracePeriodInMinutes 생략 = 스키마 기본값 없음
+        MaximumGracePeriodInMinutes 설명문: In the absence of this key, the user can select any period
+
+== 3. combinetype이 고르는 값과 '더 엄격한 값' 비교 (iOS 키)
+  MinimumLength               number-max  -> 큰 값, 엄격한 쪽 큰 값: 같음
+  MinimumComplexCharacters    number-max  -> 큰 값, 엄격한 쪽 큰 값: 같음
+  PasscodeReuseLimit          number-min  -> 작은 값, 엄격한 쪽 큰 값: 반대
+    설명문: The number of historical passcode entries the system checks when validating a new passcode. The device refuses a new passcode if it matches a previously used passcode within the specified passcode history range. In the absence of this key, the system performs no historical check.
+  MaximumFailedAttempts       number-min  -> 작은 값, 엄격한 쪽 작은 값: 같음
+  MaximumInactivityInMinutes  number-min  -> 작은 값, 엄격한 쪽 작은 값: 같음
+  MaximumGracePeriodInMinutes number-min  -> 작은 값, 엄격한 쪽 작은 값: 같음
+  MaximumPasscodeAgeInDays    number-min  -> 작은 값, 엄격한 쪽 작은 값: 같음
+
+== 4. 선언 두 개가 합쳐질 때 (combinetype대로 계산)
+  A: {'RequirePasscode': True, 'RequireComplexPasscode': True, 'MinimumLength': 6, 'MaximumFailedAttempts': 10, 'MaximumInactivityInMinutes': 5, 'MaximumGracePeriodInMinutes': 1, 'PasscodeReuseLimit': 3}
+  B: {'RequirePasscode': True, 'MinimumLength': 8, 'MaximumFailedAttempts': 6, 'MaximumInactivityInMinutes': 10, 'PasscodeReuseLimit': 5}
+  결과: {'RequirePasscode': True, 'RequireComplexPasscode': True, 'MinimumLength': 8, 'MaximumFailedAttempts': 6, 'MaximumInactivityInMinutes': 5, 'MaximumGracePeriodInMinutes': 1, 'PasscodeReuseLimit': 3}
