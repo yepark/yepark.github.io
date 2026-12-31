@@ -7,8 +7,8 @@ nav_order: 6
 permalink: /ai/mlx/neural-network/
 date: 2026-11-20
 first_written: 2026-11-20
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [MLX, Python, Neural-Network, mlx.nn]
@@ -234,7 +234,7 @@ MLX는 계산을 미룬다. 공식 예제 주석도 `update` 직후에는 "아�
 
 학습 시작 전의 `mx.eval(model.parameters())`도 공식 예제에 있다. 문서는 모델을 만든 직후에는 지연 평가 때문에 파라미터가 아직 초기화되지 않은 상태라고 설명한다. 이 호출로 초기값을 미리 계산한다.
 
-`train` 함수가 따라가는 순서를 정리하면 이렇다.
+세 부품을 따로 봤으니, 학습 전 초기값 평가와 500단계 반복까지 넣어 한 흐름으로 다시 잇는다.
 
 1. **초기값 평가** `mx.eval(model.parameters())`로 파라미터 초기값을 미리 계산한다
 2. **손실과 기울기** `nn.value_and_grad`가 손실과, `parameters()`와 같은 모양의 `grads` 트리를 돌려준다
@@ -312,18 +312,6 @@ print(names)
 - [requirements.txt]({{ '/assets/examples/mlx/neural-network/requirements.txt' | relative_url }})
 - [layer.py]({{ '/assets/examples/mlx/neural-network/layer.py' | relative_url }})
 - [xor.py]({{ '/assets/examples/mlx/neural-network/xor.py' | relative_url }})
-
-## 정리
-
-{: .note }
-`nn.Linear`는 `x Wᵀ + b`를 묶은 부품이고, `W`의 shape는 `[출력, 입력]`이다.
-
-- 직선 하나(`nn.Linear(2, 1)`)는 XOR에서 손실 0.25, 모든 예측 0.5에 머물렀다. 모델이 그 모양을 표현할 수 없기 때문이다.
-- `Linear → ReLU → Linear`로 쌓으면 같은 학습 설정에서 XOR을 맞혔다. 활성화 함수가 없으면 층을 쌓아도 직선 하나와 같다.
-- `nn.Module`은 파라미터를 이름이 붙은 트리로 담는다. `parameters()`, `tree_map`, `tree_flatten`으로 들여다본다.
-- 학습 루프는 `nn.value_and_grad` → `optimizer.update` → `mx.eval(model.parameters(), optimizer.state)` 순서다.
-- `freeze()`한 파라미터는 `trainable_parameters()`에서 빠지고 기울기를 계산하지 않는다.
-{: .summary}
 
 ## 다음 편
 

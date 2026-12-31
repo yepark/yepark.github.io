@@ -739,7 +739,7 @@ GraphRecursionError: Recursion limit of 5 reached without hitting a stop conditi
 
 첫 실행은 `target=3`에서 정상 종료한다. 두 번째 실행은 남은 단계 수 `RemainingSteps`를 보고 포기 경로로 간다. `Ctx`의 기본값을 쓰려면 이 예제처럼 `context=Ctx()`를 전달한다. 컨텍스트를 아예 주지 않은 실행은 `runtime.context.target`에서 오류가 났다. 마지막 그래프는 반복에서 빠져나갈 길이 없어 `GraphRecursionError`로 끝났다.
 
-`attempt`가 끝날 때마다 `route`가 고르는 순서는 이렇다.
+두 번째 실행이 포기 경로로 간 이유는 `route`가 검사하는 순서에 있다. 목표 도달을 먼저 보고, 그다음 남은 단계 수를 본다.
 
 1. **시도** `attempt`가 `tries`를 1 늘린다
 2. **`tries`가 `context.target`에 닿았나?**
@@ -1646,14 +1646,6 @@ python -m pytest -q test_first_graph.py
 - [ex23_prebuilt.py]({{ '/assets/examples/ai/langgraph/ex23_prebuilt.py' | relative_url }})
 - [ex24_toolnode.py]({{ '/assets/examples/ai/langgraph/ex24_toolnode.py' | relative_url }})
 - [test_first_graph.py]({{ '/assets/examples/ai/langgraph/test_first_graph.py' | relative_url }})
-
-## 정리
-
-- 일반 Python 함수로 노드를 만들고 `StateGraph`에서 다음 실행 위치를 정한다.
-- 노드는 바뀐 상태 키를 반환한다. 병렬 노드가 같은 키에 쓰면 결과를 합치는 규칙을 선언한다.
-- `updates`로 실행 순서를 확인하고, 체크포인터로 남긴 `thread_id`의 상태를 조회한다.
-- 승인 대기에서 재개하면 중단된 노드가 다시 시작된다. 부수 효과의 중복을 막는 키와 종료 조건을 둔다.
-{: .summary}
 
 ## 다음 편
 

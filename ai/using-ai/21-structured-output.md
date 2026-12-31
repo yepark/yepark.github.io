@@ -7,8 +7,8 @@ nav_order: 22
 permalink: /ai/using-ai/structured-output/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-17
-last_modified_date: 2026-12-17
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [AI, LLM, Structured-Output, JSON-Schema, Python]
@@ -402,15 +402,6 @@ def run_with_retry(model: ScriptedModel, max_attempts: int = 3, max_tokens: int 
 | 모든 실패를 같은 횟수만큼 재시도한다 | 같은 오류를 반복하는 모델에 호출을 낭비하고, 사람에게 물을 문제를 모델이 덮어쓴다 | 단계별로 대응을 나누고 같은 오류가 반복되면 멈춘다 |
 | 저장 같은 부작용을 재시도 루프 안에 둔다 | 재시도할 때마다 같은 일이 반복된다 | 검증을 통과한 뒤 한 번만 실행한다 |
 {: .compare}
-
-## 정리
-
-- 모델 출력은 추출, 잘림, 파싱, 스키마, 업무 규칙 순서로 검사하고 처음 걸린 단계를 남긴다.
-- 프로그램이 고치는 것은 코드 펜스와 앞뒤 문장처럼 의미를 바꾸지 않는 것뿐이다. 값은 모델에게 다시 시키거나 사용자에게 묻는다.
-- `json.loads`의 기본 동작은 `NaN`과 중복 키를 통과시키고, Python에서는 `True`가 `int`다. 느슨한 검사는 이번 실행에서 다섯 가지 잘못된 응답을 모두 통과시켰다.
-- 재시도는 오류 경로를 담은 피드백과 함께 보내고, 같은 오류가 반복되면 멈추며, 잘림은 출력 한도를 늘려 다시 보낸다.
-- API의 구조화 출력을 써도 거절, 잘림, 지원하지 않는 제약 때문에 받은 쪽 검증은 남겨 둔다.
-{: .summary}
 
 ## 참고
 

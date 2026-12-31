@@ -7,8 +7,8 @@ nav_order: 8
 permalink: /ai/mlx/mlx-swift/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [MLX, Swift, mlx-swift, Apple-Silicon, Machine-Learning]
@@ -245,17 +245,6 @@ for step in 1 ... 500 {
 
 print(round(model(x)))   // 기대값: [[0], [1], [1], [0]]
 ```
-
-학습 루프가 따라가는 순서는 이렇다.
-
-1. **초기화** `MLXRandom.seed(0)`로 난수를 고정하고 `MLP(hidden: 8)`을 만든 뒤 `eval(model)`로 지연된 파라미터 초기화를 미리 실행한다
-2. **손실과 기울기** `lossAndGrad(model, x, y)`가 손실과 기울기를 돌려준다
-3. **갱신** `optimizer.update(model: model, gradients: grads)`로 파라미터를 고친다
-4. **평가** `eval(model, optimizer)`로 모델과 옵티마이저를 평가한다
-5. **500 스텝을 채웠나?**
-   - 아니오: 2단계로 돌아간다
-   - 예: `round(model(x))`로 예측을 확인한다. 기대값은 `[[0], [1], [1], [0]]`
-{: .logic-flow data-title="Swift XOR 학습 흐름"}
 
 Python 코드와 줄 단위로 대응한다.
 

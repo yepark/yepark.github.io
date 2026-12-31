@@ -5,12 +5,12 @@ parent: MLX
 grand_parent: iOS
 nav_order: 3
 permalink: /ai/mlx/lazy-evaluation/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [MLX, Python, Lazy-Evaluation, Benchmark]
 ---
 
@@ -41,12 +41,6 @@ mx.eval(c)
 ```text
 그래프 구성 → 의존 입력 평가와 작업 예약 → 장치 실행 → 완료 대기 해제
 ```
-
-1. **그래프 구성** `c = a @ b`가 결과를 표현하는 배열 노드를 만든다
-2. **평가와 예약** 의존 입력을 평가하고 작업을 예약한다
-3. **장치 실행** 예약된 계산을 장치에서 실행한다
-4. **완료 대기 해제** 호출자가 결과를 사용할 수 있게 된다
-{: .flow}
 
 서로 다른 함수가 담당하더라도 이 단계 사이의 순서는 연산 의존성을 지켜야 한다. 다른 스트림의 작업이나 이미 예약된 입력이 있으면 대기 관계가 추가될 수 있다.
 
@@ -121,8 +115,6 @@ total_ms = (finished - start) * 1000
 `graph_ms`는 Python 호출과 결과 그래프 구성 구간이다. `completion_ms`는 이후 평가·스케줄링·완료 대기 구간을 포함한다. 두 번째 값만으로 순수 GPU 커널 실행 시간을 얻었다고 해석하면 안 된다.
 
 같은 입력 배열을 재사용하더라도 매 표본에서 `a @ b`로 새로운 결과를 만든다. 이미 평가된 결과에 `eval`만 반복하면 새 행렬곱을 측정하지 못한다.
-
-한 표본을 재는 순서는 이렇다.
 
 1. **시작 시각** 입력 `a`, `b`를 평가해 둔 상태에서 `start`를 기록한다
 2. **그래프 구성** 매 표본마다 `a @ b`로 새 결과를 만들고 `constructed`를 기록한다

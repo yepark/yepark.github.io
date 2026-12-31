@@ -7,8 +7,8 @@ nav_order: 7
 permalink: /ai/mlx/mlx-lm/
 date: 2026-11-21
 first_written: 2026-11-21
-last_modified_at: 2026-11-27
-last_modified_date: 2026-11-27
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [MLX, Python, LLM, mlx-lm]
@@ -161,17 +161,6 @@ print(seq)
 ```
 
 토큰 5개가 새로 붙었다. 학습하지 않은 모델이라 94를 반복하다 58로 바뀌는 것에 뜻은 없다. 중요한 것은 구조다. 모델은 한 번에 한 토큰만 정하고, 그 토큰을 입력에 붙여 다시 부른다.
-
-위 반복이 따라가는 순서는 이렇다.
-
-1. **모델 호출** 지금까지의 토큰 `seq`를 모델에 넣는다
-2. **마지막 위치 점수** 출력에서 마지막 위치의 점수 `out[0, -1]`만 꺼낸다
-3. **토큰 고르기** `mx.argmax`로 점수가 가장 큰 번호를 고른다
-4. **붙이기** 고른 토큰을 `seq` 뒤에 붙인다
-5. **5개를 붙였나?**
-   - 아니오: 늘어난 `seq`로 1단계부터 다시 부른다
-   - 예: `[5, 17, 42, 94, 94, 94, 94, 58]`을 출력한다
-{: .logic-flow data-title="한 토큰씩 붙이며 생성하는 흐름"}
 
 `mlx-lm`에서 이 반복을 맡는 함수가 `generate_step`이다.
 
@@ -413,20 +402,6 @@ Mac의 GPU에서 이 모델이 얼마나 빠른지, 메모리를 얼마나 쓰�
 
 - [requirements.txt]({{ '/assets/examples/mlx/mlx-lm/requirements.txt' | relative_url }})
 - [tiny_llama.py]({{ '/assets/examples/mlx/mlx-lm/tiny_llama.py' | relative_url }})
-
-## 정리
-
-{: .note }
-언어 모델은 토큰 번호를 받아 위치마다 다음 토큰 점수(로짓)를 내놓는다. 마지막 위치의 점수로 한 토큰을 골라 붙이고 다시 부르는 것이 생성이다.
-
-- `mlx-lm`의 모델도 `nn.Module` 트리다. 작은 Llama 설정의 파라미터 95,040개를 층별로 셀 수 있었다.
-- `config.json`의 `model_type`이 어떤 모델 코드를 쓸지 정한다. `"llama"`는 `mlx_lm.models.llama`다.
-- `generate_step`은 손으로 쓴 `argmax` 반복과 같은 토큰을 냈다. 기본 샘플러가 `argmax`이기 때문이다.
-- KV 캐시는 층마다 앞 토큰의 key, value를 저장한다. 캐시가 있으면 새 토큰 하나만 모델에 넣는다.
-- `make_sampler(temp=0)`은 greedy, `temp>0`은 확률에 따라 뽑는다.
-- `load`는 내려받기 → `load_model` → `load_tokenizer` 순서다. `load_model`은 `config.json`과 `model*.safetensors`를 읽는다.
-- `nn.quantize(..., bits=4)`로 이 모델의 가중치 바이트가 380,160에서 60,480으로 줄었다.
-{: .summary}
 
 ## 함께 읽으면 좋은 글
 

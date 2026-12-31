@@ -540,12 +540,6 @@ final: 123과 456의 곱은 56088입니다.
 
 여기서는 `multiply.invoke(call)`에 호출 객체를 통째로 준다. 실행 결과는 같은 호출 ID를 가진 `ToolMessage`가 된다. 메시지 목록에 모델의 호출 요청과 도구 결과를 순서대로 붙여 다음 모델 호출에 넘긴다. 모델이 여러 도구를 요청할 수 있는 프로그램은 요청한 이름을 등록된 도구와 대조해서 실행한다. [도구 문서](https://docs.langchain.com/oss/python/langchain/tools), [모델의 도구 호출](https://docs.langchain.com/oss/python/langchain/models#tool-calling)
 
-1. **HumanMessage** "123과 456을 곱해 주세요."
-2. **AIMessage** `content`는 비고 `tool_calls`에 `multiply`와 인자가 담긴다
-3. **ToolMessage** `multiply.invoke(call)`의 결과 `56088`, 같은 `tool_call_id`
-4. **최종 답** 세 메시지를 다시 넘겨 받은 "123과 456의 곱은 56088입니다."
-{: .flow}
-
 {: .tip }
 실무에서는 먼저 `multiply.invoke({"a": 123, "b": 456})`처럼 함수의 입력과 결과를 확인한다. 그다음 모델을 붙여 도구 이름과 인자를 잘 만들었는지 검사한다. 나중에 오류가 났을 때 인자 생성과 도구 내부 실행 중 어느 쪽인지 구분할 수 있다.
 
@@ -611,7 +605,7 @@ ai    '123과 456의 곱은 56088입니다.' []
 
 두 번째 `before_model`에서 메시지가 세 개다. 사용자 질문에 모델의 도구 요청과 도구 결과가 더해졌다. 그 뒤의 모델 메시지에서 도구 요청 목록이 비면서 답변이 끝났다. `ModelCallLimitMiddleware(run_limit=5)`는 한 실행의 모델 호출 횟수를 제한한다. 시간 제한과 토큰 예산은 따로 설정해야 한다. [에이전트 문서](https://docs.langchain.com/oss/python/langchain/agents), [모델 호출 한도 미들웨어](https://docs.langchain.com/oss/python/langchain/middleware/built-in)
 
-이 에이전트가 도구 반복을 도는 순서는 이렇다.
+출력에 찍힌 두 훅과, 출력에는 보이지 않는 호출 한도 검사가 반복의 어느 지점에 끼어드는지 겹쳐 그렸다.
 
 1. **before_model** 모델 호출 전에 훅이 현재 메시지 수를 찍는다
 2. **모델 호출 한도 안인가?** `ModelCallLimitMiddleware`가 실행의 모델 호출 횟수를 센다
@@ -881,8 +875,6 @@ Python 리스트는 여러 개의 데이터를 저장할 수 있는 배열입니
 **추가 준비가 필요한 파일** (Apple 실리콘 Mac의 MLX 로컬 모델): `lc_mlx.py`, `local_model.py`, `ticket.py`, `ticket_error.py`, `manual_tool.py`, `agent.py`, `agent_stream.py`, `memory.py`
 
 ## 정리
-
-프롬프트에서 메시지를 만들고, 모델에서 `AIMessage`를 받은 뒤, 소비자가 필요한 타입으로 바꾼다. 순서가 정해져 있으면 Runnable을 연결한다. 모델이 도구를 고르는 작업에서는 `create_agent`의 상태와 호출 기록을 확인한다.
 
 모델이 만든 인자를 외부 작업에 쓰기 전에 스키마와 업무 규칙을 검사한다. 도구 호출이 있는 테스트에는 도구 결과뿐 아니라 요청 ID와 재시도 동작도 포함한다.
 
