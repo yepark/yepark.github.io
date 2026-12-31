@@ -285,21 +285,9 @@ RAG(Retrieval-Augmented Generation)는 질문과 의미적으로 가까운 문�
 
 의미 검색과 키워드 검색을 함께 쓰는 하이브리드 방식이 실무에서 자주 등장하는 이유다.
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `SentenceTransformer(model_name)` | `sentence_transformers`. 임베딩 모델을 불러온다. 처음 실행 때 내려받는다 |
-| `model.encode(sentences, normalize_embeddings=)` | 문장 목록을 벡터 배열로 바꾼다 |
-| `model.max_seq_length` | 모델이 한 번에 읽는 최대 토큰 수. 넘는 부분은 잘린다 |
-| `np.dot(a, b)` | 내적. 정규화된 벡터끼리는 코사인 유사도와 같다 |
-| `np.linalg.norm(a)` | 벡터 길이. 코사인 유사도의 분모 |
-
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
-
-패키지는 `pip install -r requirements.txt`로 설치한다.
+`requirements.txt`가 `sentence-transformers`, `torch`, `numpy`를 설치한다. `similarity.py`는 NumPy만 쓰고, 나머지 네 파일은 처음 실행할 때 `paraphrase-multilingual-MiniLM-L12-v2` 모델을 내려받는다.
 
 - [requirements.txt]({{ '/assets/examples/ai/embedding/requirements.txt' | relative_url }})
 - [embed.py]({{ '/assets/examples/ai/embedding/embed.py' | relative_url }})
@@ -309,13 +297,6 @@ RAG(Retrieval-Augmented Generation)는 질문과 의미적으로 가까운 문�
 - [pitfalls.py]({{ '/assets/examples/ai/embedding/pitfalls.py' | relative_url }})
 
 **추가 준비가 필요한 파일** (Hugging Face 임베딩 모델 다운로드): `embed.py`, `search.py`, `pairs.py`, `pitfalls.py`
-
-## 정리
-
-- 점수는 순서를 매기는 값이다. 반대말이나 다른 번호도 높게 나올 수 있고, 답이 없어도 1위는 나온다.
-- 문서와 질문에 같은 모델을 쓴다. 섞어도 오류가 나지 않아 알아채기 어렵다.
-- 모델의 최대 길이를 넘은 글은 조용히 잘린다. 나눈 뒤 벡터로 만든다.
-{: .summary}
 
 검색한 결과를 어떻게 저장하고 빠르게 조회하는지는 [벡터 DB]({{ "/ai/using-ai/vector-db/" | relative_url }})에서 이어서 살펴본다.
 

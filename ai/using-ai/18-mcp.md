@@ -174,6 +174,8 @@ plan_day → 남은 할 일을 보고 '운동'에 집중하는 오늘 계획을 
 - 도구 결과는 사람이 읽는 텍스트(`content`)와 프로그램이 읽는 구조화 결과(`structured_content`)로 함께 온다.
 - 필수 인자 없이 호출하자 서버가 입력 검증에서 거부하고, 예외로 연결이 끊기는 대신 `isError: true`인 결과를 돌려줬다. 모델은 이 오류 결과를 보고 인자를 고쳐 다시 시도할 수 있다.
 
+세션에는 이 예제가 부르지 않은 `list_resources()`, `list_prompts()`, `get_prompt(name, args)`도 있어 리소스 목록과 프롬프트 목록을 조회하고 프롬프트를 가져온다.
+
 ## 실제 앱에 연결하기
 
 Claude 데스크톱이나 Claude Code 같은 호스트는 설정 파일에 서버 실행 방법을 적어 연결한다. 형식은 앱마다 조금씩 다르지만 대개 이런 모양이다.
@@ -217,21 +219,6 @@ A2A 문서의 표현대로 "MCP는 각 에이전트에 깊이를, A2A는 시스�
 - [requirements.txt]({{ '/assets/examples/ai/mcp/requirements.txt' | relative_url }})
 - [todo_server.py]({{ '/assets/examples/ai/mcp/todo_server.py' | relative_url }})
 - [client.py]({{ '/assets/examples/ai/mcp/client.py' | relative_url }}): 같은 폴더에서 `python client.py`로 실행하면 서버를 자동으로 띄운다
-
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `MCPServer(name)` | 서버 생성 (`mcp.server.mcpserver`) |
-| `@server.tool()` | 함수를 도구로 등록. 타입 힌트 → 입력 스키마, docstring → 설명 |
-| `@server.resource(uri)` | URI로 읽는 리소스 등록 |
-| `@server.prompt()` | 프롬프트 템플릿 등록 |
-| `server.run(transport="stdio")` | 서버 실행. `"streamable-http"`도 가능 |
-| `stdio_client(StdioServerParameters(...))` | 서버를 하위 프로세스로 띄워 연결 |
-| `ClientSession.initialize()` | 이 실습이 사용하는 프로토콜의 버전과 기능을 협상 |
-| `list_tools()`, `call_tool(name, args)` | 도구 조회·호출 |
-| `list_resources()`, `read_resource(uri)` | 리소스 조회·읽기 |
-| `list_prompts()`, `get_prompt(name, args)` | 프롬프트 조회·가져오기 |
 
 ## 참고
 

@@ -884,7 +884,7 @@ $ cat provider.json
    - 예: 실행 ID에서 만든 멱등 키로 메일을 보낸다. 같은 키면 메일 서버가 중복을 무시한다.
    - 아니오: 단계를 그대로 실행한다.
 4. **체크포인트 기록** 단계를 done으로 저널에 쓴다. 이 전에 죽으면 다음 실행에서 이 단계가 다시 실행된다.
-{: .logic-flow data-title="체크포인트와 멱등 키로 단계를 처리하는 흐름"}
+{: .logic-flow data-title="notify가 다시 실행돼도 메일이 한 통인 이유"}
 
 {: .warning }
 이 실습의 멱등 처리는 가짜 메일 서버가 키를 기억하기 때문에 된 것이다. 실제 외부 서비스가 멱등 키를 지원하는지는 그 서비스의 문서에서 확인해야 한다. 지원하지 않으면 보내기 전에 기록을 남기고 상태를 조회하는 식으로 직접 막아야 한다.
@@ -971,7 +971,7 @@ Anthropic은 평가를 시작할 때 실제 사용을 대표하는 질문 약 20
 
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
+에이전트는 모두 규칙 함수로 만든 가짜라 모델이나 외부 패키지 없이 `python orchestrator.py`, `python durable.py`처럼 바로 실행된다.
 
 - [durable.py]({{ '/assets/examples/ai/ai-orchestration/durable.py' | relative_url }})
 - [handoff.py]({{ '/assets/examples/ai/ai-orchestration/handoff.py' | relative_url }})

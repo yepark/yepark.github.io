@@ -615,7 +615,7 @@ ai    '123과 456의 곱은 56088입니다.' []
    - 있다: `wrap_tool_call`이 감싼 채 도구를 실행하고, 결과 `ToolMessage`를 붙여 1단계로 돌아간다
    - 없음: 답변이 끝난다
 4. **결과** 질문, 도구 요청, 도구 결과, 최종 답이 담긴 `messages`를 돌려준다
-{: .logic-flow data-title="create_agent의 도구 반복 흐름"}
+{: .logic-flow data-title="훅과 호출 한도가 도구 반복에 끼어드는 자리"}
 
 그래프 단계별 출력을 보고 싶으면 `stream_mode="updates"`를 쓴다. 다음 `agent_stream.py`는 `model`, `tools`, `model` 순서를 보여 준다. 별도로 실행하는 호출 한도 1회 예제에서는 도구 결과를 받은 뒤 다음 모델 호출을 할 수 없어 한도 메시지를 반환했다.
 
@@ -827,32 +827,9 @@ Python 리스트는 여러 개의 데이터를 저장할 수 있는 배열입니
 {'input_tokens': 32, 'output_tokens': 15, 'total_tokens': 47}
 ```
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `model.invoke` / `batch` / `stream` / `ainvoke` | Runnable 공통 실행 메서드 |
-| `SystemMessage`, `HumanMessage`, `AIMessage`, `ToolMessage` | 대화 메시지 타입 |
-| `ChatPromptTemplate.from_messages([...])` | 변수를 채워 메시지 목록을 만드는 템플릿 |
-| `StrOutputParser()` | 모델 응답에서 문자열만 꺼낸다 |
-| <code>prompt &#124; model &#124; parser</code> | Runnable을 순서대로 잇는다 |
-| `RunnableLambda`, `RunnableParallel`, `RunnablePassthrough.assign` | 함수 감싸기, 병렬 실행, 입력에 키 추가 |
-| `.with_retry()`, `.with_fallbacks([...])` | 실패 시 재시도, 대체 Runnable |
-| `.with_config(...)`, `.configurable_fields(...)` | 실행 설정과 실행 시 바꿀 수 있는 필드 |
-| `.astream_events(input, version="v2")` | 실행 중 일어난 이벤트 스트림 |
-| `model.with_structured_output(Schema)` | Pydantic 등 스키마로 결과를 받는다 |
-| `@tool` | `langchain.tools`. 함수를 모델이 호출할 수 있는 도구로 만든다 |
-| `model.bind_tools([...])` | 모델에 도구 정의를 붙인다 |
-| `create_agent(model, tools=, middleware=, checkpointer=)` | `langchain.agents`. 도구 호출 루프를 도는 에이전트 |
-| `ModelCallLimitMiddleware` | 에이전트의 모델 호출 횟수 제한 |
-| `GenericFakeChatModel`, `FakeListChatModel` | 정해 둔 답을 돌려주는 시험용 모델 |
-| `BaseChatModel` | 직접 모델 어댑터를 만들 때 상속하는 기본 클래스 |
-
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
-
-패키지는 `pip install -r requirements.txt`로 설치한다.
+`requirements.txt`는 `langchain`과 `langchain-core`만 설치하고, MLX 로컬 모델용 `mlx`, `mlx-lm` 두 줄은 주석으로 남겨 두었다. 아래 목록에서 그 모델이 필요한 파일을 돌릴 때만 주석을 풀어 설치한다. 첫 예제는 `python model_calls.py`다.
 
 - [requirements.txt]({{ '/assets/examples/ai/langchain/requirements.txt' | relative_url }})
 - [agent.py]({{ '/assets/examples/ai/langchain/agent.py' | relative_url }})
@@ -874,7 +851,7 @@ Python 리스트는 여러 개의 데이터를 저장할 수 있는 배열입니
 
 **추가 준비가 필요한 파일** (Apple 실리콘 Mac의 MLX 로컬 모델): `lc_mlx.py`, `local_model.py`, `ticket.py`, `ticket_error.py`, `manual_tool.py`, `agent.py`, `agent_stream.py`, `memory.py`
 
-## 정리
+## 외부 작업에 붙이기 전에
 
 모델이 만든 인자를 외부 작업에 쓰기 전에 스키마와 업무 규칙을 검사한다. 도구 호출이 있는 테스트에는 도구 결과뿐 아니라 요청 ID와 재시도 동작도 포함한다.
 

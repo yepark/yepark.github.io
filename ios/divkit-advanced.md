@@ -531,7 +531,7 @@ final class CheckedPatchProvider: DivPatchProvider {
    - `partial`: 맞는 변경만 적용하고 `on_applied_actions`를 실행한다
    - `transactional`: 하나도 적용하지 않고 `on_failed_actions`를 실행한다
 5. **결과** 적용되면 `more_page_2` 자리가 `items`의 글 두 개로 바뀐다
-{: .logic-flow data-title="목록 끝에서 패치를 받아 붙이는 흐름"}
+{: .logic-flow data-title="패치가 실패하는 세 지점과 partial·transactional의 차이"}
 
 예제 화면은 같은 프로토콜로 앱에 넣어 둔 패치 파일을 돌려주게 해서 실행했다.
 

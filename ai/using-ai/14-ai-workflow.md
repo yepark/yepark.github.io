@@ -530,7 +530,7 @@ PASS
    - 실패: 실패한 사례 ID와 함께 `decision=NEEDS_REVISION`을 남긴다.
    - 통과: `decision=VERIFIED`를 남긴다.
 4. **결과 기록** 판정과 함께 각 검사 결과가 시나리오의 결과 디렉터리에 남는다.
-{: .logic-flow data-title="demo.py가 후보를 판정하는 흐름"}
+{: .logic-flow data-title="후보가 ESCALATE·NEEDS_REVISION·VERIFIED로 갈리는 두 관문"}
 
 ### 사람이 확인할 기록 읽기
 
@@ -605,7 +605,7 @@ ADR, 변경 파일, 검증한 후보와 결과 파일 위치를 전달한다.
 
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
+세 파일 모두 표준 라이브러리만 쓴다. `demo.py`가 `verify.py`를 가져다 쓰므로 둘을 같은 폴더에 두고 `python3 demo.py`로 실행한다.
 
 - [demo.py]({{ '/assets/examples/ai/ai-workflow/demo.py' | relative_url }})
 - [report.py]({{ '/assets/examples/ai/ai-workflow/report.py' | relative_url }})

@@ -229,7 +229,7 @@ k= 1  train acc=1.000  valid acc=0.693  gap=+0.307
 
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 `python3 파일이름.py`로 실행한다. Python 3.13.18과 NumPy 2.5.3에서 실행했고, `overfit.py`를 뺀 세 파일은 표준 라이브러리만 쓴다. 난수 씨앗을 고정해 두었으므로 같은 버전에서는 본문과 같은 숫자가 나온다.
+네 파일은 서로 기대지 않으므로 `python3 leakage.py`처럼 하나씩 따로 실행한다. Python 3.13.18과 NumPy 2.5.3에서 실행했고, `overfit.py`를 뺀 세 파일은 표준 라이브러리만 쓴다. 난수 씨앗을 고정해 두었으므로 같은 버전에서는 본문과 같은 숫자가 나온다.
 
 `overfit.py`에 필요한 NumPy는 `pip install -r requirements.txt`로 설치한다.
 

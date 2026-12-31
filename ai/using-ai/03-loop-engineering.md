@@ -319,7 +319,7 @@ python react_loop.py
    - 예: `no_progress`로 멈춘다
    - 아니오: 1단계로 돌아간다
 7. **종료 이유 반환** 멈춘 이유와 상태를 함께 돌려준다
-{: .logic-flow data-title="run이 한 바퀴를 도는 흐름"}
+{: .logic-flow data-title="run이 done·repeated_action·no_progress로 멈추는 지점"}
 
 다섯 실행이 모두 **다른 이유로** 멈췄다. 하나씩 읽어 보자.
 
@@ -575,7 +575,7 @@ timeout 계속: exhausted calls=4 sleeps=[0.32, 0.03, 0.55]
    - 아니오: 다음 단계로
 5. **대기** 지수 백오프에 full jitter를 섞은 시간을 고르고, `RateLimited`면 서버가 알려 준 시간과 비교해 큰 쪽을 쓴다. 1단계로 돌아간다
 6. **관찰로 변환** `as_tool_result`가 결과를 모델이 읽을 관찰로 바꾸고, 실패면 `is_error`를 붙인다
-{: .logic-flow data-title="call_with_retry의 재시도 흐름"}
+{: .logic-flow data-title="재시도를 그만두는 두 갈림길: fatal과 exhausted"}
 
 이 갈림길에 맞춰 출력을 다시 읽는다.
 
@@ -1030,9 +1030,7 @@ facts: {'status': 'shipped'}
 
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
-
-패키지는 `pip install -r requirements.txt`로 설치한다.
+`react_loop.py`, `retry.py`, `refine.py`, `test_loop.py`는 표준 라이브러리만 써서 내려받은 그대로 실행된다. `requirements.txt`의 `mlx-lm`이 필요한 파일은 `llm_loop.py` 하나다.
 
 - [requirements.txt]({{ '/assets/examples/ai/loop-engineering/requirements.txt' | relative_url }})
 - [llm_loop.py]({{ '/assets/examples/ai/loop-engineering/llm_loop.py' | relative_url }})

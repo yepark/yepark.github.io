@@ -475,9 +475,7 @@ v0이 네 항목 모두 0점인 이유는 `score`의 첫 분기에 있다. JSON 
 
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
-
-패키지는 `pip install -r requirements.txt`로 설치한다.
+`pip install -r requirements.txt`로 `mlx-lm` 0.32.2를 설치하고 `python prompt_eval.py`를 실행한다.
 
 - [requirements.txt]({{ '/assets/examples/ai/prompt-engineering/requirements.txt' | relative_url }})
 - [prompt_eval.py]({{ '/assets/examples/ai/prompt-engineering/prompt_eval.py' | relative_url }})

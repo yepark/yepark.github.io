@@ -71,6 +71,13 @@ python3 run.py
 
 `run.py`는 임의의 빈 로컬 포트에서 HTTP 서버를 열고 Swift 클라이언트를 실행한다. 실행이 끝나면 서버를 닫는다. 별도의 Spring 서버나 API 키는 필요 없다. Swift 코드는 `AlamofireStudy/Sources/AlamofireStudy/`에 있다.
 
+모든 검사가 통과하면 마지막 두 줄은 이렇게 나온다.
+
+```text
+All checks passed
+Fixture verified: GET attempts=3, POST attempts=1, slow request received
+```
+
 {: .note }
 실행 결과는 macOS 명령행 프로그램에서 확인했다. iOS 앱 화면, 실제 기기, 배포 서버에 연결한 결과는 아니다. 앱에 옮길 때는 `TodoAPI.swift`를 사용하고, 테스트 실행용 `Study.swift`와 Python 서버는 앱에 넣지 않는다.
 
@@ -355,15 +362,6 @@ POST 503: 1 attempt, no automatic retry
 인증이 필요한 API는 서버가 요구하는 Authorization 헤더를 요청에 추가한다. 토큰 갱신을 붙일 때는 여러 401 응답이 동시에 왔을 때의 갱신 중복과 재시도 횟수도 정해야 한다. 이 글의 `RetryPolicy`는 인증 갱신을 수행하지 않는다. [Alamofire의 인증 처리](https://github.com/Alamofire/Alamofire/blob/5.12.2/Documentation/AdvancedUsage.md#authenticationinterceptor)
 
 204처럼 본문이 없는 응답을 `Todo`로 읽지 않는다. 현재 `create`는 서버가 201과 Todo JSON을 보낸다는 계약이다. 서버가 빈 응답을 반환한다면 해당 메서드의 반환 타입과 serializer를 그 계약에 맞게 바꾼다. [공식 응답 처리 API](https://alamofire.github.io/Alamofire/Classes/DataRequest.html)
-
-## 정리
-
-세션은 클라이언트에 넣어 유지한다. 취소를 요청에 전달하고, 자동 재시도는 안전하다고 정한 요청과 실패 조건에만 허용한다. 내려받은 예제에서 모든 검사가 통과하면 마지막에 다음 두 줄이 나온다.
-
-```text
-All checks passed
-Fixture verified: GET attempts=3, POST attempts=1, slow request received
-```
 
 다음으로는 [TLS 피닝]({{ '/pki/ssl-pinning/' | relative_url }})에서 서버 인증서를 검증하는 방법을 이어서 살펴볼 수 있다.
 

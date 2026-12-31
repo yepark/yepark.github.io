@@ -1381,9 +1381,7 @@ ok   Billing  -> clarify
 
 ## 실습 소스
 
-본문의 예제 코드를 파일로 받을 수 있다. 내려받은 파일을 한 폴더에 두고 본문 순서대로 실행한다.
-
-패키지는 `pip install -r requirements.txt`로 설치한다.
+모든 예제가 `requirements.txt`의 `langgraph` 1.2.23 하나에 기댄다. `route.py`부터 `table_test.py`까지 본문에 나온 차례로 실행한다.
 
 - [requirements.txt]({{ '/assets/examples/ai/graph-engineering/requirements.txt' | relative_url }})
 - [approval.py]({{ '/assets/examples/ai/graph-engineering/approval.py' | relative_url }})
@@ -1398,18 +1396,6 @@ ok   Billing  -> clarify
 - [route_bad.py]({{ '/assets/examples/ai/graph-engineering/route_bad.py' | relative_url }})
 - [subgraph.py]({{ '/assets/examples/ai/graph-engineering/subgraph.py' | relative_url }})
 - [table_test.py]({{ '/assets/examples/ai/graph-engineering/table_test.py' | relative_url }})
-
-## 정리
-
-{: .note }
-- 그래프는 단계(노드), 연결(엣지), 갈림길 규칙(라우팅), 공유 데이터(상태)로 업무를 설계한다. 경로를 말로 설명할 수 있는 일, 승인과 재시작이 필요한 일에 잘 맞는다.
-- **상태가 계약서다.** 원본과 결과를 두고, 키마다 주인을 정하고, 병렬로 쓰는 키에는 reducer를 정한다. reducer가 없으면 `InvalidUpdateError`가 난다.
-- **라우팅에는 기본 경로를 둔다.** 없는 노드 이름을 돌려주면 1.2.23에서는 경고만 남기고 조용히 끝났다.
-- **루프에는 상태에 둔 상한을, `recursion_limit`는 안전망으로.** 기본값 10,007은 비용 관점에서 제한이 아니다.
-- **합류는 "모두 기다림"을 명시한다.** 길이가 다른 갈래를 엣지 두 개로 이으면 합류 노드가 두 번 돌았다.
-- **체크포인트는 상태를 되돌리지, 바깥 세상을 되돌리지 않는다.** 재시도, 재개, 시간 여행은 노드를 처음부터 다시 실행하므로 부수 효과에는 멱등성 키를 붙인다.
-- **멈춘 thread가 있으면 노드 이름을 바꾸지 않는다.** 바꾸기 전에 사본에서 재개 시험을 한다.
-- 시험은 노드, 라우팅 표, 경로(정상과 실패) 세 층으로 한다.
 
 ## 함께 읽기
 

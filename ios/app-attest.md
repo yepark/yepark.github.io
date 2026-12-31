@@ -701,19 +701,6 @@ def verify_assertion(assertion, client_data,
     return VerifiedAssertion(counter=ad.counter, ...)
 ```
 
-1. **해시 계산** `clientDataHash = SHA256(clientData)`, `nonce = SHA256(authenticatorData ‖ clientDataHash)`
-2. **서명이 nonce에 대해 유효한가?** 등록 때 저장한 공개 키로 확인한다
-   - 실패: `bad_signature`
-   - 통과: 다음 단계로
-3. **RP ID 해시가 `SHA256(App ID)`와 같은가?**
-   - 다름: `rp_id_mismatch`
-   - 같음: 다음 단계로
-4. **counter가 지난번 값보다 큰가?**
-   - 아니오: `replayed_counter`
-   - 예: 다음 단계로
-5. **통과** 새 counter를 담은 `VerifiedAssertion`을 돌려준다. counter 저장은 6단계와 한 트랜잭션으로 한다
-{: .logic-flow data-title="verify_assertion() 1~5단계 흐름"}
-
 서명은 **도장**에 비유할 수 있다. 개인 키(도장)는 기기 안에만 있고, 서버는 등록 때 받아 둔 공개 키(인감 증명)로 "이 도장으로 찍은 게 맞는지"만 확인한다. 본문이 한 글자라도 바뀌면 `clientDataHash`가 달라지고, nonce가 달라져서 서명 확인이 실패한다.
 
 `signature`는 DER로 인코딩된 ECDSA 서명이고, `cryptography`의 `verify`는 DER 서명을 그대로 받는다.
@@ -1005,12 +992,6 @@ WWDC21 세션 "Mitigate fraud with App Attest and DeviceCheck"는 검증 실패�
 - assertion 본문을 파싱 전 원본 바이트로 검증하는가
 - challenge 소비와 counter 갱신을 한 트랜잭션으로 묶었는가
 - 지원하지 않는 기기와 검증 실패에 대한 정책이 있는가
-{: .summary}
-
-## 정리
-
-{: .note }
-서버는 attestation에서 **인증서 체인 → nonce → keyID → RP ID → counter 0 → aaguid → credentialId → extensions** 순서로 확인하고, 통과하면 공개 키와 counter를 저장한다. assertion에서는 **원본 본문 해시 → nonce → 서명 → RP ID → counter 증가 → challenge**를 확인하고, challenge 소비와 counter 저장을 한 번에 처리한다. Apple 예제로 attestation 검증 전체를, 가짜 키로 assertion 검증과 재전송 방지를 확인했다. 실기기 데이터로는 확인하지 않았다.
 
 ## 실습 소스
 

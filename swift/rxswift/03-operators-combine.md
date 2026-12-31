@@ -426,7 +426,7 @@ loginButton.rx.tap
 
 `flatMapFirst`는 요청이 진행 중일 때 들어온 탭을 버린다. `catch`를 `flatMapFirst` **안쪽**에 둔 것도 중요하다. 바깥에 두면 한 번 실패한 뒤로 버튼이 더 이상 반응하지 않는다. 이유는 [Error Handling]({{ "/swift/rxswift/error-handling/" | relative_url }})에서 실행해 본다.
 
-## 정리
+## 상황별로 결합 연산자 고르기
 
 | Operator | 동작 | 적합한 상황 |
 | --- | --- | --- |

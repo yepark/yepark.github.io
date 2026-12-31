@@ -189,11 +189,7 @@ UI와 관계없는 네트워크 계층이나 저장소까지 MainActor에 넣으
 
 detached task는 MainActor 문맥을 이어받지 않는다. UI 상태를 변경하려면 MainActor 경계를 명시적으로 건너야 하고, 대개는 detached task 자체가 필요하지 않다.
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `MainActor.assumeIsolated { }` | 이미 메인에서 실행 중임을 확인하고 동기적으로 접근 |
+이미 메인에서 실행 중인 동기 코드라면 `MainActor.assumeIsolated { }`로 그 사실을 확인하고 바로 접근할 수 있다.
 
 ## 다음 편
 

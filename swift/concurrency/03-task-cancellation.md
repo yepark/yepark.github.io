@@ -291,11 +291,7 @@ detached Task는 생성한 곳의 actor 격리와 task-local 문맥을 이어받
 - Task 핸들을 저장하고 `value`를 기다린다.
 - Task 내부에서 오류를 잡아 사용자 상태나 로그로 남긴다.
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `withTaskCancellationHandler(operation:onCancel:)` | 취소 순간 정리 코드를 실행 |
+취소되는 순간 바로 정리 코드를 실행해야 한다면 `withTaskCancellationHandler(operation:onCancel:)`를 쓴다.
 
 ## 다음 편
 
