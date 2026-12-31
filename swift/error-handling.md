@@ -163,7 +163,7 @@ do throws(SignUpError) {
 | 계층 | 할 일 |
 | --- | --- |
 | 저수준(네트워크, 파일, DB) | 원인을 담은 구체적인 오류를 던진다 |
-| 서비스 | 필요하면 도메인 오류로 바꿔 던진다 (`URLError` → `SignUpError.serverUnavailable`) |
+| 서비스 | 필요하면 도메인 오류로 바꿔 던진다 (예: `URLError`를 앱의 도메인 오류 case로 바꾼다) |
 | 화면(ViewModel) | 잡아서 사용자에게 보여 줄 상태로 바꾼다. 로그를 남긴다 |
 {: .compare}
 

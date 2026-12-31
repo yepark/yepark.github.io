@@ -7,8 +7,8 @@ nav_order: 4
 permalink: /ios/mdm/commands/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-24
-last_modified_date: 2026-12-24
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, MDM, Supervision, Lost-Mode, Activation-Lock]
@@ -16,7 +16,7 @@ redirect_from:
   - /ios/mdm/operations/
 ---
 
-# MDM 명령과 감독 모드
+# MDM 명령, 감독 모드와 서버 운영
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/5a90843d-356e-49b2-9501-f12a6df3ad34" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 25분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

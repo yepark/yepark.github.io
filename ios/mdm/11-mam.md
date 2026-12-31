@@ -16,7 +16,7 @@ redirect_from:
   - /ios/mdm/apps/
 ---
 
-# MAM: 기기 대신 앱과 업무 데이터 관리하기
+# 앱 배포와 MAM: 라이선스·설치부터 업무 데이터 관리까지
 {: .no_toc }
 
 <p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/0ffcc333-78d1-469c-998d-8d5b12f1944b" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 26분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>

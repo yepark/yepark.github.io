@@ -16,7 +16,7 @@ redirect_from:
   - /pki/pqc-kyber/
 ---
 
-# ML-KEM 직접 돌려 보기: 크기, 암묵적 거부, HKDF 연결
+# PQC와 ML-KEM 직접 돌려 보기: 크기, 암묵적 거부, HKDF 연결
 {: .no_toc }
 
 <!-- NotebookLM 듣기 링크: yep 요청으로 유지한다. 지우지 않는다. -->
@@ -355,7 +355,7 @@ X25519 교환: 중앙값 46.2 µs (최소 44.2)
 | --- | --- | --- | --- |
 | 보안 수준 | 112비트 | 128비트 | 192비트급 (NIST 보안 범주 3) |
 | 공개 키 크기 | 256바이트 | 64바이트 | **1,184바이트** |
-| 암호문 크기 | 256바이트 | 64바이트 | **1,088바이트** |
+| 상대에게 보내는 값 | 암호문 256바이트 | 자기 공개 키 64바이트 (암호문 없음) | **암호문 1,088바이트** |
 | 개인 키 크기 | 1,218바이트 | 32바이트 | **2,400바이트** |
 | 양자 내성 | ❌ | ❌ | ✅ |
 | 기반 가정 | 소인수분해 | 이산 로그 | Module-LWE |
@@ -432,7 +432,7 @@ ML-KEM만 단독으로 쓰기보다, 기존 ECDH와 하이브리드 구성으로
 
 
 - [NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final)
-- [FIPS 203 PDF (표 2, 표 3, 7.3절 입력 검사, 6.3절 암묵적 거부)](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf)
+- [FIPS 203 PDF (표 2, 표 3, 7.2·7.3절 입력 검사, 6.3절 암묵적 거부)](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf)
 - [cryptography의 ML-KEM 문서](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mlkem/)
 - [HKDF로 공유 비밀에서 용도별 키 나누기](/pki/hkdf/)
 - [NIST Post-Quantum Cryptography Standardization](https://csrc.nist.gov/projects/post-quantum-cryptography)

@@ -378,7 +378,7 @@ FIDO 페이지는 블루투스(BLE)를 두 기기가 물리적으로 가까이 �
 
 ## iOS에서 구현하기
 
-iOS에서는 AuthenticationServices 프레임워크의 `ASAuthorizationPlatformPublicKeyCredentialProvider`가 iCloud 키체인의 패스키를 다룬다. iOS 15부터 쓸 수 있다. 아래 Swift 코드는 Apple의 "Supporting passkeys" 문서와 API 문서를 바탕으로 정리한 것이며, 이 글을 쓴 환경에는 Mac과 Swift 도구가 없어 컴파일하거나 실행하지 않았다.
+iOS에서는 AuthenticationServices 프레임워크의 `ASAuthorizationPlatformPublicKeyCredentialProvider`가 iCloud 키체인의 패스키를 다룬다. iOS 15부터 쓸 수 있다. 아래 Swift 코드는 Apple의 "Supporting passkeys" 문서와 API 문서를 바탕으로 정리한 것이며, 이 글의 Swift 코드는 컴파일하거나 실행하지 않았다.
 
 ### 준비: Associated Domains
 

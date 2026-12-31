@@ -2,6 +2,7 @@
 robots: noindex
 adsense_exclude: true
 sitemap: false
+nav_exclude: true
 title: "Optional과 if let·guard let"
 parent: "Swift"
 study_group: language
