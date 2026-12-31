@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadIdentifier</key>
+	<string>com.example.mdm.enroll</string>
+	<key>PayloadUUID</key>
+	<string>8A7B2C3D-0000-4000-8000-000000000001</string>
+	<key>PayloadDisplayName</key>
+	<string>Example MDM 등록</string>
+	<key>PayloadOrganization</key>
+	<string>Example Corp</string>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.security.scep</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>com.example.mdm.enroll.scep</string>
+			<key>PayloadUUID</key>
+			<string>8A7B2C3D-0000-4000-8000-000000000002</string>
+			<key>PayloadDisplayName</key>
+			<string>기기 ID 인증서</string>
+			<key>PayloadContent</key>
+			<dict>
+				<key>URL</key>
+				<string>https://mdm.example.com/scep</string>
+				<key>Name</key>
+				<string>example-mdm-ca</string>
+				<key>Challenge</key>
+				<string>dummy-one-time-challenge</string>
+				<key>Subject</key>
+				<array>
+					<array>
+						<array>
+							<string>O</string>
+							<string>Example Corp</string>
+						</array>
+					</array>
+					<array>
+						<array>
+							<string>CN</string>
+							<string>device-identity</string>
+						</array>
+					</array>
+				</array>
+				<key>Keysize</key>
+				<integer>2048</integer>
+				<key>Key Type</key>
+				<string>RSA</string>
+				<key>Key Usage</key>
+				<integer>5</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.mdm</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadIdentifier</key>
+			<string>com.example.mdm.enroll.mdm</string>
+			<key>PayloadUUID</key>
+			<string>8A7B2C3D-0000-4000-8000-000000000003</string>
+			<key>ServerURL</key>
+			<string>https://mdm.example.com/mdm/connect</string>
+			<key>CheckInURL</key>
+			<string>https://mdm.example.com/mdm/checkin</string>
+			<key>Topic</key>
+			<string>com.apple.mgmt.External.00000000-0000-0000-0000-000000000000</string>
+			<key>IdentityCertificateUUID</key>
+			<string>8A7B2C3D-0000-4000-8000-000000000002</string>
+			<key>AccessRights</key>
+			<integer>8191</integer>
+			<key>CheckOutWhenRemoved</key>
+			<true/>
+			<key>SignMessage</key>
+			<true/>
+		</dict>
+	</array>
+</dict>
+</plist>

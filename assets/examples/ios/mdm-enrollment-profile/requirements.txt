@@ -1,0 +1,2 @@
+# build_profile.py 는 표준 라이브러리만 쓴다. check_profile.py 에만 필요하다.
+PyYAML>=6.0

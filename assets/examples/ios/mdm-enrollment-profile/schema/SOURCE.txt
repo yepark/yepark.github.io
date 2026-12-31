@@ -1,0 +1,13 @@
+이 폴더의 YAML 4개는 Apple의 device-management 저장소(MIT 라이선스, APPLE-LICENSE.txt)에서
+release 브랜치를 2026-12-31에 raw.githubusercontent.com으로 받아 그대로 둔 사본이다.
+커밋 SHA는 받을 수 없어서 적지 않았다. 대신 파일별 SHA-256을 적어 둔다.
+
+https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/TopLevel.yaml
+https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/CommonPayloadKeys.yaml
+https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.mdm.yaml
+https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.security.scep.yaml
+
+aef84ac3adffdd1defed2e1ad48d872c1956b40ba762df27184b4ff220c2c3e9  CommonPayloadKeys.yaml
+67c2bc2747b7aa7a06956e1c71e3fd6c6ae4ca46002cf38c97109539d887f902  TopLevel.yaml
+1b77cb8c0c61d69b95b41449db4a521dc5a99b7ca528ae5a0ffa3182ca723df6  com.apple.mdm.yaml
+c06232a870443036015c6abbd6fa39e8982992e3b6fffbc57b3f1ecd81a2321d  com.apple.security.scep.yaml
