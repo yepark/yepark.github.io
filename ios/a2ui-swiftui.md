@@ -6,10 +6,10 @@ study_group: screens
 nav_order: 3
 permalink: /ios/a2ui-swiftui/
 date: 2026-11-26
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-31
 ---
 
 # A2UI와 SwiftUI
@@ -346,8 +346,6 @@ button.action(for: "action")?()
 {: .note }
 Swift 렌더러의 `MessageProcessor`는 기본값이 `ValidationConfig.relaxed`다. 소스 주석에 따르면 이 설정은 카탈로그에 없는 부품을 메시지 단계에서 거절하지 않고 받아 둔다. 그 부품이 화면 트리에 걸리면 위처럼 `UNKNOWN_COMPONENT_TYPE` 오류를 보내고 빈칸으로 그린다. 받는 단계에서부터 엄격하게 막고 싶으면 `validationConfig: .strict`를 넘길 수 있다. `.strict`로는 실행해 보지 않았다.
 
-기본 설정에서 모르는 부품이 처리되는 순서는 이렇다.
-
 1. **메시지 수신** `updateComponents`로 `hello` 자리에 `RunScript` 부품이 들어온다
 2. **메시지 단계** `ValidationConfig.relaxed`는 카탈로그에 없는 부품을 거절하지 않고 받아 둔다
 3. **그 부품이 카탈로그에 있나?** 화면 트리에 걸릴 때 확인한다
@@ -512,18 +510,6 @@ A2UI는 아직 빠르게 바뀌는 중이다. 2026-11-26 기준 저장소의 `sp
 
 {: .warning }
 이 환경(Swift 6.4.3 + macOS 15 SDK)에서는 빌드에 우회 두 가지가 필요했다. 의존성 `swift-json-schema`의 언어 모드를 로컬에서 Swift 5로 바꿨고, `-Xswiftc -Xfrontend -Xswiftc -enable-cross-import-overlays` 플래그를 붙였다(기본 카탈로그의 `Video`가 쓰는 `VideoPlayer`를 찾지 못했다). A2UI 코드는 고치지 않았다. 최신 Xcode에서도 이 우회가 필요한지는 확인하지 않았다.
-
-## 정리
-
-- A2UI는 에이전트가 화면을 **JSON 데이터**로 보내고, 앱이 **자기 네이티브 부품**으로 그리는 프로토콜이다.
-- 에이전트 → 앱 기본 메시지는 `createSurface`, `updateComponents`, `updateDataModel`, `deleteSurface`다. 앱 → 에이전트는 `action`, `error` 등이다.
-- 부품은 `id`로 서로를 가리키는 **납작한 목록**이고, `id`가 `root`인 부품이 맨 위다.
-- `{"@path": "/user/name"}`로 데이터 모델에 연결하면, 데이터만 바꿔도 화면이 따라 바뀐다.
-- 버튼을 누르면 `action` 메시지가 만들어지고, `@path` 자리는 실제 값으로 채워진다. 보내는 일은 앱이 한다.
-- 카탈로그에 없는 부품은 그려지지 않고 `UNKNOWN_COMPONENT_TYPE` 오류가 에이전트로 간다.
-- SwiftUI에서는 `MessageProcessor`로 메시지를 처리하고 `Surface(viewModel:catalogs:)`로 그린다.
-- A2UI는 통로를 정하지 않는다. A2A, MCP, AG-UI, WebSocket 등 어디에든 실을 수 있다.
-{: .summary}
 
 ## 함께 읽기
 

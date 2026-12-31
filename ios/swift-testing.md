@@ -7,8 +7,8 @@ nav_order: 12
 permalink: /ios/swift-testing/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-01
-last_modified_date: 2026-12-01
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, Swift, Swift-Testing, Testing]
@@ -78,18 +78,6 @@ func emptyCart() {
 - `@Test`가 붙은 함수가 테스트 목록에 들어간다. `arguments:`에 넣은 `Order` 각각이 독립적인 테스트 케이스가 된다.
 - `try #require`는 옵셔널에서 값을 꺼낸다. 배송비가 `nil`이면 실패를 기록하고 그 케이스를 종료한다.
 - `#expect`는 값이 같은지 검사한다. 값이 다르면 실제 값과 기대한 값이 결과에 나온다.
-
-`arguments:`에 넣은 입력 하나가 테스트 케이스 하나로 실행되는 순서는 이렇다.
-
-1. **케이스 만들기** `arguments:`의 `Order` 각각이 독립적인 테스트 케이스가 된다
-2. **배송비를 꺼낼 수 있나?** `try #require(deliveryFee(for: order.subtotal))`
-   - 아니오: 배송비가 `nil`이면 실패를 기록하고 그 케이스를 종료한다
-   - 예: 꺼낸 값을 `fee`에 담고 다음 단계로
-3. **기대한 배송비와 같은가?** `#expect(fee == order.expectedFee)`
-   - 같음: 그 케이스는 통과한다
-   - 다름: 실제 값과 기대한 값이 결과에 나온다
-4. **결과** 경계의 한 값에서만 틀리면 결과에 그 값이 찍힌다
-{: .logic-flow data-title="배송비 경계 테스트 케이스 하나가 실행되는 흐름"}
 
 `swift test`를 실행한다. 출력에서 실행 시간과 시작 줄을 빼고 결과만 발췌했다.
 

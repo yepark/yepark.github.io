@@ -7,8 +7,8 @@ nav_order: 22
 permalink: /ios/twa/
 date: 2026-12-18
 first_written: 2026-12-18
-last_modified_at: 2026-12-18
-last_modified_date: 2026-12-18
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [TWA, PWA, Android, Digital-Asset-Links, Bubblewrap]
@@ -266,15 +266,6 @@ bubblewrap fingerprint generateAssetLinks
 {: .compare}
 
 `assetlinks.json`과 `apple-app-site-association`은 하는 일이 닮았다. 둘 다 사이트의 `/.well-known/`에 "이 앱은 내 것"이라는 파일을 두고, 앱 쪽에도 사이트를 적는다. Android는 서명 인증서 지문으로, Apple은 팀 ID와 번들 ID로 앱을 가리킨다.
-
-## 정리
-
-- TWA는 사용자의 브라우저가 PWA를 주소 표시줄 없이 그리게 하는 Android 앱이다. 서비스 워커와 푸시가 브라우저에서와 같이 동작한다.
-- 주소 표시줄을 숨기려면 사이트의 `assetlinks.json`과 앱의 `asset_statements`가 서로를 가리켜야 한다. 실패하면 Custom Tab처럼 주소 표시줄이 보인다.
-- 파일은 `/.well-known/assetlinks.json`에 HTTPS, 리디렉션 없이, `application/json`으로 둔다.
-- Play App Signing을 쓰면 스토어 설치본은 Play의 앱 서명 키로 서명된다. 업로드 키와 앱 서명 키 지문을 모두 넣는다.
-- Bubblewrap은 `init`으로 매니페스트에서 프로젝트를 만들고, `build`로 APK와 AAB를, `fingerprint`로 지문과 assetlinks.json을 관리한다.
-{: .summary}
 
 ## 참고
 

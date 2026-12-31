@@ -7,8 +7,8 @@ nav_order: 20
 permalink: /ios/bg-task-scheduler/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-18
-last_modified_date: 2026-12-18
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, BackgroundTasks, BGTaskScheduler, Swift-Concurrency, Debugging]
@@ -335,14 +335,6 @@ WindowGroup {
 | 시뮬레이터에서 예약이 안 된다고 코드를 의심한다 | 시뮬레이터는 백그라운드 처리를 지원하지 않아 `unavailable`이 정상이다 | 실기기에서 디버거 명령으로 실행과 만료를 시험한다 |
 | `_simulateLaunchForTaskWithIdentifier`를 앱 코드에 넣는다 | 비공개 함수라 App Store 심사에서 거절된다 | LLDB 명령으로만 쓴다 |
 {: .compare}
-
-## 정리
-
-- 앱 새로 고침은 `UIBackgroundModes`의 `fetch`와 `BGTaskSchedulerPermittedIdentifiers`를 설정하고, 실행이 끝나기 전에 식별자마다 한 번 등록한다.
-- `earliestBeginDate`는 "이보다 일찍은 아님"일 뿐이다. 실행 시점은 사용 패턴과 사용자 설정에 따라 시스템이 정한다.
-- 처리기는 다음 실행을 먼저 예약하고, 만료 처리기는 취소만 보내며, `setTaskCompleted`는 작업이 끝난 한 곳에서 정확히 한 번 부른다.
-- 시뮬레이터는 예약을 `unavailable`로 거절한다. 실행과 만료는 실기기에서 LLDB의 `_simulateLaunch…`, `_simulateExpiration…` 명령으로 확인한다.
-{: .summary}
 
 ## 참고
 

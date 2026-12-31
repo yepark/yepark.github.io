@@ -7,12 +7,12 @@ nav_order: 6
 permalink: /ios/core-data-swift/
 redirect_from:
   - /ios/core-data/
-last_modified_at: 2026-12-02
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 first_written: 2026-11-16
-last_modified_date: 2026-12-02
+last_modified_date: 2026-12-31
 tags: [iOS, Swift, Objective-C, Core-Data]
 ---
 
@@ -313,17 +313,6 @@ reader count after save: 1
 ```
 
 이 시험은 영구 ID의 배정과 저장 완료가 다름을 확인한다. SQLite 파일의 디스크 지속성이나 마이그레이션을 시험한 것은 아니다.
-
-큐 사이로 객체를 넘기는 순서를 위 결과와 함께 보면 이렇다.
-
-1. **객체 만들기** 새 객체는 임시 object ID를 가질 수 있다
-2. **영구 ID 배정** `obtainPermanentIDs(for:)`는 영구 ID를 배정하지만 객체를 저장하지는 않는다
-3. **원래 컨텍스트를 저장했나?** 부모·자식 구성이면 최종 저장소까지 전달됐는지도 본다
-   - 아니오: 독립된 컨텍스트에서 읽으면 `reader count before save: 0`이다
-   - 예: `reader count after save: 1`로 읽힌다
-4. **ID 전달** 객체 대신 `NSManagedObjectID`를 다른 큐로 넘긴다
-5. **대상 큐에서 다시 가져오기** 대상 `viewContext`의 큐에서 `existingObject(with:)`를 호출한다
-{: .logic-flow data-title="NSManagedObjectID로 객체를 넘기는 흐름"}
 
 ## 백그라운드에서 대량 작업하기
 
@@ -692,18 +681,6 @@ batch request는 context를 우회하므로 변경 병합이나 history 처리�
 9. 큐 사이에는 object ID만 전달한다.
 10. 출시 전 마이그레이션과 오류 복구를 테스트한다.
 {: .steps}
-
-## 정리
-
-- `NSPersistentContainer`는 Core Data 스택을 조립한다.
-- `NSManagedObjectModel`은 데이터의 설계도다.
-- `NSManagedObjectContext`는 객체를 편집하고 변경을 추적하는 작업 공간이다.
-- `NSManagedObject`는 context에 속한 실제 데이터 객체다.
-- `NSFetchRequest`는 조회 조건과 정렬을 표현한다.
-- 객체를 다른 큐로 직접 넘기지 말고 `NSManagedObjectID`를 사용한다.
-- batch 작업, history, migration은 기본 CRUD를 이해한 뒤 추가한다.
-{: .summary}
-
 
 ## 참고
 

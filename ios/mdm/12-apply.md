@@ -7,8 +7,8 @@ nav_order: 12
 permalink: /ios/mdm/apply/
 date: 2026-12-17
 first_written: 2026-12-17
-last_modified_at: 2026-12-24
-last_modified_date: 2026-12-24
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [iOS, MDM, APNs, Push-Certificate, ABM, Apple-Developer-Program]
@@ -374,7 +374,7 @@ Apple Business의 [외부 기기 관리 서비스 연결](https://support.apple.
 
 **만료 뒤 유예 기간.** Intune 문서는 인증서가 만료된 뒤 30일 동안 갱신할 수 있는 유예 기간이 있다고 적고 있다. 이 내용은 Apple 문서에서는 확인하지 못했으므로, 유예 기간에 기대지 말고 만료 전에 갱신한다.
 
-예제 5번이 보여 준 판단을 흐름으로 그리면 이렇다.
+위 안내의 멈춤 지점을 갱신 순서대로 놓으면 확인이 네 번 필요하다. 예제 5번이 보여 준 판단도 이 순서다.
 
 1. **포털에 처음 만든 Apple 계정으로 로그인했나?**
    - 아니오: "Get started"가 보이면 다른 계정이다. 원래 계정을 찾을 때까지 멈춘다
@@ -421,18 +421,6 @@ Apple Business의 [외부 기기 관리 서비스 연결](https://support.apple.
 | 갱신할 때 Create를 누른다 | 토픽이 바뀌어 등록된 기기에 푸시가 가지 않는다 | 같은 계정에서 같은 인증서의 Renew를 누르고 토픽을 대조한다 |
 | ABM 토큰을 다른 서버로 옮긴다 | 그 서버의 개인 키가 아니라 열리지 않는다 | 서버마다 공개 키를 올리고 토큰을 따로 받는다 |
 {: .compare}
-
-## 정리
-
-
-- 상용 MDM 고객은 개발자 계정이 필요 없다. 벤더와 자체 MDM 기관은 Apple Developer Program 또는 Enterprise Program의 Account Holder로 MDM Vendor CSR Signing 인증서를 요청해야 한다.
-- Developer Program 기관 가입은 법인, D-U-N-S 번호, 기관 도메인 웹사이트가 필요하고 연회비는 99 USD다. Enterprise Program은 299 USD에 직원 100명 이상과 별도 심사가 붙는다.
-- 벤더 인증서는 "요청이 있을 때 제공"되며, 공개된 절차는 Account Holder가 Apple에 연락하는 것뿐이다.
-- 푸시 인증서 사슬은 고객 CSR(SHA-2) → 벤더의 SHA256WithRSA 서명 → `PushCertRequestCSR`·`PushCertCertificateChain`·`PushCertSignature` plist의 Base64 → 포털 업로드 → `.pem` 인증서 순서다. 체인은 루트까지, PEM 줄은 64자다.
-- 토픽은 포털이 발급한 인증서의 subject에 들어 있고, 등록 프로파일의 `Topic`과 같아야 한다.
-- ADE는 서버 공개 키를 ABM·ASM에 올리고 S/MIME 토큰을 받아 서버 개인 키로 연다. 토큰은 1년짜리다.
-- 갱신에도 새 CSR과 벤더 서명이 필요하다. 같은 계정, 같은 인증서의 Renew를 쓰고, 올리기 전에 토픽을 대조한다.
-{: .summary}
 
 ## 참고
 

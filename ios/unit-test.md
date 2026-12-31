@@ -4,13 +4,13 @@ parent: "iOS"
 study_group: testing-build
 nav_order: 13
 permalink: /ios/unit-test/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "실행 가능한 Swift 패키지와 iOS 테스트 앱에서 응답 역전·취소·실패 후 재시도와 UI 입력을 검증하고, 의도적으로 버그를 넣어 테스트가 실패하는지도 확인합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [iOS, Xcode, XCTest, UI-Test]
 ---
 
@@ -121,15 +121,6 @@ func testOlderSuccessCannotOverwriteNewerSuccess() async {
 
 실행 순서는 명시적이다. 첫 load가 서비스에 도착한 뒤 두 번째 load를 시작한다. 두 요청이 준비되면 두 번째를 먼저 성공시키고, 그 Task가 끝난 뒤 첫 번째를 성공시킨다. 마지막 표시 이름은 `new`여야 한다.
 
-1. **첫 요청** `old` Task로 load를 시작하고 `waitForRequests(1)`로 서비스 도착을 기다린다
-2. **두 번째 요청** `new` Task로 load를 시작하고 `waitForRequests(2)`로 기다린다
-3. **두 번째 먼저 성공** `succeed(1, name: "new")` 뒤 `await new.value`
-4. **첫 번째 늦게 성공** `succeed(0, name: "old")` 뒤 `await old.value`
-5. **표시 이름이 `new`로 남았나?**
-   - 예: 모델이 요청의 최신성을 구분해 오래된 성공을 차단했다
-   - 아니오: `guard request == revision`을 뺀 복사본처럼 `old`가 남아 실패한다
-{: .logic-flow data-title="응답 순서를 뒤집는 테스트의 흐름"}
-
 `await new.value`와 `await old.value`는 해당 모델 갱신 경로가 끝난 뒤 결과를 검사하기 위한 대기다. 테스트가 자식 작업을 시작만 하고 끝나면 늦게 실패하거나 잘못된 성공으로 기록할 수 있다. 이처럼 완료를 기다리는 것과 서버 응답 순서를 통제하는 것은 서로 다른 역할이다.
 
 취소 테스트와도 구분한다. 이 케이스는 두 작업 중 하나를 취소하지 않는다. 그래서 취소 여부 검사만으로는 통과할 수 없고, 모델이 요청의 최신성을 구분해야 한다. 별도 테스트에서는 Task를 취소한 뒤 서비스가 성공해도 그 결과가 표시되지 않는지 확인한다.
@@ -164,12 +155,6 @@ func testProfileFailureAndRetryChangeVisibleUI() {
 ```
 
 이 테스트는 앱을 실행하고 프로필 로딩 결과를 기다린다. 실패 버튼을 누르면 오류 문구가, 재시도 버튼을 누르면 성공한 이름이 화면에 나타나야 한다. 모델 프로퍼티를 직접 읽는 테스트와 달리 앱의 화면 연결까지 거친다. 실제 서버 장애를 만든 것은 아니고 앱의 고정 서비스가 실패를 재현한다.
-
-1. **앱 실행** `profileState`가 나타나길 기다린다
-2. **로딩 성공** `★ yep`이 보인다
-3. **실패 버튼** `failProfile`을 누르면 오류 문구가 나타난다
-4. **재시도 버튼** `reloadProfile`을 누르면 다시 `★ yep`이 보인다
-{: .flow}
 
 `profileState`, `failProfile`, `reloadProfile`은 앱 소스에 붙인 접근성 식별자다. 식별자는 테스트가 요소를 찾는 수단이고 VoiceOver가 사용자에게 읽어 줄 이름과 구분한다. UI 테스트를 녹화해 얻은 화면 좌표나 요소 인덱스를 그대로 유지하는 것보다 의미 있는 식별자로 찾는 편이 구조를 설명하기 쉽다.
 

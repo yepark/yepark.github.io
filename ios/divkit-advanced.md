@@ -6,8 +6,8 @@ study_group: screens
 nav_order: 4.2
 permalink: /ios/divkit-advanced/
 date: 2026-12-15
-last_modified_at: 2026-12-15
-last_modified_date: 2026-12-15
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Swift, SwiftUI, DivKit, SDUI]
@@ -171,7 +171,7 @@ shouldResetPreviousCardData: true를 함께    → n = 100
 }
 ```
 
-`timers`와 `variable_triggers`는 `card` 바로 아래, `variables` 옆에 둔다. 흐름은 이렇다.
+`timers`와 `variable_triggers`는 `card` 바로 아래, `variables` 옆에 둔다. 버튼을 누른 뒤 앱이 `focus_finished`를 받기까지 네 단계를 거친다.
 
 1. 버튼이 `{ "type": "timer", "id": "focus", "action": "reset" }`을 실행한다. `reset`은 멈춘 뒤 다시 시작하므로 두 번째 누를 때도 처음부터 센다.
 2. 1초마다 `elapsed`에 지난 시간이 밀리초로 들어간다. 화면은 `@{elapsed / 1000}초`로 읽는다.
@@ -518,7 +518,7 @@ final class CheckedPatchProvider: DivPatchProvider {
 
 `DivKitComponents(patchProvider: CheckedPatchProvider(host: "api.example.com"))`처럼 넣는다. 없는 주소(404), 다른 서버, `http` 주소로 시험했을 때 세 경우 모두 실패로 끝났다. 로그인 토큰이 필요하면 이 안에서 `URLRequest`에 붙인다. 토큰을 JSON에 적지 않는다.
 
-목록 끝이 보인 뒤 패치가 붙기까지를 이 제공자와 함께 따라가면 이렇다.
+제공자가 요청을 끊는 두 곳과, `mode`에 따라 패치 적용이 갈리는 곳을 한 줄로 이었다.
 
 1. **노출** "불러오는 중…"이 300ms 보이면 `visibility_actions`의 `download`가 실행된다
 2. **`https`이고 허용한 서버인가?**
@@ -823,16 +823,6 @@ DivKit JSON은 실행 코드가 아니지만 **앱에 일을 시키는 명령**�
 ### 심사 지침
 
 Apple의 앱 심사 지침도 함께 본다. 화면을 서버에서 바꿀 수 있어도 심사받은 앱의 성격까지 바꾸는 용도로 쓰지 않는다. [App Store 심사 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
-
-## 정리
-
-- 액션은 `typed` → 아는 `div-action://` → 앱의 `DivUrlHandler` 순서로 처리된다.
-- `cardId`가 같으면 변수가 남는다. 남길지 지울지 화면마다 정한다.
-- 트리거와 타이머는 변수로 이어지고, JSON을 되풀이해 넣으면 트리거도 되풀이된다.
-- 패치는 `id`로 일부를 바꾼다. 내려받기는 앱의 제공자로 바꿔 주소와 상태 코드를 검사한다.
-- 모르는 요소는 조용히 빠진다. 가장 바깥이 빠지면 빈 화면이 되므로 `cardSize`를 확인한다.
-- 서버 JSON의 주소, 이름, 목적지는 모두 허용 목록으로 받는다.
-{: .summary}
 
 ## 참고
 

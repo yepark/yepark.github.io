@@ -6,10 +6,10 @@ study_group: apple-ai
 nav_order: 19
 permalink: /ios/siri-ai-app-intents/
 date: 2026-11-17
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-31
 related:
   - "/ios/foundation-models/"
   - "/ai/using-ai/mcp/"
@@ -226,8 +226,6 @@ struct ReadMemoIntent: AppIntent {
 ```
 
 `MemoStore.read(id:)`는 같은 actor 호출 안에서 존재 여부와 현재 접근 규칙을 검사하고 본문을 반환한다. Query에도 같은 접근 규칙을 적용해 볼 수 없는 메모를 후보로 노출하지 않는다. 후보 검색과 실제 실행 사이에는 시간이 있으므로 두 검사 모두 필요하다. 예제의 `deniedIDs`는 이 차이를 보여 주는 메모리상의 규칙이며 실제 계정 인증을 구현한 코드는 아니다.
-
-위 실행 결과를 `ReadMemoIntent`가 따라가는 순서로 보면 이렇다.
 
 1. **후보 검색** ‘여행’으로 찾으면 `memo-001`, `memo-002` 두 후보가 나온다
 2. **선택** 사용자가 고른 `memo-002`의 ID가 `MemoEntity`에 담긴다

@@ -4,13 +4,13 @@ parent: "iOS"
 study_group: storage-network
 nav_order: 5
 permalink: /ios/nscoding-codable/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "누락 키·null·타입 오류를 구분하는 Codable 마이그레이션과 버전 거부, NSSecureCoding 허용 클래스·공유 참조, 파일 저장의 경계를 실행합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [iOS, Swift, Objective-C, NSCoding, Codable]
 ---
 
@@ -102,7 +102,7 @@ struct Profile: Codable, Equatable {
 
 `decodeIfPresent`는 키가 없거나 값이 `null`이면 `nil`을 반환한다. 위 코드는 버전 필드에서는 둘 다 레거시 버전 1로 해석한다. `nickname`에서는 더 엄격하게 `contains`로 누락을 구분하고, 키가 있으면 `decode(String.self, ...)`로 읽어 null과 타입 오류를 거부한다. 서로 다른 정책을 의도적으로 코드에 드러냈다.
 
-`init(from:)`이 한 파일을 읽는 순서는 이렇다.
+`init(from:)`이 파일을 거부하는 곳은 지원하지 않는 버전, `nickname`의 null·타입 오류, 공백뿐인 이름 세 군데다.
 
 1. **버전 읽기** `version`이 없거나 `null`이면 버전 1로 본다
 2. **버전이 1이나 2인가?**

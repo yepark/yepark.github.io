@@ -4,13 +4,13 @@ parent: "iOS"
 study_group: testing-build
 nav_order: 14
 permalink: /ios/fix-framework/
-last_modified_at: 2026-12-24
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "No such module, 링크 실패, dyld Library not loaded 오류를 모듈 탐색·링크·임베드 단계로 나눠 원인을 찾습니다. 실제 Archive와 XCFramework로 임베드 누락을 재현해 확인합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-24
+last_modified_date: 2026-12-31
 tags: [iOS, Xcode, Framework, XCFramework]
 redirect_from:
   - /ios/bitcode/
@@ -85,14 +85,6 @@ xcodebuild build -project FrameworkLab.xcodeproj -scheme FrameworkConsumer \
 ```
 
 `SKIP_INSTALL=NO`는 프레임워크를 Archive의 Products 아래에 넣게 한다. `BUILD_LIBRARY_FOR_DISTRIBUTION=YES`는 Swift 모듈 인터페이스와 library evolution 지원을 켠다. 이 설정만으로 모든 미래 컴파일러와 모든 API 변경의 호환성이 보장되는 것은 아니다.
-
-`build.sh`가 산출물을 만드는 순서는 이렇다.
-
-1. **기기 Archive** `generic/platform=iOS`로 `build/device`를 만든다
-2. **시뮬레이터 Archive** `generic/platform=iOS Simulator`로 `build/simulator`를 만든다
-3. **XCFramework** 두 Archive의 `Greeter.framework`를 `-create-xcframework`로 묶는다
-4. **소비 앱 빌드** `FrameworkConsumer`를 시뮬레이터용으로 빌드한다
-{: .flow}
 
 이 두 값은 `project.yml`의 Greeter 타깃에 있다. 앱을 빌드하는 scheme과, 배포할 프레임워크만 Archive하는 scheme도 나눴다. 앱 전체를 Archive한 결과에서 임의의 중간 산출물을 골라 XCFramework를 만들지 않는다.
 
@@ -205,7 +197,7 @@ Apple은 Xcode 14에서 Bitcode를 deprecated 처리하고 기본 빌드에서 �
 - **`Library not loaded`**: 배포할 앱 내부의 프레임워크 파일과 런타임 의존 경로를 확인한다.
 - **서명 오류**: 실제 기기·배포 방식의 서명 요구와 공급자의 바이너리 서명을 별도로 확인한다. 이 글의 서명 없는 Simulator 실험으로 그 조건을 검증했다고 보지 않는다.
 
-단계별로 따라가면 이렇게 좁힐 수 있다.
+서명을 뺀 세 오류는 앞 단계를 통과해야 다음 단계의 오류가 드러난다. 그래서 위 항목은 이 순서로 확인한다.
 
 1. **모듈 가져오기에 성공하나?**
    - 아니오: `No such module`이다. 타깃 의존성, 모듈 파일·module map, 검색 경로와 플랫폼 변형을 본다
@@ -220,10 +212,6 @@ Apple은 Xcode 14에서 Bitcode를 deprecated 처리하고 기본 빌드에서 �
 {: .logic-flow data-title="프레임워크 오류를 단계별로 좁히는 흐름"}
 
 검증 대상은 Debug 중간 산출물과 최종 배포 앱을 구분한다. Archive 후 내보낸 앱에서도 필요한 번들과 리소스가 있는지 확인해야 한다. Swift module interface의 호환성 문제와 바이너리 로더의 파일 누락 문제도 별도다.
-
-## 정리
-
-프레임워크 연동은 모듈 탐색, 링크, 임베드, 실행을 나눠 확인한다. 이번 실습에서는 실제 Archive의 플랫폼과 XCFramework 항목을 읽고, 소비 앱의 동적 의존성과 포함 파일을 대조했다. 정상 실행 뒤 프레임워크를 제거해 로더 오류도 재현했다.
 
 다음에는 [비동기 단위 테스트와 UI 테스트](/ios/unit-test/)에서 실행 결과를 반복 검증하는 방법을 확인한다.
 

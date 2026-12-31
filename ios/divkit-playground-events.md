@@ -6,8 +6,8 @@ study_group: screens
 nav_order: 4
 permalink: /ios/divkit-playground-events/
 date: 2026-12-15
-last_modified_at: 2026-12-24
-last_modified_date: 2026-12-24
+last_modified_at: 2026-12-31
+last_modified_date: 2026-12-31
 seo:
   type: BlogPosting
 tags: [Swift, SwiftUI, DivKit, SDUI]
@@ -1056,17 +1056,6 @@ final class DivCardViewController: UIViewController {
 
 `setSource`가 JSON을 읽어 카드의 레이아웃을 갱신한다. `33.14.0`에서 공개된 Swift API는 `async`이므로 `await`를 붙인다. 예제는 갱신 중 버튼을 잠시 비활성화한다. [33.14.0의 DivView 소스](https://github.com/divkit/divkit-ios/blob/33.14.0/DivKit/Views/DivView.swift)
 
-버튼을 누른 뒤 카드가 바뀌기까지의 순서는 이렇다.
-
-1. **버튼 탭** `showNextCard`가 `showCard(named: "card-next")`를 부른다
-2. **버튼 잠그기** 갱신 중에는 `updateButton.isEnabled = false`
-3. **번들에 JSON 파일이 있나?** `Bundle.main.url(forResource:withExtension:)`
-   - 아니오: `CocoaError(.fileNoSuchFile)`을 던지고 경고창을 띄운다
-   - 예: `Data(contentsOf:)`로 읽는다
-4. **카드 갱신** `await divView.setSource(DivViewSource(kind: .data(data), cardId: "daily-note"))`
-5. **끝** `defer`가 버튼을 다시 활성화한다
-{: .logic-flow data-title="다음 카드 불러오기 버튼의 흐름"}
-
 {: .note }
 예제의 카드 높이는 132포인트로 고정했다. 내용에 맞춰 높이를 정하려면 실제로 카드가 들어갈 너비를 기준으로 `cardSize?.sizeFor(parentViewSize:)`를 사용한다. [DivKit iOS 문서](https://divkit.tech/docs/en/quickstart/ios)
 
@@ -1107,18 +1096,6 @@ Xcode 27.2의 iPhone 18 Pro 시뮬레이터(iOS 27.2)에서 실행했다. UI 테
 `Data(contentsOf:)`는 예제에서 앱 번들의 JSON만 읽는다. 서버에 연결할 때는 `URLSession`으로 응답을 받고 HTTP 상태를 먼저 확인한다. 성공 응답의 본문이 위처럼 최상위에 `card`를 담은 JSON이라면, 응답의 `Data`를 같은 `DivViewSource`에 넘긴다. 서버가 별도 응답 형식 안에 DivKit JSON을 넣는다면 먼저 그 부분을 꺼낸다. [Swift에서 URLSession으로 네트워킹하기](/ios/urlsession/)
 
 DivKit과 A2UI는 모두 앱이 화면 설명을 데이터로 받는다. 이 예제에서 DivKit은 `card.states`와 `container.items`를 읽는다. A2UI 예제는 `createSurface`와 `updateComponents` 같은 메시지를 읽는다. 두 프로젝트의 JSON을 처리하려면 각각 그 형식을 지원하는 렌더러가 필요하다. [A2UI와 SwiftUI](/ios/a2ui-swiftui/)
-
-## 정리
-
-
-- 플레이그라운드에서 JSON을 먼저 만들고, 같은 JSON을 `DivViewSource`에 담아 앱에 띄운다.
-- `container`로 쌓고, 되풀이되는 모양은 `templates`로 뺀다.
-- `variables`를 `@{ }`로 읽고 `actions`로 바꾼다. 한 부분을 통째로 바꿀 때는 `state`를 쓴다.
-- 앱이 할 일은 `custom` 액션이나 앱 주소로 보낸다. 앱은 아는 이름과 주소만 받는다.
-- Swift Package Manager에서 `DivKit` 제품을 추가한다.
-- `DivKitComponents`를 만들고 `DivView`가 들어갈 자리를 Swift에서 정한다.
-- DivKit JSON을 `DivViewSource`에 담아 `await divView.setSource(...)`에 넘긴다. 다른 JSON을 같은 뷰에 주면 카드가 갱신된다.
-{: .summary}
 
 트리거와 타이머, 화면 일부만 바꾸는 패치, 직접 만든 UIKit 뷰 넣기, 성능과 보안은 [DivKit 고급](/ios/divkit-advanced/)에서 이어진다.
 
