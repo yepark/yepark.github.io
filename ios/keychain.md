@@ -140,18 +140,6 @@ try keychain.delete(account: "accessToken")   // 로그아웃
 
 `SecCopyErrorMessageString(status, nil)`로 사람이 읽는 메시지를 얻을 수 있다.
 
-위 표의 값 가운데 `save`와 `read`가 직접 분기하는 것은 `errSecItemNotFound`와 `errSecSuccess` 두 가지다.
-
-1. **찾을 조건** `kSecClassGenericPassword`, `service`, `account`로 항목을 가리킨다
-2. **저장: `SecItemUpdate` 결과가 `errSecItemNotFound`인가?**
-   - 예: 아직 저장 안 됨이다. 조건과 값을 합쳐 `SecItemAdd`로 추가한다
-   - 아니오: 이미 있던 항목을 수정한 결과를 그대로 쓴다
-3. **최종 상태가 `errSecSuccess`인가?**
-   - 아니오: `KeychainError.unexpectedStatus(status)`를 던진다
-   - 예: 저장이 끝난다
-4. **읽기** `SecItemCopyMatching`이 `errSecItemNotFound`면 `nil`을 돌려주고, 성공이면 `Data`를 돌려준다
-{: .logic-flow data-title="Keychain save와 read가 OSStatus로 갈리는 흐름"}
-
 ## 접근성 등급: 언제 읽을 수 있나
 
 `kSecAttrAccessible`은 "기기가 어떤 상태일 때 이 항목을 읽을 수 있는가"를 정한다.

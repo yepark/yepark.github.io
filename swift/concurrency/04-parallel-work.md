@@ -4,13 +4,13 @@ parent: Concurrency
 grand_parent: Swift
 nav_order: 4
 permalink: /swift/concurrency/parallel-work/
-last_modified_at: 2026-11-27
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-16
 description: "async let과 TaskGroup의 자식 작업 수명, 오류 전파, 결과 순서와 동시 실행 제한을 분석합니다."
 first_written: 2026-11-16
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-31
 tags: [Swift, Concurrency, Async-Let, TaskGroup]
 ---
 
@@ -172,14 +172,6 @@ func processLimited(
 
 이 구현은 한 결과를 소비할 때 하나만 추가하므로 대기 중인 자식 수를 `limit` 이하로 유지한다. `precondition`은 잘못된 프로그래머 입력을 즉시 중단한다. 사용자 입력으로 받은 limit이라면 API 경계에서 오류로 처리하는 편이 적합하다. 반환 배열은 완료 순서이며 입력 순서가 아니다.
 
-1. **처음 채우기** `min(limit, values.count)`개만 `addTask`로 추가한다
-2. **결과 받기** `group.next()`로 완료된 결과 하나를 `results`에 넣는다
-3. **아직 추가하지 않은 값이 남았나?**
-   - 있다: 다음 작업 하나를 추가하고 2단계로 돌아간다
-   - 없다: 더 추가하지 않고 `group.next()`가 `nil`이 될 때까지 남은 결과를 받는다
-4. **결과** 대기 중인 자식 수는 `limit` 이하로 유지되고, 반환 배열은 완료 순서다
-{: .logic-flow data-title="processLimited가 동시 실행 수를 제한하는 흐름"}
-
 본문의 `Output`과 `process`는 앱에서 정의할 타입·작업이다. 외부 서버 없이 실행할 수 있도록 `Int`를 두 배로 만드는 [전체 예제]({{ "/assets/examples/swift/limited-tasks.swift" | relative_url }})를 제공한다. Swift 6.0.3의 Swift 6 모드에서 양수 제한과 빈 입력을 실행했다.
 
 ```bash
@@ -209,14 +201,8 @@ empty input: []
 
 | API | 역할 |
 | --- | --- |
-| `async let x = f()` | 개수가 고정된 자식 작업 시작 |
-| `withTaskGroup(of:) { group in }` | 개수가 실행 중 정해지는 자식 작업 묶음 |
-| `withThrowingTaskGroup(of:)` | 오류를 던질 수 있는 작업 묶음 |
-| `group.addTask { }` | 자식 작업 추가 |
-| `for await v in group` / `group.next()` | 끝나는 순서대로 결과 받기 |
 | `group.waitForAll()` | 모든 자식 작업 완료 대기 |
 | `group.cancelAll()` | 남은 자식 작업 취소 |
-| `Task.checkCancellation()` | 자식 작업 안에서 취소 확인 |
 
 ## 정리
 

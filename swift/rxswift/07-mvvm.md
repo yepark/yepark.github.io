@@ -449,14 +449,7 @@ failed: [] offline
 
 | API | 역할 |
 | --- | --- |
-| `Single`, `Maybe`, `Completable` | 값 1개, 0~1개, 완료만 보내는 Observable |
-| `Driver` | `RxCocoa`. 메인 스레드, 오류 없음, 마지막 값 공유 |
-| `Signal` | `Driver`와 같지만 새 구독자에게 이전 값을 다시 보내지 않는다 |
-| `asDriver(onErrorJustReturn:)` | Observable을 Driver로 |
-| `drive(_:)`, `emit(to:)` | Driver·Signal을 화면에 연결 |
 | `bind(to:)` | Observable을 Observer·Relay에 연결 |
-| `PublishRelay`, `BehaviorRelay` | ViewModel 입력·상태 |
-| `SharingScheduler.mock` | 테스트에서 Driver의 스케줄러를 바꾼다 |
 
 ## 정리
 

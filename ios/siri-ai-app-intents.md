@@ -227,18 +227,6 @@ struct ReadMemoIntent: AppIntent {
 
 `MemoStore.read(id:)`는 같은 actor 호출 안에서 존재 여부와 현재 접근 규칙을 검사하고 본문을 반환한다. Query에도 같은 접근 규칙을 적용해 볼 수 없는 메모를 후보로 노출하지 않는다. 후보 검색과 실제 실행 사이에는 시간이 있으므로 두 검사 모두 필요하다. 예제의 `deniedIDs`는 이 차이를 보여 주는 메모리상의 규칙이며 실제 계정 인증을 구현한 코드는 아니다.
 
-1. **후보 검색** ‘여행’으로 찾으면 `memo-001`, `memo-002` 두 후보가 나온다
-2. **선택** 사용자가 고른 `memo-002`의 ID가 `MemoEntity`에 담긴다
-3. **실행 시 재조회** `perform()`이 `MemoStore.shared.read(id: memo.id)`로 현재 레코드를 다시 읽는다
-4. **그 ID의 메모가 아직 있나?**
-   - 아니오: 존재하지 않는 항목 오류로 끝난다. 제목이 같은 `memo-001`로 대체하지 않는다
-   - 예: 다음 단계로
-5. **지금 접근할 수 있나?**
-   - 아니오: 접근이 철회됐으면 저장 서비스가 거부한다
-   - 예: 다음 단계로
-6. **결과** `ReturnsValue<String>`으로 본문을 반환한다
-{: .logic-flow data-title="ReadMemoIntent가 선택한 메모를 읽는 흐름"}
-
 `ReturnsValue<String>`은 본문을 후속 단축어가 사용할 값으로 반환한다. 앞의 `ProvidesDialog`처럼 말할 문장을 제공하는 것과 반환 데이터는 역할이 다르다. 본문 전체를 음성으로 읽을지, 미리보기만 표시할지는 기능 요구에 맞춰 정한다.
 
 또한 [authenticationPolicy](https://developer.apple.com/documentation/appintents/appintent/authenticationpolicy)의 기본값은 잠금 상태에서도 실행을 허용하는 `alwaysAllowed`다. 이 읽기 Intent는 사용자 인증을 요구하도록 선언했다. 시스템의 기기 인증과 앱의 계정별 접근 규칙은 서로 다른 검사다. `perform()`을 코드로 직접 부른 이번 실행은 시스템 인증 화면의 동작을 검증하지 않는다. 제품에서는 `MemoError`를 사용자에게 이해되는 안내로 변환하고 원문을 오류 로그에 남기지 않는다.
@@ -312,20 +300,6 @@ Intent: 어떤 메모를 요약할지 입력 받음
 한 번에 ‘Siri가 안 된다’고 묶으면 원인을 좁힐 수 없다. Query를 코드로 직접 시험하고, 단축어 실행을 확인하고, 그다음 Siri 호출과 최신 기능을 확인하는 순서가 각 경계를 분리하는 데 도움이 된다.
 
 검증은 코드 호출에서 시스템 호출로 넓힌다. 먼저 위의 작은 데이터로 동명 후보, 선택한 ID, 접근 철회와 삭제를 확인한다. 그다음 앱 타깃에 연결해 단축어에서 발견과 실행을 확인하고, 지원 언어의 Siri 호출을 시험한다. 최신 Preview의 문맥 해석·앱 간 동작은 해당 배포 조건에서 별도로 확인한다. 코드가 실행된다는 것과 시스템이 올바른 대상을 찾아 실행한다는 것은 각각 증거가 필요하다.
-
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `AppIntent` | 시스템에 공개하는 앱의 행동. `perform()`을 구현한다 |
-| `@Parameter` | Intent가 받는 입력 |
-| `IntentResult`, `ReturnsValue`, `ProvidesDialog` | `perform()`의 결과 종류 |
-| `AppEntity` | 시스템이 가리킬 수 있는 앱의 데이터 항목 |
-| `EntityQuery` | ID나 검색어로 Entity를 찾는다 |
-| `DisplayRepresentation`, `TypeDisplayRepresentation` | 항목과 타입을 화면에 보여 줄 이름 |
-| `AppShortcutsProvider`, `AppShortcut` | 설치 즉시 쓸 수 있는 단축어와 호출 문구 |
-| `IntentAuthenticationPolicy` | 잠금 상태에서 실행할 수 있는지 |
-| `LocalizedStringResource` | 지역화된 제목과 설명 |
 
 ## 이어서 읽기
 

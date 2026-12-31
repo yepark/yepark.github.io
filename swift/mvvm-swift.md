@@ -141,17 +141,6 @@ MainActor 메서드도 `await`에서 중단된 동안 다른 호출을 받을 �
 
 `Task.checkCancellation()`은 다른 문제를 해결한다. 현재 작업이 취소됐으면 성공 결과를 쓰지 않는다. 서비스가 취소 요청을 무시하고 값을 반환해도 이 검사에서 `CancellationError`가 발생한다. **취소 검사**는 더 이상 필요 없는 작업을, **요청 번호 검사**는 더 최신 호출이 생긴 작업을 구분한다.
 
-1. **번호 보관** 첫 중단 지점 전에 `revision`을 증가시키고 현재 번호를 `request`에 담은 뒤 `state = .loading`
-2. **서비스 대기** `await service.fetchProfile()`에서 중단된 동안 다른 호출을 받을 수 있다
-3. **응답이 성공했나?**
-   - 성공: `Task.checkCancellation()`을 거친다. 작업이 취소됐으면 `CancellationError`가 발생해 `catch`로 간다
-   - 실패: `catch`로 간다
-4. **`request`와 현재 `revision`이 같은가?**
-   - 다름: 더 최신 호출이 생긴 작업이므로 상태를 쓰지 않고 반환한다. 성공 경로와 `catch` 모두 비교한다
-   - 같음: 다음 단계로
-5. **상태 기록** 성공이면 `.loaded(profile)`, 취소면 `.idle`, 그 밖의 오류면 `.failed`를 기록한다
-{: .logic-flow data-title="load가 최신 요청만 기록하는 흐름"}
-
 이 번호는 오래된 작업의 CPU·연결 자원을 중지하지는 않는다. 실제 서비스가 취소를 지원하면 그 계약도 연결해야 한다.
 
 ## 뷰는 모델을 보관하고 작업의 수명을 연결한다

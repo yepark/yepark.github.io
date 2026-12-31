@@ -347,21 +347,6 @@ error: 'task(priority:_:)' is only available in iOS 15.0 or newer
 
 (같은 파일의 `@State`, `ObservableObject`, `#Preview`는 iOS 13에서 오류가 나지 않았다.)
 
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `@State` | 뷰가 소유하는 값. 값이 바뀌면 `body`를 다시 계산한다 |
-| `@Binding` | 다른 뷰가 가진 값을 읽고 고치는 연결. `$value`로 넘긴다 |
-| `@Observable` | iOS 17. `body`에서 읽은 속성만 관찰하는 모델 매크로 |
-| `@Bindable` | iOS 17. `@Observable` 모델의 속성을 `$model.name`처럼 바인딩 |
-| `@Environment(Model.self)` / `.environment(model)` | iOS 17. 하위 뷰 전체에 모델 전달·읽기 |
-| `ObservableObject` / `@Published` | 객체 단위 변경 알림(`objectWillChange`)을 보내는 예전 방식 |
-| `@StateObject` | 뷰가 만들고 소유하는 `ObservableObject`. 뷰가 다시 만들어져도 유지 |
-| `@ObservedObject` | 밖에서 받은 `ObservableObject`를 관찰. 소유하지 않는다 |
-| `Self._printChanges()` | 디버그용. 무엇 때문에 `body`가 다시 계산됐는지 출력 |
-{: .compare}
-
 ## 이어서 읽기
 
 - 이전 글: [선언형 UI와 View]({{ '/swiftui/declarative-view/' | relative_url }})

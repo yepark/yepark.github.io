@@ -159,15 +159,6 @@ Xcode 27.2가 새 Swift 프로젝트를 만들 때 쓰는 틀에는 Approachable
 
 그래서 무거운 계산을 서비스로 옮기는 것만으로는 부족하다. 계산하는 함수에 `@concurrent`를 붙이면 두 설정 모두에서 메인이 막히지 않았다.
 
-1. **함수에 `@concurrent`가 있나?**
-   - 예: 호출한 쪽과 상관없이 동시 실행기에서 돈다. 두 설정 모두 메인이 막히지 않았다
-   - 아니오: 다음 단계로
-2. **`NonisolatedNonsendingByDefault`가 켜져 있나?**
-   - 예: 격리를 적지 않은 async 함수가 부른 쪽의 actor에서 실행된다. 메인에서 돌아 508ms 막혔다
-   - 아니오: 기본 설정에서는 16ms로 메인이 막히지 않았다
-3. **결론** 무거운 계산을 서비스로 옮기는 것만으로는 부족하고, 계산하는 함수에 `@concurrent`를 붙인다
-{: .logic-flow data-title="async 계산 함수가 실행되는 곳"}
-
 전체 코드는 [main.swift](/assets/examples/swift/main-actor-blocking/main.swift)에 있다. 두 설정은 이렇게 나눠 돌린다.
 
 ```bash
@@ -194,10 +185,6 @@ Apple 플랫폼에서 MainActor의 실행기는 메인 스레드와 연결된다
 
 UI와 관계없는 네트워크 계층이나 저장소까지 MainActor에 넣으면 격리 경계가 불필요하게 커진다. UI 상태의 소유자에만 붙이고, 서비스는 독립된 값이나 actor로 설계한다.
 
-### await가 곧 백그라운드 실행이라고 생각하기
-
-`await`는 중단 가능 지점이다. 호출한 함수가 어디서 실행되는지는 해당 함수의 격리 선언과 프로젝트 설정에 따라 결정된다.
-
 ### Task.detached로 UI 상태 바꾸기
 
 detached task는 MainActor 문맥을 이어받지 않는다. UI 상태를 변경하려면 MainActor 경계를 명시적으로 건너야 하고, 대개는 detached task 자체가 필요하지 않다.
@@ -206,13 +193,7 @@ detached task는 MainActor 문맥을 이어받지 않는다. UI 상태를 변경
 
 | API | 역할 |
 | --- | --- |
-| `@MainActor` | 타입·함수·프로퍼티를 메인 actor에 격리 |
-| `MainActor.run { }` | 메인 actor에서 클로저를 실행하고 결과를 받는다 |
-| `Task { @MainActor in }` | 메인 actor에서 시작하는 작업 |
 | `MainActor.assumeIsolated { }` | 이미 메인에서 실행 중임을 확인하고 동기적으로 접근 |
-| `nonisolated` | 메인 actor 타입 안에서 격리를 해제한 멤버 |
-| `@concurrent` | 부른 쪽의 actor를 떠나 동시 실행기에서 도는 async 함수 |
-| `DispatchQueue.main.async` | GCD 방식의 메인 큐 전달. 컴파일러 격리 검사는 받지 않는다 |
 
 ## 다음 편
 

@@ -359,13 +359,7 @@ Swift Concurrency의 도구들은 서로 다른 문제를 해결한다.
 
 | API | 역할 |
 | --- | --- |
-| `Sendable` | 격리 영역 사이로 안전하게 넘길 수 있는 타입 |
-| `@Sendable` | 동시에 실행돼도 안전한 클로저 |
-| `@unchecked Sendable` | 컴파일러 검사 대신 개발자가 안전을 보장 |
-| `sending` | 값을 넘긴 뒤 보내는 쪽에서 더 쓰지 않음을 표시 |
-| `nonisolated(unsafe)` | 전역·정적 변수의 격리 검사를 끈다 |
 | `Mutex` | `Synchronization` 모듈. 락으로 보호하는 상태 |
-| Swift 6 언어 모드 | 데이터 경쟁 가능성을 컴파일 오류로 검사 |
 
 ## 참고
 

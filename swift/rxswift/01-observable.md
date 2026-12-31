@@ -499,25 +499,8 @@ dispose하자마자 정리 코드가 실행되어 작업이 취소됐다. 실제
 
 | 실수 | 결과 | 고치는 법 |
 | --- | --- | --- |
-| `subscribe`만 하고 `disposed(by:)`를 안 붙임 | 끝나지 않는 흐름이 계속 살아 있다 | DisposeBag에 담거나 필요한 시점에 해제한다 |
-| 클로저에서 `self`를 강하게 캡처 | 객체·DisposeBag이 해제되지 않는다 | `[weak self]` 또는 `subscribe(with:)` |
 | `create`에서 `Disposables.create()`를 비워 둠 | 구독을 끊어도 작업은 계속 돈다 | 정리 클로저에서 작업을 취소한다 |
-| `onError` 생략 | 기본 오류 핸들러에 전달된다 | 에러를 처리하거나 흐름 안에서 바꾼다 |
 {: .compare}
-
-## 주요 API
-
-| API | 역할 |
-| --- | --- |
-| `Observable.just(x)` | 값 하나를 보내고 완료 |
-| `Observable.of(a, b, ...)`, `Observable.from([...])` | 여러 값을 차례로 보내고 완료 |
-| `Observable.range(start:count:)` | 연속 정수 |
-| `Observable.create { observer in }` | 직접 이벤트를 만든다. `Disposable`을 돌려준다 |
-| `observer.onNext` / `onError` / `onCompleted` | 값·오류·완료 이벤트 보내기 |
-| `subscribe(onNext:onError:onCompleted:onDisposed:)` | 이벤트 받기 |
-| `Disposables.create { }` | 구독이 끝날 때 정리 코드 |
-| `disposed(by: bag)`, `DisposeBag` | 가방이 해제될 때 구독을 함께 해제 |
-| `dispose()` | 구독 직접 해제 |
 
 다음에는 흐름을 가공하는 [Operator — 변환]({{ "/swift/rxswift/operators-transform/" | relative_url }})을 살펴본다.
 

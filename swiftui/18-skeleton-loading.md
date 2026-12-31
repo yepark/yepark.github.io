@@ -172,14 +172,6 @@ private struct ShimmerBand: View {
 }
 ```
 
-1. **띠 만들기** 가운데만 밝은 `LinearGradient`를 뷰 너비만큼 만든다
-2. **출발 위치** `offset`으로 띠를 뷰의 왼쪽 바깥(`-width`)에 둔다
-3. **이동** `onAppear`에서 `moving`을 바꾸면 띠가 오른쪽 바깥(`+width`)까지 일정한 속도로 움직인다
-4. **반복** `repeatForever(autoreverses: false)`라서 돌아오지 않고 다시 왼쪽에서 출발한다
-5. **모양 맞추기** `mask { content }`가 띠를 원래 내용의 모양으로 자른다. 가려진 내용이 회색 막대이므로 띠는 막대 위에서만 보인다
-6. **입력 통과** `allowsHitTesting(false)`로 띠가 터치를 가로채지 않게 한다
-{: .logic-flow data-title="띠가 지나가는 순서"}
-
 띠 색을 `systemBackground` 기준으로 잡은 이유는 다크 모드다. 흰색을 고정하면 어두운 배경의 막대 위에서 띠가 지나치게 밝게 튄다. 배경색을 쓰면 라이트 모드에서는 밝은 띠, 다크 모드에서는 어두운 띠가 된다.
 
 이제 세 수정자를 하나로 묶는다.
@@ -434,19 +426,6 @@ author.widthAnchor.constraint(equalTo: lines.widthAnchor, multiplier: 0.3),
 ```
 
 `SkeletonDemoViewController`는 로딩 중에는 행 6개를 스켈레톤 셀로 돌려주고, 데이터가 오면 `reloadData()`를 크로스 디졸브로 감싸 내용으로 바꾼다. 접근성은 SwiftUI와 같은 원칙이다. 스켈레톤 셀은 `isAccessibilityElement = false`와 `accessibilityElementsHidden = true`로 건너뛰게 하고, 화면이 나타날 때와 로딩이 끝날 때 `UIAccessibility.post(notification: .announcement, argument:)`로 상태를 알린다. 문서는 이 알림을 화면을 바꾸지 않거나 잠깐만 바꾸는 일을 알릴 때 쓰라고 설명한다. 로딩 중에는 `shouldHighlightRowAt`이 `false`를 돌려줘 행이 눌리지 않는다.
-
-## 자주 하는 실수
-
-| 실수 | 왜 문제인가 | 대신 할 일 |
-| --- | --- | --- |
-| 스켈레톤 전용 뷰를 따로 그린다 | 실제 행과 크기가 달라 내용이 오면 화면이 흔들린다 | 실제 행 뷰에 자리표시 데이터를 넣고 `redacted`로 가린다 |
-| 자리표시 데이터를 짧게 둔다 | 막대가 짧아 실제 내용과 모양이 다르다 | 실제 데이터의 평균 길이와 비슷한 문장을 쓴다 |
-| 로딩 시작과 동시에 띄우고 응답 즉시 걷는다 | 빠른 응답에서 회색 막대가 번쩍인다 | 늦게 띄우고, 띄웠으면 최소 시간은 유지한다 |
-| 새로 고침에도 스켈레톤을 쓴다 | 읽던 목록과 스크롤 위치가 사라진다 | 기존 내용을 유지하고 데이터만 바꾼다 |
-| `redacted`만 붙이고 버튼은 그대로 둔다 | 자리표시 행의 버튼이 눌린다 | `allowsHitTesting(false)`를 함께 붙인다 |
-| 자리표시를 VoiceOver에 그대로 노출한다 | 가짜 행과 버튼을 하나씩 건너다닌다 | 요소 하나로 묶고 "불러오는 중"이라고 읽힌다 |
-| 띠를 항상 움직인다 | 동작 줄이기를 켠 사용자에게도 반복 애니메이션이 보인다 | `accessibilityReduceMotion`, `isReduceMotionEnabled`를 확인한다 |
-{: .compare}
 
 ## 참고
 

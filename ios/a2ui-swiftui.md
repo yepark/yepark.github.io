@@ -346,14 +346,6 @@ button.action(for: "action")?()
 {: .note }
 Swift 렌더러의 `MessageProcessor`는 기본값이 `ValidationConfig.relaxed`다. 소스 주석에 따르면 이 설정은 카탈로그에 없는 부품을 메시지 단계에서 거절하지 않고 받아 둔다. 그 부품이 화면 트리에 걸리면 위처럼 `UNKNOWN_COMPONENT_TYPE` 오류를 보내고 빈칸으로 그린다. 받는 단계에서부터 엄격하게 막고 싶으면 `validationConfig: .strict`를 넘길 수 있다. `.strict`로는 실행해 보지 않았다.
 
-1. **메시지 수신** `updateComponents`로 `hello` 자리에 `RunScript` 부품이 들어온다
-2. **메시지 단계** `ValidationConfig.relaxed`는 카탈로그에 없는 부품을 거절하지 않고 받아 둔다
-3. **그 부품이 카탈로그에 있나?** 화면 트리에 걸릴 때 확인한다
-   - 있다: 앱의 SwiftUI 부품으로 그린다
-   - 아니오: 그 자리를 빈칸으로 그리고, 에이전트에게 `UNKNOWN_COMPONENT_TYPE` `error` 메시지를 보낸다
-4. **결과** `code`에 무엇을 적든 실행할 길이 없다. 무엇을 그릴 수 있는지는 앱이 등록한 카탈로그가 정한다
-{: .logic-flow data-title="카탈로그에 없는 부품을 받았을 때의 흐름"}
-
 ## 앱에 넣기
 
 ### 패키지 추가

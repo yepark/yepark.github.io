@@ -219,15 +219,6 @@ final class P6Tests: XCTestCase {
 
 첫 시도는 0에 시작해 5에 끝난다. 10틱을 기다려 15에 두 번째 시도를 한다. 같은 계산을 반복하면 세 번째는 40, 네 번째는 85에 시작한다. 네 번째 응답이 오는 90틱에 결과가 결정된다.
 
-1. **시도** `deferred`가 요청을 새로 시작한다. 응답은 5틱 뒤에 온다
-2. **요청이 성공했나?**
-   - 성공: 값과 완료를 전달하고 끝난다
-   - 실패: 오류가 `retry(when:)`에 넘긴 오류 Observable로 간다
-3. **`index`가 3보다 작은가?**
-   - 예: `timer`가 10, 20, 40틱 뒤 값을 내면 원본을 다시 구독한다. 1단계로 돌아간다
-   - 아니오: `.error(error)`를 반환해 오류를 전달하고 끝난다
-{: .logic-flow data-title="지수 백오프 재시도 흐름"}
-
 ## 검색 요청 안에서 오류 처리하기
 
 `flatMapLatest`의 안쪽은 한 검색어에 대한 요청이다. 바깥쪽은 계속 들어오는 검색어다. 안쪽 오류가 바깥으로 올라오면 검색어를 받던 구독도 끝난다.
@@ -356,13 +347,7 @@ Unhandled error happened: server
 
 | API | 역할 |
 | --- | --- |
-| `catch { error in }` | 오류를 다른 Observable로 바꾼다 |
-| `catchAndReturn(x)` | 오류 대신 값 하나를 보내고 완료 |
-| `retry(n)` | 오류가 나면 최대 n번 다시 구독 |
-| `retry(when:)` | 조건과 지연을 직접 정한 재시도 |
-| `materialize()` / `dematerialize()` | 이벤트를 `Event` 값으로 바꾸거나 되돌린다 |
 | `timeout(_:scheduler:)` | 시간 안에 이벤트가 없으면 오류 |
-| `flatMapLatest` | 안쪽 요청 오류를 안쪽에서 처리하면 바깥 입력 스트림은 유지된다 |
 
 ## 정리
 
