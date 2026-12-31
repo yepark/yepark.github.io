@@ -140,23 +140,6 @@ dereference(didUrl, dereferenceOptions)
 
 오류 코드는 `INVALID_DID`(문법 위반), `METHOD_NOT_SUPPORTED`(지원하지 않는 method), `NOT_FOUND`(없는 DID), `INVALID_OPTIONS`, `INTERNAL_ERROR` 등이다. 비활성화된 DID는 오류가 아니다. 문서는 `null`이고 `didDocumentMetadata.deactivated`가 `true`로 나온다. 검증자는 오류와 비활성화를 구분해 처리해야 한다.
 
-오류 코드마다 어느 검사에서 갈리는지 따라가 보면, 비활성화는 오류가 아니라 문서를 비운 채 끝나는 마지막 분기다.
-
-1. **DID 문법이 맞나?**
-   - 아니오: `INVALID_DID`
-   - 예: 다음 단계로
-2. **이 method를 지원하나?**
-   - 아니오: `METHOD_NOT_SUPPORTED`
-   - 예: 다음 단계로
-3. **method 규칙으로 문서를 찾았나?** did:key는 식별자에서 계산하고, did:web는 HTTPS로 받는다
-   - 아니오: `NOT_FOUND`
-   - 예: 다음 단계로
-4. **비활성화됐나?**
-   - 예: 문서 `null`, `deactivated: true`
-   - 아니오: 다음 단계로
-5. **결과** DID 문서와 두 메타데이터를 돌려준다
-{: .logic-flow data-title="resolve()가 결과를 만드는 흐름"}
-
 ## DID method 비교
 
 DID 문법은 공통이지만, 생성·조회·갱신·비활성화 방법은 method가 정한다. 신뢰 모델도 method마다 다르다.
@@ -251,20 +234,6 @@ RFC 9901의 SD-JWT에서 발급자는 속성마다 `[무작위 salt, 이름, 값
 ```text
 <발급자 서명 JWT>~<Disclosure 1>~<Disclosure 3>~<KB-JWT>
 ```
-
-1. **Disclosure 생성** 속성마다 `[salt, 이름, 값]`을 base64url로 인코딩한다
-2. **발급** Disclosure 해시를 `_sd`에 담아 서명하고, JWT와 모든 Disclosure를 보유자에게 준다
-3. **제시** 보유자는 공개할 Disclosure만 붙이고, 마지막에 KB-JWT를 붙인다
-4. **발급자 서명이 맞나?**
-   - 아니오: 거부
-   - 예: 다음 단계로
-5. **받은 Disclosure의 해시가 `_sd`에 있나?**
-   - 아니오: 거부
-   - 예: 그 속성은 발급자가 서명한 값이다
-6. **KB-JWT의 nonce·aud·sd_hash가 맞나?**
-   - 아니오: 거부
-   - 예: 지금 이 검증자에게 보유자 키로 제시한 것이 확인된다
-{: .logic-flow data-title="SD-JWT 선택적 공개와 키 바인딩"}
 
 **KB-JWT(Key Binding JWT)**는 `typ`가 `kb+jwt`이고 `iat`, `aud`, `nonce`, `sd_hash`를 담는다. `sd_hash`는 앞쪽 SD-JWT 부분 전체의 해시라서, 제시한 뒤 공개 항목을 빼거나 더하면 KB-JWT가 맞지 않는다. 숨긴 속성은 salt가 전달되지 않으므로, 값의 후보가 적은 참·거짓이나 나이도 해시만으로 추측하기 어렵다.
 
@@ -570,15 +539,7 @@ DID가 TLS 인증서를 대체하는 것은 아니다. did:web부터가 HTTPS �
 
 | 실수 | 왜 문제인가 | 대신 할 일 |
 | --- | --- | --- |
-| VC 서명만 확인하고 `issuer`와 서명 키의 DID를 비교하지 않는다 | 누구나 자기 키로 서명하고 `issuer`에 남의 DID를 적을 수 있다 | `kid`의 DID가 `issuer`와 같은지 확인한다 |
 | 키가 DID 문서에 있기만 하면 허용한다 | `keyAgreement`용 키로 VC를 서명해도 통과한다 | VC 서명 키는 `assertionMethod`에 있는지 본다 |
-| VP에 nonce를 넣지 않거나 재사용을 기록하지 않는다 | 가로챈 VP를 다시 보내면 통과한다 | 검증자가 nonce를 발급하고 한 번만 받는다 |
-| `holder`와 `credentialSubject.id`를 비교하지 않는다 | 남의 VC를 자기 키로 감싸 제시할 수 있다 | 제시 권한 정책을 정하고 확인한다 |
-| VC 1.1 예시를 2.0 문서에 섞는다 | 컨텍스트와 유효 기간 필드가 어긋난다 | 2.0 컨텍스트와 `validFrom`·`validUntil`을 쓴다 |
-| JWT `exp`를 VC 만료로 착각한다 | VC-JOSE-COSE에서 `exp`는 서명의 만료다 | VC 유효 기간은 `validUntil`로 표현한다 |
-| 상태 목록의 비트열만 읽고 목록 VC의 서명을 확인하지 않는다 | 중간에서 목록을 바꿔치기하면 폐지가 숨겨진다 | 목록 VC의 서명과 발급자, `statusPurpose`를 먼저 검증한다 |
-| DID 해석 오류와 비활성화를 같은 것으로 처리한다 | 일시 오류로 정상 DID를 거부하거나, 비활성화를 놓친다 | `error`와 `deactivated`를 따로 처리한다 |
-| did:key를 장기 발급자 식별자로 쓴다 | 키 교체·폐기 수단이 없다 | 발급자는 갱신이 되는 method를 쓴다 |
 {: .compare}
 
 ## 참고

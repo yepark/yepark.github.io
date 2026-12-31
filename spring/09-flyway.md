@@ -175,16 +175,6 @@ Migration checksum mismatch for migration version 1
 
 세 번의 실행 결과는 한 가지 순서로 이어진다. Flyway는 아직 적용하지 않은 버전을 고르기 전에, 이미 적용한 파일의 체크섬부터 검사한다.
 
-1. **migrate 호출** Spring Boot가 시작 과정에서 Flyway의 `migrate()`를 호출한다
-2. **적용한 파일의 체크섬이 기록과 같은가?**
-   - 불일치: `Migration checksum mismatch`로 시작에 실패한다
-   - 일치: 다음 단계로
-3. **아직 적용하지 않은 버전이 있나?**
-   - 예: 그 버전의 SQL만 순서대로 실행하고 `flyway_schema_history`에 기록한다
-   - 아니오: `No migration necessary.`를 출력한다
-4. **애플리케이션 실행** `ApplicationRunner`가 조회할 때 테이블과 행이 준비되어 있다
-{: .logic-flow data-title="시작할 때 Flyway가 마이그레이션을 고르는 흐름"}
-
 {: .note }
 JPA 프로젝트에서는 Flyway에 테이블 생성과 변경을 맡긴다. `spring.jpa.hibernate.ddl-auto=validate`를 쓰면 Hibernate는 테이블과 엔티티 매핑이 맞는지 검사한다. 위 예제는 JDBC와 H2로 실행했다. 운영 데이터베이스용 SQL은 대상 DB에서 따로 확인한다.
 

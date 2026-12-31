@@ -4,13 +4,13 @@ parent: "보안"
 study_group: certificates
 nav_order: 12
 permalink: /pki/vid-evid/
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
 date: 2026-11-01
 description: "GPKI 공식 프로파일의 HashContent·EncryptContent 구조로 VID와 EVID의 역할을 구분합니다. 합성 ASN.1 인코딩 실험으로 단순 연결과 DER 입력의 차이를 확인하고 검증 범위를 명시합니다."
 first_written: 2026-11-01
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [PKI, Certificate, VID, EVID]
 ---
 
@@ -49,15 +49,6 @@ tags: [PKI, Certificate, VID, EVID]
 ```
 
 `h(h(IDN, R))`라는 개념식은 이 단계를 생략한 표기다. `IDN + R` 문자열을 해시하라는 코드가 아니다. IDN의 구분자 처리, 문자열 타입, BIT STRING의 비트 길이와 DER 길이 필드까지 결과에 영향을 준다.
-
-1. **입력 준비** 프로파일에 맞게 IDN과 160비트 난수 R을 준비한다
-2. **구조 배치** IDN은 `PrintableString`, R은 `BIT STRING`으로 `HashContent`에 담는다
-3. **DER 인코딩** 태그·길이·비트 표현까지 포함한 바이트를 만든다
-4. **두 번 해시** 프로파일이 지정한 해시를 두 번 적용한다
-5. **VID 안의 `virtualID`와 같은가?**
-   - 일치: 제공된 식별번호와 비교 정보가 맞는다
-   - 불일치: 해시 함수부터 바꾸지 않고 입력의 타입과 순서를 먼저 확인한다
-{: .logic-flow data-title="VID를 재계산해 비교하는 흐름"}
 
 VID 구조에는 `virtualID`뿐 아니라 해시 알고리즘 식별자도 있다. 계산값만 복사해 보관하면 어떤 규칙으로 비교해야 할지 잃는다. 문서에 특정 해시가 등장하더라도 현재 연동의 허용 알고리즘을 확인하지 않고 새 시스템의 기본값으로 선택하지 않는다.
 

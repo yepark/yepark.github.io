@@ -6,10 +6,10 @@ study_group: formats
 nav_order: 17
 permalink: /pki/pkcs8/
 date: 2026-11-17
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-31
 seo:
   type: BlogPosting
-last_modified_date: 2026-12-04
+last_modified_date: 2026-12-31
 tags: [PKI, PKCS8, Private-Key, RFC5958]
 redirect_from:
   - /pki/pkcs/pkcs8/
@@ -112,16 +112,6 @@ print("encrypted-key roundtrip=ok; wrong password=rejected")
 ```
 
 `asn1parse` 결과에서 PBES2, PBKDF2, PRF와 암호 이름을 확인한다. 반복 횟수 200000의 ASN.1 정수 출력은 16진수 `030D40`이었다. 올바른 패스워드로 읽은 공개 키는 원본과 같았고, 잘못된 패스워드는 거부됐다.
-
-1. **암호화 내보내기** `pkcs8 -topk8`에 PBKDF2-HMAC-SHA256, AES-256-CBC, 반복 횟수 200000을 지정한다
-2. **머리글 확인** 파일이 `ENCRYPTED PRIVATE KEY`로 시작하는지 본다
-3. **구조 확인** `asn1parse` 결과에서 PBES2, PBKDF2, PRF, 암호 이름, `030D40`을 찾는다
-4. **올바른 패스워드로 읽은 공개 키가 원본과 같나?**
-   - 일치: 왕복 성공
-5. **잘못된 패스워드로 열리나?**
-   - 거부: 예상한 결과다
-6. **결과** 보호 파라미터와 왕복 결과를 출력한다
-{: .logic-flow data-title="PBES2 보호 파일을 검사하는 흐름"}
 
 PBES2라는 이름만으로 메시지 인증이 보장되지는 않는다. 여기서 고른 CBC 암호화와 패딩 검사는 AEAD 인증 태그와 다르다. 잘못된 패스워드를 거부했다는 이 실험을 모든 암호문 변조를 검출한다는 증거로 확대하지 않는다. [패딩과 무결성](/pki/padding/)에서 이 차이를 재현한다. PKCS #5의 PBMAC1은 비밀번호로 MAC 키를 유도해 인증하는 별도 구성이다.
 

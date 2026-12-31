@@ -741,16 +741,6 @@ GraphRecursionError: Recursion limit of 5 reached without hitting a stop conditi
 
 두 번째 실행이 포기 경로로 간 이유는 `route`가 검사하는 순서에 있다. 목표 도달을 먼저 보고, 그다음 남은 단계 수를 본다.
 
-1. **시도** `attempt`가 `tries`를 1 늘린다
-2. **`tries`가 `context.target`에 닿았나?**
-   - 예: `done`으로 가서 정상 종료한다
-   - 아니오: 다음 검사로
-3. **남은 단계 `left`가 2 이하인가?**
-   - 예: `give_up`으로 가서 `tries`를 -1로 두고 끝낸다
-   - 아니오: `again`으로 1단계에 돌아간다
-4. **안전망** 이 분기 밖에서 계속 돌면 `recursion_limit`에 닿아 `GraphRecursionError`가 난다
-{: .logic-flow data-title="route가 반복을 끝내는 흐름"}
-
 {: .tip }
 실무에서는 상태에 성공 여부와 시도 횟수를 두고 정상 종료, 처리 포기, 사람 확인을 분기한다. 그래프 실행 상한은 그 분기 밖에서 실행이 계속되는 경우를 막는다. 모델 호출 시간과 외부 요청 수는 별도로 제한한다.
 
