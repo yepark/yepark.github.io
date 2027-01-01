@@ -17,6 +17,8 @@ tags: [Swift, Concurrency, GCD, DispatchQueue]
 # GCD와 DispatchQueue: sync와 async, Serial과 Concurrent 큐의 실행 순서
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/c4f305b0-a187-4807-9671-f98cf9fe5327/artifact/0b77d28b-230d-46bc-b395-6636850edf8f" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 16분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 **GCD(Grand Central Dispatch)**는 실행할 작업을 큐에 넣으면 시스템이 스레드를 관리하며 실행해 주는 Apple의 동시성 라이브러리다. **DispatchQueue**는 GCD에서 작업을 받아 정해진 방식(한 번에 하나씩 또는 여러 개를 동시에)으로 실행하는 큐다. 개발자는 스레드를 직접 만들지 않고, 어떤 큐에 어떤 방식으로 작업을 보낼지만 정한다.
