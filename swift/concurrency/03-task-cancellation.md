@@ -17,6 +17,8 @@ tags: [Swift, Concurrency, Task, Cancellation]
 # Task 수명과 취소: 검색에서 최신 결과만 남기는 방법
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/c4f305b0-a187-4807-9671-f98cf9fe5327/artifact/f61ddb5e-5266-4fbe-88fa-aa7c53d5c6f8" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 Task는 Swift 비동기 코드의 실행 단위다. 모든 async 함수는 Task 안에서 실행되며, 동기 코드에서 비동기 작업을 시작해야 할 때 `Task { }`를 만들 수 있다.
