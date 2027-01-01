@@ -15,6 +15,8 @@ last_modified_date: 2026-12-31
 # A2UI와 SwiftUI: 에이전트가 보낸 화면 JSON을 앱 컴포넌트로 그리기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/e42706db-8ce3-4e4f-ac7b-6753a53cc42c/artifact/e9110a4c-999a-4d54-849b-a1ae420925bd" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 AI 에이전트와 채팅하다가 "커피 주문할래"라고 말했다고 해 보자. 에이전트가 "이름을 알려 주세요"라고 글자로만 답할 수도 있다. 그런데 이름 입력칸과 "주문하기" 버튼이 있는 작은 카드를 바로 보여 주면 훨씬 편하다.

@@ -17,6 +17,8 @@ tags: [Swift, Concurrency, Async-Let, TaskGroup]
 # 구조화된 동시성과 TaskGroup: 자식 작업의 수명과 오류 전파
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/c4f305b0-a187-4807-9671-f98cf9fe5327/artifact/b150fdcc-b59c-45f6-9f61-e27ddab876f2" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 `await`를 순서대로 쓰면 각 작업도 순서대로 실행된다. 서로 의존하지 않는 작업은 함께 시작해 전체 대기 시간을 줄일 수 있다. 작업 수가 코드에 고정돼 있으면 `async let`, 실행 중 결정되면 TaskGroup이 잘 맞는다.
