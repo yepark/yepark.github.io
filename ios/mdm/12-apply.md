@@ -18,6 +18,8 @@ redirect_from:
 # Apple MDM 신청 방법: 개발자 계정부터 푸시 인증서·ABM 연결까지
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/59741a5c-97fd-4ca2-b6bb-5c42205e5678/artifact/59996a3a-532f-497b-94ab-160710a75fdf" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 23분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 MDM 서버 코드를 다 짰다고 해서 기기를 관리할 수 있는 것은 아니다. 서버가 기기를 깨우려면 Apple이 발급한 **MDM 푸시 인증서**가 있어야 하고, 그 인증서를 받으려면 **MDM 벤더**의 서명이 필요하다. 상자를 뜯자마자 등록되는 ADE를 쓰려면 **ABM(Apple Business Manager)**이나 **ASM(Apple School Manager)**에 서버를 연결해야 한다.
