@@ -18,6 +18,8 @@ redirect_from:
 # DivKit 처음 시작하기: 플레이그라운드부터 이벤트 연결까지
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/e42706db-8ce3-4e4f-ac7b-6753a53cc42c/artifact/c63680fa-d0a3-42c4-a7b9-0637532038d3" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 30분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 DivKit은 화면을 JSON으로 적으면 그 JSON을 읽어 iOS, Android, 웹에 그려 주는 오픈소스 프레임워크다. 서버가 JSON을 바꿔 보내면 앱을 새로 배포하지 않고도 화면이 바뀐다. 이런 방식을 **서버 주도 UI**(Server-Driven UI)라고 부른다.

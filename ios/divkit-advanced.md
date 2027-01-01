@@ -16,6 +16,8 @@ tags: [Swift, SwiftUI, DivKit, SDUI]
 # DivKit 고급: 이벤트 처리 구조, 패치, 커스텀 뷰와 성능
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/e42706db-8ce3-4e4f-ac7b-6753a53cc42c/artifact/78d0ead7-7f77-4f03-b1c3-f330b1265461" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 24분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 [앞 글](/ios/divkit-playground-events/)에서는 JSON 카드를 그리고 버튼 이벤트를 앱으로 보냈다. 이 글은 그 예제에 이어서, DivKit을 실제 화면에 쓸 때 부딪히는 질문을 다룬다. 눌러도 반응이 없으면 어디를 봐야 할까? 목록은 어떻게 더 불러올까? 옛날 앱이 모르는 요소를 받으면 어떻게 될까?
