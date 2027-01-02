@@ -17,6 +17,8 @@ tags: [Swift, Struct, Class, Value-Type, Reference-Type]
 # 구조체와 클래스: 값 타입과 참조 타입
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/46d7bddf-e0c6-4f68-b83e-ff990874fc17/artifact/10cd550c-188b-4a90-ab2d-298ccb7f00f0" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 Swift로 데이터를 표현할 때 가장 먼저 고르는 것이 `struct`(구조체)와 `class`(클래스)다. 둘 다 프로퍼티와 메서드를 가질 수 있어 비슷해 보이지만, **변수에 대입하거나 함수에 넘길 때의 동작**이 완전히 다르다. Swift 표준 라이브러리의 `String`, `Array`, `Dictionary`가 모두 구조체이고, Apple이 "기본은 구조체로 시작하라"고 권하는 이유도 이 차이에 있다.
