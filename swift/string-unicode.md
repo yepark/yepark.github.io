@@ -17,6 +17,8 @@ tags: [Swift]
 # Swift 문자열의 글자 수와 인덱스 제대로 다루기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/46d7bddf-e0c6-4f68-b83e-ff990874fc17/artifact/193df1b1-5a9a-4b90-980e-dee9e7efd191" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 메모 앞 두 글자를 미리보기로 보여 주려는데 가족 이모지가 들어왔다고 하자. 화면에서는 이모지 하나여도 저장된 유니코드 값과 바이트는 여러 개다. 자를 단위를 먼저 정해야 문자열을 온전히 유지할 수 있다.

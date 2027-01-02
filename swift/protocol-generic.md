@@ -17,6 +17,8 @@ tags: [Swift, Protocol, Generic, some, any]
 # Swift 프로토콜과 제네릭: 기본 구현, some과 any, associatedtype
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/46d7bddf-e0c6-4f68-b83e-ff990874fc17/artifact/84e8051a-d06d-4012-a669-53b1c5d0b54a" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 23분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 결제 화면을 만든다고 하자. 카드, 계좌이체, 간편결제가 있고 앞으로 더 늘어난다. 화면 코드가 결제 수단마다 `if`로 분기하면 수단이 늘 때마다 화면을 고쳐야 한다. "결제 수단이라면 이름이 있고 결제할 수 있다"는 **약속**만 정해 두고, 화면은 그 약속에만 의존하게 만들 수 있다. 이 약속이 **프로토콜**이다.

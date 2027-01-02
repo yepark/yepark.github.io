@@ -17,6 +17,8 @@ tags: [Swift, Error, throws, Result]
 # Swift 오류 처리: throws, Result, typed throws와 처리할 위치
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/46d7bddf-e0c6-4f68-b83e-ff990874fc17/artifact/d4c35599-1072-4342-ab33-38b7f9ebba6a" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 15분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 회원가입에서 이메일 형식이 틀렸거나, 서버가 응답하지 않거나, 저장 공간이 부족할 수 있다. 실패할 수 있는 작업을 `nil`이나 `-1`로만 알리면 호출하는 쪽은 **왜** 실패했는지 모르고, 실패를 확인하는 것을 잊어도 컴파일러가 알려 주지 않는다. Swift는 실패를 **타입 시스템**에 올려 이 문제를 푼다.
