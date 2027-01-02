@@ -17,6 +17,8 @@ tags: [Swift, Concurrency, Sendable, Swift-6]
 # Sendable과 Swift 6 동시성 검사: 자주 나오는 오류 세 가지 고치기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/c4f305b0-a187-4807-9671-f98cf9fe5327/artifact/e97b3ab7-43a7-4e0c-9951-4e666f3a9f3f" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 29분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 actor가 자기 상태를 안전하게 보호해도, actor나 Task 사이로 안전하지 않은 참조를 넘기면 다시 데이터 경쟁이 생길 수 있다. `Sendable`은 값이 하나의 동시성 격리 영역에서 다른 영역으로 안전하게 전달될 수 있음을 나타내는 프로토콜이다.

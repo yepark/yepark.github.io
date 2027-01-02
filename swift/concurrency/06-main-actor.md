@@ -17,6 +17,8 @@ tags: [Swift, Concurrency, MainActor, UI]
 # MainActor와 UI 상태: 무거운 계산이 메인을 얼마나 막는지 재기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/c4f305b0-a187-4807-9671-f98cf9fe5327/artifact/d75889b3-9896-417a-94eb-1420e1a92c79" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 20분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 UIKit과 AppKit을 비롯한 UI 프레임워크는 화면 상태를 메인 실행 문맥에서 다루도록 요구한다. `MainActor`는 이 규칙을 Swift의 격리 모델로 표현한 전역 actor다. UI를 담당하는 타입에 `@MainActor`를 붙이면 컴파일러가 잘못된 접근을 찾아준다.

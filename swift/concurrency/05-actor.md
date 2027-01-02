@@ -17,6 +17,8 @@ tags: [Swift, Concurrency, Actor, Data-Race]
 # Actor 격리와 재진입: await 경계에서 불변식이 깨지는 경우
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/c4f305b0-a187-4807-9671-f98cf9fe5327/artifact/cf8a1edf-dd06-4143-b1ad-e2e447ee9167" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 23분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 서로 다른 실행 흐름이 동기화 없이 같은 메모리에 접근하고 그중 하나가 쓰기라면 **데이터 경쟁(data race)** 이다. 데이터 경쟁이 없어도 작업의 논리적 순서 때문에 결과가 잘못되는 경합 조건(race condition)은 남을 수 있다. actor는 공유하는 가변 상태를 한 격리 영역에 넣어, 그 상태를 한 번에 하나의 작업만 다루도록 만드는 참조 타입이다.
