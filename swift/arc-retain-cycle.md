@@ -17,6 +17,8 @@ tags: [Swift, ARC, Memory, Closure, Concurrency]
 # ARC와 순환 참조: weak·unowned와 캡처 목록으로 해제 시점 확인하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/46d7bddf-e0c6-4f68-b83e-ff990874fc17/artifact/9971d0c3-d67b-41cf-90ed-6ebe306bbfc0" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 21분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 화면을 닫았는데 그 화면의 모델에 넣어 둔 `deinit` 로그가 찍히지 않는다. 앱은 멀쩡히 돌아가고 오류도 없다. 그런데 같은 화면을 열고 닫을 때마다 모델이 하나씩 쌓이고, 이미 닫힌 화면의 모델이 계속 알림을 받아 네트워크 요청을 보낸다.

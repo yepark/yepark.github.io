@@ -17,6 +17,8 @@ tags: [Swift, Property]
 # Swift 프로퍼티와 초기화: 만들어지는 시점과 초기화 순서 확인하기
 {: .no_toc }
 
+<p class="article-listen"><a href="https://notebook.google.com/notebook/46d7bddf-e0c6-4f68-b83e-ff990874fc17/artifact/e3d36021-3bcf-467a-b498-3e3400d3912f" target="_blank" rel="noopener">NotebookLM에서 대화로 듣기</a> <span>약 16분 · AI가 만든 오디오 · 비공개라 아직 열 수 없음</span></p>
+
 {% include article-toc.md %}
 
 {: .note }
