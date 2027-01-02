@@ -7,8 +7,8 @@ nav_order: 5
 permalink: /ai/using-ai/speculative-decoding/
 date: 2026-12-01
 first_written: 2026-12-01
-last_modified_at: 2026-12-31
-last_modified_date: 2026-12-31
+last_modified_at: 2027-01-02
+last_modified_date: 2027-01-02
 seo:
   type: BlogPosting
 tags: [AI, LLM, Inference, Python]
@@ -43,6 +43,10 @@ tags: [AI, LLM, Inference, Python]
 거절 확률을 `1-α`, 전체 승인 확률을 `α = Σ min(p,q)`라고 쓰자. 승인된 질량에 목표 p를 그대로 더하면 결과는 `min(p,q) + (1-α)p`가 된다. 이것은 일반적으로 p와 다르다.
 
 보정 분포 r을 쓰면 `(1-α)r = max(p-q, 0)`이므로, 최종 질량은 `min(p,q) + max(p-q,0) = p`가 된다. 이미 승인으로 충분히 받은 토큰에는 질량을 더하지 않는 것이 핵심이다.
+
+첫 표의 숫자로 계산하면 차이가 분명하다. 승인 질량은 A 3/10, B 1/5로 α = 1/2이고, 거절된 1/2이 전부 B로 가면 최종은 A 3/10, B 7/10으로 p와 같다. 거절된 1/2을 p대로 다시 나누면 A에 3/20, B에 7/20이 더해져 A 9/20, B 11/20이 된다. A가 목표보다 3/20 많다.
+
+{% include viz/video.html name="speculative-residual" title="거절된 질량을 보정 분포로 옮기면 p가 되고, p에서 다시 뽑으면 어긋난다" note="위 표의 p·q, 분수는 Python Fraction으로 계산 (Manim 0.22로 렌더)" %}
 
 `α = 1 - 0.5 × Σ|p-q|`이므로 승인율은 두 분포가 겹치는 정도로 해석할 수 있다. 초안 모델이 큰 모델과 자주 같은 최빈 토큰을 낸다는 사실만으로 이 값이 높다고 결론 내릴 수는 없다. 실제 사용한 샘플링 분포 전체가 관계한다.
 

@@ -15,3 +15,4 @@ PATH=$PWD/venv/bin:$PATH ./render.sh
 | --- | --- |
 | `embedding_cosine.py` | /ai/using-ai/embedding/ |
 | `sampling_temperature.py` | /ai/using-ai/sampling-parameters/ |
+| `speculative_residual.py` | /ai/using-ai/speculative-decoding/ |

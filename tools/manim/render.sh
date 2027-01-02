@@ -13,4 +13,5 @@ render() { # 파일 장면 결과이름 포스터시각(초)
 }
 render embedding_cosine.py CosineVsLength embedding-cosine 7.5
 render sampling_temperature.py TemperatureTopPMinP sampling-temperature 8.0
+render speculative_residual.py SpeculativeResidual speculative-residual 8.5
 ls -l "$out"

@@ -1,14 +1,14 @@
 ---
 title: "ABM과 ASM: 기관의 Apple 관리 포털"
-description: "Apple Business Manager(현재 이름 Apple Business)와 Apple School Manager가 무엇이고 누가 가입할 수 있는지, 기기를 넣고 MDM 서버에 배정·해제하는 방법, Apple Configurator 30일 임시 기간, 서버 토큰, 역할과 권한, 조직 단위와 위치, 관리형 Apple 계정과 페더레이션·디렉터리 동기화, ASM의 SIS·SFTP·OneRoster 연동과 수업, 활동 기록과 API를 Apple 공식 문서로 정리합니다."
+description: "Apple Business Manager(현재 이름 Apple Business)와 Apple School Manager가 무엇이고 누가 가입할 수 있는지, 기기를 넣고 MDM 서버에 배정·해제하는 방법, Apple Configurator 30일 임시 기간, 서버 토큰, 역할과 권한, 조직 단위와 위치, 관리형 Apple 계정과 페더레이션·디렉터리 동기화, ASM의 SIS·SFTP·OneRoster 연동과 수업, 활동 기록과 API를 Apple 공식 문서로 정리하고, API 인증용 ES256 클라이언트 어설션을 직접 만들어 문서 예시의 오류와 utcnow() 시간대 문제를 확인합니다."
 parent: Apple MDM
 grand_parent: iOS
 nav_order: 9
 permalink: /ios/mdm/abm-asm/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-24
-last_modified_date: 2026-12-24
+last_modified_at: 2027-01-02
+last_modified_date: 2027-01-02
 seo:
   type: BlogPosting
 tags: [iOS, MDM, ABM, ASM, Apple-Business, Managed-Apple-Account]
@@ -417,6 +417,54 @@ ABM·ASM은 MDM 서버용 DEP API와 별도로, **기관이 직접 쓰는 API**�
 2. 그 키로 ES256 서명한 JWT(**클라이언트 어설션**)를 만든다. 어설션의 만료 시각은 발급 시각부터 **180일**을 넘을 수 없다.
 3. 어설션을 `https://account.apple.com/auth/oauth2/token`에 보내 **액세스 토큰**을 받는다.
 4. 액세스 토큰은 **1시간** 뒤 만료된다. 1시간마다, 그리고 `401` 응답을 받을 때마다 새로 받는다.
+
+### 어설션을 직접 만들어 검사해 보기
+
+문서만 읽으면 단순해 보이지만, 실제로 만들어 보면 틀리기 쉬운 곳이 몇 군데 있다. 문서의 규칙을 그대로 옮긴 검사기를 만들고, 가짜 clientId와 새로 만든 P-256 키로 어설션을 만들어 돌려 봤다. Apple 서버에는 요청을 보내지 않았다. [abm-api-assertion 전체 소스 다운로드](/assets/examples/ios/abm-api-assertion.zip), 2027-01-02 Python 3.13.18과 cryptography 50.0.1로 실행했다.
+
+```text
+== 1. 규칙대로 만든 어설션
+header: {'alg': 'ES256', 'kid': '11111111-2222-3333-4444-555555555555'}
+payload 키: ['aud', 'exp', 'iat', 'iss', 'jti', 'sub']  수명(일): 179.958
+서명 길이: 64 바이트 / 공개 키로 검증: True
+검사: 문제 없음
+
+== 2. 흔히 틀리는 값
+- 수명을 정확히 180일로: ['exp-iat가 180일: 180일보다 작아야 함']
+- aud에 토큰 주소(v2 없음): ["aud가 'https://account.apple.com/auth/oauth2/token' (토큰을 보내는 주소와 달리 aud에는 v2가 들어감)"]
+- iat를 9시간 미래로: ['iat가 32400초 미래']
+```
+
+여기서 확인한 것은 세 가지다.
+
+- **aud와 토큰 주소가 다르다.** 어설션의 `aud`는 `https://account.apple.com/auth/oauth2/v2/token`이고, 토큰을 받으러 POST 하는 주소는 `https://account.apple.com/auth/oauth2/token`이다. 문서의 두 표가 서로 다른 주소를 적고 있어서 한쪽을 복사해 다른 쪽에 넣기 쉽다.
+- **180일은 "미만"이다.** 문서의 표는 `exp`가 `iat`로부터 180일보다 작아야 한다고 적는데, 같은 문서의 Python 예시는 `iat + 86400*180`으로 정확히 180일을 넣는다. 검사기는 표를 따라 180일을 거절하게 했다. 서버가 정확히 180일을 받아 주는지는 실제 요청을 보내지 않아 확인하지 못했다. 만료를 하루쯤 여유 있게 잡으면 이 차이를 신경 쓸 필요가 없다.
+- **ES256 서명은 64바이트다.** `cryptography`의 `sign()`은 DER 형식 서명을 돌려주므로 JWT에 넣기 전에 `r`과 `s`를 32바이트씩 이어 붙여야 한다(RFC 7518 3.4). DER을 그대로 넣으면 길이가 70바이트 안팎으로 달라진다.
+
+문서의 Python 예시는 `iat`를 `datetime.datetime.utcnow().timestamp()`로 만든다. `utcnow()`는 시간대 정보가 없는 시각을 돌려주고, `timestamp()`는 그것을 컴퓨터의 현지 시각으로 해석한다. 시간대를 바꿔 가며 실제 시각과의 차이를 재 봤다.
+
+```text
+== 4. 문서의 Python 예시처럼 datetime.utcnow().timestamp()로 iat를 만들면
+- TZ=UTC                  iat - 실제 시각 = 0초
+- TZ=Asia/Seoul           iat - 실제 시각 = -32400초
+- TZ=America/Los_Angeles  iat - 실제 시각 = 28800초
+```
+
+한국 시간대의 서버에서는 `iat`가 9시간 과거로, 미국 서부 시간대에서는 8시간 미래로 찍힌다. 미래의 `iat`는 거절될 수 있고, 과거로 밀린 만큼 실제 유효 기간도 줄어든다. `int(time.time())`이나 `datetime.now(timezone.utc).timestamp()`를 쓰면 시간대와 상관없이 맞는다.
+
+문서에 실린 예시 JWT 두 개도 해독해 봤다.
+
+```text
+- 클라이언트 어설션 예시: 점으로 나뉜 부분 3개
+  0번째: {'kid': 'bacaebda-e219-41ee-a907-e2c25b24d1b2', 'alg': 'ES256'}
+  1번째: {'iss': 'Dreamcompany', 'aud': 'Authenticator', 'exp': 1571670621, 'nbf': 1571667021, 'sub': 'muster', 'client_id': 'abcd1234', 'admin': 'true'}
+  서명 부분: 341글자, base64url로 디코딩되지 않음
+- 토큰 요청 curl 안의 어설션: 점으로 나뉜 부분 4개
+  0번째: {'typ': 'JWT', 'alg': 'RS256'}
+  1번째: JSON으로 읽히지 않음 (zI1NiIsImprd...)
+```
+
+두 예시 모두 문서가 설명하는 어설션이 아니다. 첫 번째는 헤더만 ES256이고 본문의 `aud`, `sub`가 문서의 규칙과 다르며 서명은 디코딩되지도 않는다. 두 번째는 `RS256` 헤더에 부분이 네 개이고, 본문은 Apple과 무관한 다른 서비스의 주소를 담고 있다. 모양만 보여 주는 자리 채움 값이니 복사해 시험하지 말고, 직접 만든 어설션을 위의 검사기 같은 것으로 먼저 확인하는 편이 낫다. 문서의 curl 예시는 파라미터를 URL 쿼리에 붙이지만 `Content-Type`은 `application/x-www-form-urlencoded`로 적는다. 예제의 `token_request()`는 같은 다섯 파라미터를 요청 본문에 넣었다.
 
 {: .note }
 DEP API([1편]({{ '/ios/mdm/enrollment/' | relative_url }}))는 **MDM 서버**가 서버 토큰으로 "내게 배정된 기기"를 다루는 API다. Apple Business API·ASM API는 **기관**이 API 계정으로 "기관 전체의 기기와 배정"을 다루는 API다. 주체가 다르다.

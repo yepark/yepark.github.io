@@ -1,14 +1,14 @@
 ---
 title: "UEM: 모든 기기를 한 곳에서 관리하기"
-description: "MDM, MAM, EMM, UEM이 무엇이고 관리 범위가 휴대 기기에서 노트북·데스크톱까지 어떻게 넓어졌는지 NIST SP 800-124 Rev. 2와 각 운영체제 공식 문서로 정리합니다. Apple MDM·DDM, Android Enterprise, Windows OMA-DM과 CSP, ChromeOS의 관리 통로를 비교하고, 규정 준수 결과가 조건부 액세스로 이어지는 흐름과 기기 소유 모델을 다룹니다."
+description: "MDM, MAM, EMM, UEM이 무엇이고 관리 범위가 휴대 기기에서 노트북·데스크톱까지 어떻게 넓어졌는지 NIST SP 800-124 Rev. 2와 각 운영체제 공식 문서로 정리합니다. Apple MDM·DDM, Android Enterprise, Windows OMA-DM과 CSP, ChromeOS의 관리 통로를 비교하고, 규정 준수 결과가 조건부 액세스로 이어지는 흐름과 기기 소유 모델을 다룹니다. 같은 암호·잠금·카메라 정책을 Apple 프로파일·DDM·Android Management API 값으로 옮겨 공식 스키마로 검사한 결과도 담았습니다."
 parent: Apple MDM
 grand_parent: iOS
 nav_order: 10
 permalink: /ios/mdm/uem/
 date: 2026-11-27
 first_written: 2026-11-27
-last_modified_at: 2026-12-31
-last_modified_date: 2026-12-31
+last_modified_at: 2027-01-02
+last_modified_date: 2027-01-02
 seo:
   type: BlogPosting
 tags: [MDM, UEM, EMM, MAM, Android-Enterprise, Windows-MDM, Intune]
@@ -187,6 +187,52 @@ Android Enterprise 문서에는 조직이 **관리형 Google 도메인**으로 �
 
 {: .warning }
 "(해당 문서에 없음)"과 "—"는 이 글에서 읽은 공식 문서로 확인하지 못한 칸이다. 기능이 없다는 뜻이 아니다. 실제로 설계할 때는 각 플랫폼 문서에서 다시 확인한다.
+
+## 같은 정책을 세 형식으로 옮겨 보기
+
+UEM 콘솔에서 "암호 8자리 이상, 5분 뒤 자동 잠금, 카메라 끄기"를 한 번 고르면, 제품은 이것을 플랫폼마다 다른 값으로 바꿔 보낸다. 그 바꿈이 실제로 어떤 모양인지, 각 플랫폼이 기계로 읽을 수 있게 공개한 스키마로 맞춰 봤다. Apple은 [apple/device-management](https://github.com/apple/device-management) 저장소의 YAML을, Android는 Android Management API의 디스커버리 문서(v1, revision 20261216)를 2027-01-02에 받아 썼다. Windows CSP는 기계로 읽을 파일을 이 환경에서 받지 못해 넣지 않았다. [uem-policy-map 전체 소스 다운로드](/assets/examples/ios/uem-policy-map.zip), Python 3.13.18로 실행했다.
+
+```text
+== 1. 단위와 범위 (스키마에서 읽은 값)
+최소 길이 | minLength {'min': 0, 'max': 16} | MinimumLength {'min': 0, 'max': 16} | passwordMinimumLength integer/int32, 범위 표기 없음
+자동 잠금 | maxInactivity {'min': 0, 'max': 15} 분 | MaximumInactivityInMinutes {'min': 0, 'max': 15} 분 | maximumTimeToLock string(int64) 밀리초
+
+== 2. 회사 정책 A: {'min_length': 8, 'lock_minutes': 5, 'camera': False, 'alnum': True}
+{"apple_profile": {"passcode": {"minLength": 8, "maxInactivity": 5, "requireAlphanumeric": true}, "restrictions": {"allowCamera": false}}, "apple_ddm": {"MinimumLength": 8, "MaximumInactivityInMinutes": 5, "RequireAlphanumericPasscode": true}, "android": {"passwordPolicies": [{"passwordScope": "SCOPE_DEVICE", "passwordQuality": "ALPHANUMERIC", "passwordMinimumLength": 8}], "maximumTimeToLock": "300000", "cameraAccess": "CAMERA_ACCESS_DISABLED"}}
+  경고: Apple DDM passcode.settings에는 카메라 키가 없음: allowCamera는 구성 프로파일(restrictions)로 보냄
+  경고: allowCamera는 사용자 등록(User Enrollment) 기기에는 쓸 수 없음
+
+== 2. 회사 정책 B: {'min_length': 20, 'lock_minutes': 30, 'camera': False, 'alnum': True}
+  경고: Apple 프로파일 minLength=20: 스키마 범위 {'min': 0, 'max': 16} 밖
+  경고: Apple 프로파일 maxInactivity=30: 스키마 범위 {'min': 0, 'max': 15} 밖
+  경고: Apple DDM MinimumLength=20: 스키마 범위 {'min': 0, 'max': 16} 밖
+  경고: Apple DDM MaximumInactivityInMinutes=30: 스키마 범위 {'min': 0, 'max': 15} 밖
+```
+
+세 형식의 차이를 정리하면 이렇다.
+
+- **단위와 자료형이 다르다.** 5분 잠금이 Apple에서는 정수 `5`(분)이고, Android에서는 밀리초를 문자열로 쓴 `"300000"`이다. 같은 숫자를 그대로 옮기면 Android에서는 5밀리초가 된다.
+- **표현할 수 있는 범위가 다르다.** Apple 스키마는 최소 길이를 16, 자동 잠금을 15분까지로 적는다. 정책 B처럼 20자리, 30분을 고르면 Apple 쪽은 스키마 범위를 벗어난다. Android 스키마에는 같은 범위 표기가 없다. 콘솔이 이런 정책을 어떻게 처리하는지(막는지, 가장 가까운 값으로 바꾸는지)는 제품마다 다르니, 플랫폼별로 어떤 값이 실제로 나갔는지 확인해야 한다.
+- **한 정책이 Apple에서는 두 곳으로 나뉜다.** DDM의 `passcode.settings`에는 카메라 키가 없어서, 카메라는 기존 구성 프로파일의 제한(restrictions)으로 보내야 한다. 그 `allowCamera`는 스키마에 사용자 등록(User Enrollment) 기기에서 쓸 수 없다고 적혀 있다.
+
+스키마의 설명 문장까지 읽으면 이름만 보고는 알 수 없는 차이가 두 가지 더 나온다.
+
+```text
+== 3. Android에서 최소 길이가 무시되는 quality
+  SOMETHING        길이 적용: 아니오
+  NUMERIC          길이 적용: 예
+  COMPLEXITY_HIGH  길이 적용: 아니오
+  BIOMETRIC_WEAK   길이 적용: 아니오
+  (설명에 적용된다고 적힌 값: NUMERIC, NUMERIC_COMPLEX, ALPHABETIC, ALPHANUMERIC, COMPLEX)
+
+== 4. '영숫자 암호'의 뜻이 두 Apple 스키마에서 다르다
+  프로파일 requireAlphanumeric: If `true`, the system requires alphabetic characters instead of only numeric characters.
+  DDM RequireAlphanumericPasscode: If `true`, the passcode needs to consist of at least one alphabetic character and at least one number.
+```
+
+Android의 `passwordMinimumLength`는 `passwordQuality`가 숫자·영숫자 계열일 때만 적용된다고 설명에 적혀 있다. 품질을 `SOMETHING`이나 `COMPLEXITY_HIGH`로 두고 길이만 8로 넣으면, 필드는 받아들여져도 길이 조건은 걸리지 않는다. Apple 쪽은 같은 "영숫자" 키인데, 프로파일은 "숫자만이 아니라 문자를 요구"하고 DDM은 "문자 하나 이상과 숫자 하나 이상"을 요구한다고 적는다. 프로파일에서 DDM으로 옮길 때 사용자가 쓰던 문자만의 암호가 새 조건에 맞지 않을 수 있다는 뜻으로 읽힌다. 기기에서 직접 확인한 것은 아니다.
+
+Android의 카메라도 필드가 두 개다. 예전 `cameraDisabled`는 폐지 표시가 붙어 있고, `cameraAccess`를 `CAMERA_ACCESS_UNSPECIFIED` 말고 다른 값으로 두면 효과가 없다고 적혀 있다. 그래서 예제는 `cameraAccess`만 쓴다.
 
 ## UEM이 하는 일
 
